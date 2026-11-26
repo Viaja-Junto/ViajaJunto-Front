@@ -18,5 +18,6 @@ Abra um pull request da branch atual seguindo os padrões do `CLAUDE.md`.
    - Preencha "O que mudou e por quê" a partir dos commits e do diff.
    - Marque só os itens do checklist que você verificou de fato, como as checagens do passo 3 e a seção de regras de negócio.
    - Deixe sem marcar o que depende do usuário (prints, teste nas larguras, console) e mencione isso em "Exceções".
+   - Não adicione linha de atribuição (ex.: "Generated with Claude Code") no corpo.
 7. Crie com `gh pr create --draft --assignee @me --base main --title "..." --body "$(cat <<'EOF' ... EOF)"`. Não adicione revisores.
 8. Retorne a URL do PR e liste o que ficou pendente para o usuário conferir.
