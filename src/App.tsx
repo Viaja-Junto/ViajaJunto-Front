@@ -1,10 +1,12 @@
-function App() {
+const App = () => {
   return (
-    <main>
-      <h1>Frontend funcionando</h1>
-      <p>Boilerplate React + Vite + TypeScript pronto para desenvolvimento.</p>
+    <main className="bg-surface p-lg text-on-surface">
+      <h1 className="text-headline-lg font-semibold">Frontend funcionando</h1>
+      <p className="text-body text-on-surface-muted">
+        React + Vite + TypeScript + Tailwind + React Query.
+      </p>
     </main>
   );
-}
+};
 
 export default App;

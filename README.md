@@ -4,9 +4,12 @@ Aplicação web do projeto ViajaJunto.
 
 ## Stack
 
-- React + Vite + TypeScript
-- oxlint (lint)
-- Prettier (formatação)
+- React + Vite + TypeScript (strict, alias `@/` → `src/`)
+- Tailwind CSS v4 com os tokens do design system (`src/styles/`)
+- TanStack React Query (requisições)
+- oxlint (lint) + Prettier (formatação), rodando no pre-commit via Husky + lint-staged
+
+Os padrões de código, arquitetura, commits e PRs estão em [`CLAUDE.md`](CLAUDE.md). As regras de negócio estão em [`docs/REGRAS_DE_NEGOCIO.md`](docs/REGRAS_DE_NEGOCIO.md).
 
 ## Pré-requisitos
 
@@ -32,10 +35,13 @@ A aplicação sobe por padrão em `http://localhost:5173`.
 ## Scripts
 
 ```bash
-npm run dev      # inicia o servidor de desenvolvimento
-npm run build    # compila o projeto para produção
-npm run lint     # roda o oxlint
-npm run format   # formata o código com Prettier
+npm run dev           # inicia o servidor de desenvolvimento
+npm run build         # compila o projeto para produção
+npm run typecheck     # checa os tipos (tsc)
+npm run lint          # roda o oxlint (avisos também falham)
+npm run lint:fix      # corrige o que o oxlint consegue
+npm run format        # formata o código com Prettier
+npm run format:check  # confere a formatação (usado no CI)
 ```
 
 ## Deploy (Vercel)
@@ -44,4 +50,4 @@ O front-end está pronto para ser publicado na Vercel (build padrão do Vite), m
 
 ## Observações
 
-Este diretório contém apenas o boilerplate inicial: estrutura e configuração de ferramentas. Nenhuma tela ou funcionalidade foi implementada ainda.
+Estrutura, padrões e ferramentas estão configurados. Nenhuma tela ou funcionalidade foi implementada ainda. O CI (`.github/workflows/ci.yml`) roda typecheck, lint, formatação e build em todo PR.

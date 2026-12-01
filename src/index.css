@@ -1,9 +1,14 @@
-:root {
-  color-scheme: light dark;
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
-}
+/* Ordem importa: tokens.css traz o @import da fonte Onest, que precisa vir antes de tudo. */
+@import './styles/tokens.css';
+@import 'tailwindcss';
+@import './styles/theme.css';
 
-body {
-  margin: 0;
-  min-height: 100vh;
+@layer base {
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--vj-font);
+    background-color: var(--vj-surface);
+    color: var(--vj-on-surface);
+  }
 }
