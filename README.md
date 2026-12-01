@@ -44,10 +44,25 @@ npm run format        # formata o código com Prettier
 npm run format:check  # confere a formatação (usado no CI)
 ```
 
+## Fluxo de branches
+
+```
+feat/minha-tarefa ──(PR, squash)──▶ staging ──(PR, merge commit)──▶ main
+```
+
+- **`staging`** (branch default): integração. Recebe PRs das branches de tarefa com **squash**.
+- **`main`**: versão estável. Só recebe PR vindo da `staging`, com **merge commit**.
+- As duas branches são protegidas: nada de push direto, todo PR precisa de **1 aprovação** e dos checks verdes:
+  - lint e formatação, typecheck, build, auditoria de dependências (`npm audit`) e quality gate do SonarCloud
+  - título do PR em Conventional Commits (ex.: `feat: Tela de viagens`), que vira a mensagem do commit no squash
+  - na `main`, PR vindo da `staging`
+
+Detalhes de nomes de branch, commits e PRs estão em [`CLAUDE.md`](CLAUDE.md#git).
+
 ## Deploy (Vercel)
 
 O front-end está pronto para ser publicado na Vercel (build padrão do Vite), mas nenhum deploy ou configuração de conta foi feito até o momento.
 
 ## Observações
 
-Estrutura, padrões e ferramentas estão configurados. Nenhuma tela ou funcionalidade foi implementada ainda. O CI (`.github/workflows/ci.yml`) roda typecheck, lint, formatação e build em todo PR.
+Estrutura, padrões e ferramentas estão configurados. Nenhuma tela ou funcionalidade foi implementada ainda. O CI roda em todo PR para `staging` e `main` (veja [Fluxo de branches](#fluxo-de-branches)).
