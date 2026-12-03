@@ -25,7 +25,8 @@ function placePopover(popover: HTMLElement, anchor: HTMLElement, matchAnchorWidt
   const { top, left, maxHeight } = getPopoverPosition({
     anchor: rect,
     popover: { width: popover.offsetWidth, height: popover.offsetHeight },
-    viewport: { width: window.innerWidth, height: window.innerHeight },
+    // Largura útil (sem a barra de rolagem), para não encostar nela.
+    viewport: { width: document.documentElement.clientWidth, height: window.innerHeight },
   });
   popover.style.top = `${top}px`;
   popover.style.left = `${left}px`;

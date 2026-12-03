@@ -158,6 +158,18 @@ describe('Trips', () => {
   });
 });
 
+describe('Trips: entrar com código', () => {
+  it('leva para a tela de entrar numa viagem', async () => {
+    useTripsHandler(buildTripPage([]));
+    renderTrips();
+
+    expect(screen.getByRole('link', { name: 'Entrar com código' })).toHaveAttribute(
+      'href',
+      '/viagens/entrar'
+    );
+  });
+});
+
 describe('Trips: nova viagem', () => {
   async function openDialog() {
     await userEvent.click(screen.getByRole('button', { name: 'Nova viagem' }));

@@ -48,6 +48,7 @@ const routes: RouteObject[] = [
             Component: RequireAuth,
             children: [
               { path: ROUTES.trips, ...lazyPage(() => import('@/pages/Trips')) },
+              { path: ROUTES.joinTrip, ...lazyPage(() => import('@/pages/JoinTrip')) },
               { path: ROUTES.trip, ...lazyPage(() => import('@/pages/TripDetail')) },
             ],
           },

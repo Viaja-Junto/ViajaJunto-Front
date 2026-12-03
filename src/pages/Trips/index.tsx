@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { Plus } from 'lucide-react';
 import * as m from 'motion/react-m';
 import { fadeRise } from '@/animations/presets';
 import Button from '@/components/Button';
+import { buttonClasses } from '@/components/Button/styles';
 import Container from '@/components/Container';
 import { ROUTES } from '@/constants/routes';
 import CreateTripDialog from '@/pages/Trips/components/CreateTripDialog';
@@ -35,10 +36,15 @@ function Trips() {
         >
           Suas viagens
         </m.h1>
-        <Button onClick={() => setCreating(true)} className="self-start sm:self-auto">
-          <Plus size={18} strokeWidth={1.75} aria-hidden />
-          Nova viagem
-        </Button>
+        <div className="flex flex-wrap gap-sm">
+          <Link to={ROUTES.joinTrip} className={buttonClasses('soft')}>
+            Entrar com código
+          </Link>
+          <Button onClick={() => setCreating(true)}>
+            <Plus size={18} strokeWidth={1.75} aria-hidden />
+            Nova viagem
+          </Button>
+        </div>
       </header>
       <TripFilters status={status} />
       <TripList key={status ?? 'all'} status={status} onCreate={() => setCreating(true)} />

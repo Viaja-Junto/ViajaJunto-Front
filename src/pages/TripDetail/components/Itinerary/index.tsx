@@ -14,8 +14,7 @@ import type { Trip } from '@/services/trips/types';
 import type { ItineraryStop } from '@/utils/itinerary';
 import { canEditItinerary } from '@/utils/tripPermissions';
 
-/** Uma coluna no celular e no tablet; duas no desktop, para o roteiro ocupar a largura da página. */
-const LIST_CLASSES = 'm-0 grid list-none grid-cols-1 gap-3.5 p-0 lg:grid-cols-2';
+const LIST_CLASSES = 'm-0 flex list-none flex-col gap-3.5 p-0';
 const SKELETON_STOPS = 2;
 
 /** Paradas carregando: os cartões no lugar. */

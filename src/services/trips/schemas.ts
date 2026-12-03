@@ -33,6 +33,26 @@ const listTripsQuerySchema = z.object({
   limit: z.number().int().min(1).max(100).optional(),
 });
 
+/** Alfabeto e tamanho do código de convite (sem I, L, O, 0 e 1, que confundem ao digitar). */
+const INVITE_CODE_LENGTH = 8;
+const INVITE_CODE_PATTERN = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8}$/;
+
+/** GET /trips/:id/invite-code e POST /trips/:id/invite-code/regenerate */
+const inviteCodeSchema = z.object({ code: z.string() });
+
+/** POST /trips/join. Aceita minúsculas e espaços: o código é normalizado antes de validar. */
+const joinTripBodySchema = z.object({
+  code: z
+    .string()
+    .transform((code) => code.replace(/\s+/g, '').toUpperCase())
+    .pipe(
+      z
+        .string()
+        .length(INVITE_CODE_LENGTH, `O código tem ${INVITE_CODE_LENGTH} letras e números.`)
+        .regex(INVITE_CODE_PATTERN, 'Esse código não parece certo. Confira com quem te convidou.')
+    ),
+});
+
 /** Data do `<input type="date">` (`YYYY-MM-DD`); vazio vira "sem data". */
 const optionalDateField = z
   .string()
@@ -58,6 +78,9 @@ const createTripBodySchema = z
 
 export {
   createTripBodySchema,
+  INVITE_CODE_LENGTH,
+  inviteCodeSchema,
+  joinTripBodySchema,
   optionalDateField,
   listTripsQuerySchema,
   tripPageSchema,

@@ -1,9 +1,9 @@
-import type { ButtonHTMLAttributes } from 'react';
+import type { ComponentProps } from 'react';
 import { LoaderCircle } from 'lucide-react';
 import { buttonClasses, type ButtonVariant } from '@/components/Button/styles';
 import { cn } from '@/utils/cn';
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonProps extends ComponentProps<'button'> {
   variant?: ButtonVariant;
   /**
    * Ação em andamento (ex.: mutation pendente): o botão fica desabilitado, só com o spinner.

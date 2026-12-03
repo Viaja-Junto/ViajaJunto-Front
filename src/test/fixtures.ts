@@ -1,6 +1,7 @@
 import type { AccessToken, CurrentUser } from '@/services/auth/types';
 import type { Destination } from '@/services/destinations/types';
 import type { TripDestination, TripDestinationPage } from '@/services/tripDestinations/types';
+import type { TripMember, TripMemberPage } from '@/services/tripMembers/types';
 import type { Trip, TripPage } from '@/services/trips/types';
 import type { TouristSpot } from '@/services/touristSpots/types';
 
@@ -130,6 +131,32 @@ function buildTripDestinationPage(stops: TripDestination[]): TripDestinationPage
   };
 }
 
+function buildTripMember(overrides: Partial<TripMember> = {}): TripMember {
+  return {
+    id: 'member-1',
+    tripId: 'trip-1',
+    userId: 'user-2',
+    permission: 'EDITOR',
+    joinedAt: '2026-11-10T12:00:00.000Z',
+    ...overrides,
+  };
+}
+
+/** Página de GET /trip-members com os convidados dados. */
+function buildTripMemberPage(members: TripMember[]): TripMemberPage {
+  return {
+    data: members,
+    meta: {
+      page: 1,
+      limit: 100,
+      total: members.length,
+      totalPages: 1,
+      hasNext: false,
+      hasPrevious: false,
+    },
+  };
+}
+
 export {
   buildAccessToken,
   buildCurrentUser,
@@ -138,5 +165,7 @@ export {
   buildTrip,
   buildTripDestination,
   buildTripDestinationPage,
+  buildTripMember,
+  buildTripMemberPage,
   buildTripPage,
 };

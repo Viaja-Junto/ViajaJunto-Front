@@ -1,5 +1,12 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createTrip, getTrip, listTrips } from '@/services/trips';
+import {
+  createTrip,
+  getInviteCode,
+  getTrip,
+  joinTrip,
+  listTrips,
+  regenerateInviteCode,
+} from '@/services/trips';
 import type { TripStatus } from '@/services/trips/types';
 
 const TRIPS_PAGE_SIZE = 20;
@@ -8,6 +15,7 @@ const tripKeys = {
   all: ['trips'] as const,
   list: (status: TripStatus | undefined) => [...tripKeys.all, 'list', { status }] as const,
   detail: (tripId: string) => [...tripKeys.all, 'detail', tripId] as const,
+  inviteCode: (tripId: string) => [...tripKeys.all, 'invite-code', tripId] as const,
 };
 
 /** Viagens em páginas de 20, com "Mostrar mais". `status` filtra; sem ele, vêm todas. */
@@ -43,4 +51,41 @@ function useCreateTrip() {
   });
 }
 
-export { TRIPS_PAGE_SIZE, tripKeys, useCreateTrip, useTrip, useTrips };
+/** Código de convite. Só busca quando `enabled` (o diálogo de convite aberto, pelo dono). */
+function useInviteCode(tripId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: tripKeys.inviteCode(tripId),
+    queryFn: ({ signal }) => getInviteCode(tripId, signal),
+    enabled,
+  });
+}
+
+function useRegenerateInviteCode(tripId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => regenerateInviteCode(tripId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: tripKeys.inviteCode(tripId) }),
+  });
+}
+
+/** Entra pelo código e atualiza as listas de viagens. */
+function useJoinTrip() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: joinTrip,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: tripKeys.all }),
+  });
+}
+
+export {
+  TRIPS_PAGE_SIZE,
+  tripKeys,
+  useCreateTrip,
+  useInviteCode,
+  useJoinTrip,
+  useRegenerateInviteCode,
+  useTrip,
+  useTrips,
+};

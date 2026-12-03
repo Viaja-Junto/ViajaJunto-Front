@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createTripBodySchema } from '@/services/trips/schemas';
+import { createTripBodySchema, joinTripBodySchema } from '@/services/trips/schemas';
 
 describe('createTripBodySchema', () => {
   it('limpa o nome, tira datas vazias e usa BRL por padrão', () => {
@@ -38,5 +38,20 @@ describe('createTripBodySchema', () => {
     const result = createTripBodySchema.safeParse({ name: ' a ', startDate: '', endDate: '' });
 
     expect(result.error?.issues[0]?.message).toMatch(/pelo menos 2 letras/);
+  });
+});
+
+describe('joinTripBodySchema', () => {
+  it('aceita minúsculas e espaços e normaliza o código', () => {
+    expect(joinTripBodySchema.parse({ code: ' serra 234 ' })).toEqual({ code: 'SERRA234' });
+  });
+
+  it('recusa tamanho errado e letras que o código não usa', () => {
+    expect(joinTripBodySchema.safeParse({ code: 'ABC' }).error?.issues[0]?.message).toBe(
+      'O código tem 8 letras e números.'
+    );
+    expect(joinTripBodySchema.safeParse({ code: 'SERRA230' }).error?.issues[0]?.message).toMatch(
+      /não parece certo/
+    );
   });
 });

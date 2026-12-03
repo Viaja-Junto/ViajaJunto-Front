@@ -1,7 +1,13 @@
 import { http, HttpResponse } from 'msw/http';
 import { setupServer } from 'msw/node';
 import { API_URL } from '@/services/api';
-import { buildDestination, buildTouristSpot, buildTripDestinationPage } from '@/test/fixtures';
+import {
+  buildCurrentUser,
+  buildDestination,
+  buildTouristSpot,
+  buildTripDestinationPage,
+  buildTripMemberPage,
+} from '@/test/fixtures';
 
 /** Caminho completo da API, para usar nos handlers: apiUrl('/destinations/top'). */
 function apiUrl(path: string) {
@@ -30,6 +36,11 @@ const handlers = [
   ),
   // Capas da lista de viagens: sem paradas, a não ser que o teste diga outra coisa.
   http.get(apiUrl('/trip-destinations'), () => HttpResponse.json(buildTripDestinationPage([]))),
+  // Viagem sem convidados; cada conta responde com o próprio id.
+  http.get(apiUrl('/trip-members'), () => HttpResponse.json(buildTripMemberPage([]))),
+  http.get(apiUrl('/users/:id'), ({ params }) =>
+    HttpResponse.json(buildCurrentUser({ id: String(params.id) }))
+  ),
 ];
 
 const server = setupServer(...handlers);

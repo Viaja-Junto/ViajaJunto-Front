@@ -11,6 +11,7 @@ import Itinerary, { ItineraryLoading } from '@/pages/TripDetail/components/Itine
 import TripHeader from '@/pages/TripDetail/components/TripHeader';
 import TripHero from '@/pages/TripDetail/components/TripHero';
 import TripHeaderSkeleton from '@/pages/TripDetail/components/TripHeaderSkeleton';
+import TripPeople from '@/pages/TripDetail/components/TripPeople';
 import TripTabs from '@/pages/TripDetail/components/TripTabs';
 import { ApiError } from '@/services/api';
 import { useTrip } from '@/services/trips/queries';
@@ -57,7 +58,15 @@ function TripDetailContent({ tripId }: TripDetailContentProps) {
       <TripHero tripId={tripId} />
       <div className="flex flex-col">
         <TripTabs />
-        {trip.isPending ? <ItineraryLoading /> : <Itinerary trip={trip.data} />}
+        {/* Conteúdo e lateral (DS): o roteiro e "Quem vai", que desce para baixo no celular. */}
+        <div className="grid items-start gap-2xl lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:gap-xl">
+          {trip.isPending ? <ItineraryLoading /> : <Itinerary trip={trip.data} />}
+          {!trip.isPending && (
+            <aside className="lg:sticky lg:top-37">
+              <TripPeople trip={trip.data} />
+            </aside>
+          )}
+        </div>
       </div>
     </>
   );
