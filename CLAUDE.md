@@ -19,7 +19,7 @@ Em todo pedido, e obrigatoriamente no `/commit` e no `/pr`, verifique se a mudan
 
 ## Stack
 
-React 19 com o React Compiler, Vite 8 e TypeScript (strict). Tailwind v4 com o tema do DS, React Router, React Query (`@tanstack/react-query`), Axios (cliente HTTP, só dentro de `services/api.ts`), zod (contratos e validação), react-hook-form (formulários), zustand (estado de cliente), Motion (`motion`) para animações, oxlint, Prettier, Husky e lint-staged.
+React 19 com o React Compiler, Vite 8 e TypeScript (strict). Tailwind v4 com o tema do DS, React Router, React Query (`@tanstack/react-query`), Axios (cliente HTTP, só dentro de `services/api.ts`), zod (contratos e validação), react-hook-form (formulários), zustand (estado de cliente), Motion (`motion`) para animações, `d3-geo` + `topojson-client` + `world-atlas` (só o mapa de países do perfil), oxlint, Prettier, Husky e lint-staged.
 
 ## Estrutura
 

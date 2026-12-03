@@ -10,6 +10,7 @@ Aplicação web do projeto ViajaJunto.
 - TanStack React Query (cache e estado das requisições), Axios (cliente HTTP) e zod (contratos da API, validados em toda resposta)
 - react-hook-form + zod (formulários) e zustand (estado de cliente, como a sessão)
 - Motion (animações)
+- d3-geo + topojson-client + world-atlas (mapa de países visitados, só no perfil)
 - Vitest + Testing Library + MSW (testes)
 - oxlint (lint) + Prettier (formatação), rodando no pre-commit via Husky + lint-staged
 

@@ -2,6 +2,7 @@ import { MapPin } from 'lucide-react';
 import * as m from 'motion/react-m';
 import { fadeRise, staggerList } from '@/animations/presets';
 import SkeletonText from '@/components/SkeletonText';
+import CountryMap from '@/pages/Profile/components/VisitedCountries/components/CountryMap';
 import { useVisitedCountries } from '@/services/users/queries';
 
 /** Países das viagens concluídas, com quantas viagens em cada um. */
@@ -60,6 +61,9 @@ function VisitedCountries() {
       <h2 id="paises" className="m-0 type-headline-md">
         Países visitados
       </h2>
+      <div className="max-w-[44rem] rounded-lg bg-surface-raised p-md sm:p-lg">
+        <CountryMap countryCodes={(data ?? []).map((country) => country.countryCode)} />
+      </div>
       {renderContent()}
     </section>
   );
