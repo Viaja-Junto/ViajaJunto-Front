@@ -23,7 +23,7 @@ const PUBLIC_NAV: NavItem[] = [{ to: ROUTES.home, label: 'Descobrir' }];
 const SIGNED_IN_NAV: NavItem[] = [...PUBLIC_NAV, { to: ROUTES.trips, label: 'Viagens' }];
 
 /** Telas em que o "Entrar" do topo seria repetido. */
-const AUTH_PATHS: string[] = [ROUTES.login, ROUTES.register];
+const AUTH_PATHS: string[] = [ROUTES.login];
 
 function TopBar() {
   const isAuthenticated = useIsAuthenticated();

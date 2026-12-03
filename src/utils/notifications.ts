@@ -20,12 +20,6 @@ const STATUS_TEXT: Record<string, string> = {
   COMPLETED: 'Concluída',
 };
 
-/** Nome do lugar sugerido, entre aspas e com espaço no fim (ou nada, se não veio). */
-function quotedPlace(payload: Payload) {
-  const name = text(payload, 'subjectName') ?? text(payload, 'name');
-  return name ? `“${name}” ` : '';
-}
-
 type Builder = (who: string, trip: string, payload: Payload) => string;
 
 /** Frase de cada tipo. A API manda os dados (nomes, valores), e o texto é montado aqui, em pt-BR. */
@@ -61,12 +55,6 @@ const MESSAGES: Record<string, Builder> = {
     const value =
       amount === null ? '' : ` de ${formatMoney(amount, text(payload, 'currency') ?? 'BRL')}`;
     return `${who} registrou ${what}${value} em ${trip}.`;
-  },
-  SUBMISSION_APPROVED: (_who, _trip, payload) =>
-    `Sua sugestão ${quotedPlace(payload)}foi aprovada e já está no Descobrir.`,
-  SUBMISSION_REJECTED: (_who, _trip, payload) => {
-    const reason = text(payload, 'reason') ?? text(payload, 'rejectionReason');
-    return `Sua sugestão ${quotedPlace(payload)}foi recusada${reason ? `: ${reason}` : '.'}`;
   },
 };
 
@@ -110,11 +98,9 @@ function formatRelativeTime(iso: string, now = new Date()) {
 }
 
 /**
- * Para onde a notificação leva: a viagem, ou "Minhas sugestões" nas de moderação. `null` quando
- * não há para onde ir.
+ * Para onde a notificação leva: a viagem. `null` quando não há para onde ir.
  */
 function notificationTarget({ tripId }: AppNotification) {
-  // O back dos colegas não tem sugestões de lugar: notificação sem viagem não leva a lugar nenhum.
   return tripId ? tripPath(tripId) : null;
 }
 

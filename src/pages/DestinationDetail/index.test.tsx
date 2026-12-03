@@ -24,7 +24,7 @@ const LAGO = buildTouristSpot({
   id: 'lago',
   name: 'Lago Negro',
   destinationId: 'gramado',
-  address: 'Rua A, 10',
+  location: 'Rua A, 10',
 });
 
 function renderAt(route: string) {
@@ -38,11 +38,11 @@ function renderAt(route: string) {
 }
 
 describe('DestinationDetail', () => {
-  it('mostra o destino, os pontos turísticos e as avaliações, e abre um ponto', async () => {
+  it('mostra o destino, as atividades e as avaliações, e abre uma atividade', async () => {
     server.use(
-      http.get(apiUrl('/destinations/:id/details'), () => HttpResponse.json(GRAMADO)),
-      http.get(apiUrl('/tourist-spots'), () => HttpResponse.json(buildPage([LAGO]))),
-      http.get(apiUrl('/tourist-spots/:id/details'), () =>
+      http.get(apiUrl('/destination-catalog/:id/details'), () => HttpResponse.json(GRAMADO)),
+      http.get(apiUrl('/activity-catalog'), () => HttpResponse.json(buildPage([LAGO]))),
+      http.get(apiUrl('/activity-catalog/:id/details'), () =>
         HttpResponse.json({ ...LAGO, latestReviews: [] })
       )
     );
@@ -66,55 +66,67 @@ describe('DestinationDetail', () => {
     );
   });
 
-  it('avisa quando o destino não tem pontos publicados', async () => {
+  it('avisa quando o destino não tem atividades no catálogo', async () => {
     server.use(
-      http.get(apiUrl('/destinations/:id/details'), () => HttpResponse.json(GRAMADO)),
-      http.get(apiUrl('/tourist-spots'), () => HttpResponse.json(buildPage([])))
+      http.get(apiUrl('/destination-catalog/:id/details'), () => HttpResponse.json(GRAMADO)),
+      http.get(apiUrl('/activity-catalog'), () => HttpResponse.json(buildPage([])))
     );
     renderAt('/destinos/gramado');
 
     expect(
-      await screen.findByText('Ainda não há pontos turísticos publicados em Gramado.')
+      await screen.findByText('Ainda não há atividades no catálogo de Gramado.')
     ).toBeInTheDocument();
   });
 
-  it('diz que não encontrou o destino ou o ponto no 404', async () => {
+  it('diz que não encontrou o destino ou a atividade no 404', async () => {
     server.use(
-      http.get(apiUrl('/destinations/:id/details'), () => new HttpResponse(null, { status: 404 })),
-      http.get(apiUrl('/tourist-spots/:id/details'), () => new HttpResponse(null, { status: 404 }))
+      http.get(
+        apiUrl('/destination-catalog/:id/details'),
+        () => new HttpResponse(null, { status: 404 })
+      ),
+      http.get(
+        apiUrl('/activity-catalog/:id/details'),
+        () => new HttpResponse(null, { status: 404 })
+      )
     );
     const { unmount } = renderAt('/destinos/sumiu');
     expect(await screen.findByText(/Não encontramos esse destino/)).toBeInTheDocument();
     unmount();
 
     renderAt('/pontos/sumiu');
-    expect(await screen.findByText(/Não encontramos esse ponto turístico/)).toBeInTheDocument();
+    expect(await screen.findByText(/Não encontramos essa atividade/)).toBeInTheDocument();
   });
 
   it('mostra o erro e tenta de novo', async () => {
     server.use(
-      http.get(apiUrl('/destinations/:id/details'), () => new HttpResponse(null, { status: 500 }))
+      http.get(
+        apiUrl('/destination-catalog/:id/details'),
+        () => new HttpResponse(null, { status: 500 })
+      )
     );
     renderAt('/destinos/gramado');
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/servidor teve um problema/);
     server.use(
-      http.get(apiUrl('/destinations/:id/details'), () => HttpResponse.json(GRAMADO)),
-      http.get(apiUrl('/tourist-spots'), () => HttpResponse.json(buildPage([])))
+      http.get(apiUrl('/destination-catalog/:id/details'), () => HttpResponse.json(GRAMADO)),
+      http.get(apiUrl('/activity-catalog'), () => HttpResponse.json(buildPage([])))
     );
     await userEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Gramado' })).toBeInTheDocument();
   });
 
-  it('mostra o erro do ponto e tenta de novo', async () => {
+  it('mostra o erro da atividade e tenta de novo', async () => {
     server.use(
-      http.get(apiUrl('/tourist-spots/:id/details'), () => new HttpResponse(null, { status: 500 }))
+      http.get(
+        apiUrl('/activity-catalog/:id/details'),
+        () => new HttpResponse(null, { status: 500 })
+      )
     );
     renderAt('/pontos/lago');
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/servidor teve um problema/);
     server.use(
-      http.get(apiUrl('/tourist-spots/:id/details'), () =>
+      http.get(apiUrl('/activity-catalog/:id/details'), () =>
         HttpResponse.json({ ...LAGO, latestReviews: [] })
       )
     );

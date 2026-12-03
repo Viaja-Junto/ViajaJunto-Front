@@ -282,13 +282,13 @@ describe('Trips: capas', () => {
       http.get(apiUrl('/trip-destinations'), () =>
         HttpResponse.json(
           buildTripDestinationPage([
-            buildTripDestination({ id: 's1', tripId: 'trip-1', destinationId: 'poa' }),
-            buildTripDestination({ id: 's2', tripId: 'trip-1', destinationId: 'gramado' }),
-            buildTripDestination({ id: 's3', tripId: 'trip-2', destinationId: 'rio' }),
+            buildTripDestination({ id: 's1', tripId: 'trip-1', destinationCatalogId: 'poa' }),
+            buildTripDestination({ id: 's2', tripId: 'trip-1', destinationCatalogId: 'gramado' }),
+            buildTripDestination({ id: 's3', tripId: 'trip-2', destinationCatalogId: 'rio' }),
           ])
         )
       ),
-      http.get(apiUrl('/destinations/:id'), ({ params }) =>
+      http.get(apiUrl('/destination-catalog/:id'), ({ params }) =>
         HttpResponse.json(destinations.find((destination) => destination.id === params.id))
       )
     );

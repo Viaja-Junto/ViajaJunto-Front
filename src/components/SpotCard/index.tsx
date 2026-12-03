@@ -1,5 +1,4 @@
 import { Link } from 'react-router';
-import FavoriteButton from '@/components/FavoriteButton';
 import PlacePhoto from '@/components/PlacePhoto';
 import Rating from '@/components/Rating';
 import { SPOT_CATEGORY_LABEL } from '@/constants/categories';
@@ -40,12 +39,6 @@ function SpotCard({ spot }: SpotCardProps) {
         </p>
         <Rating value={averageRating} reviewCount={reviewCount} />
       </div>
-      <FavoriteButton
-        kind="tourist-spots"
-        id={spot.id}
-        name={name}
-        className="absolute top-2 right-2"
-      />
     </article>
   );
 }

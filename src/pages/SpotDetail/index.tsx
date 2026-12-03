@@ -4,7 +4,6 @@ import BackLink from '@/components/BackLink';
 import { buttonClasses } from '@/components/Button/styles';
 import Container from '@/components/Container';
 import EmptyState from '@/components/EmptyState';
-import FavoriteButton from '@/components/FavoriteButton';
 import MyReview from '@/components/MyReview';
 import ErrorState from '@/components/ErrorState';
 import PlaceHeader, { PlaceHeaderSkeleton } from '@/components/PlaceHeader';
@@ -58,14 +57,6 @@ function SpotContent({ spotId }: SpotContentProps) {
         averageRating={spot.averageRating}
         reviewCount={spot.reviewCount}
         description={spot.description}
-        action={
-          <FavoriteButton
-            kind="tourist-spots"
-            id={spot.id}
-            name={spot.name}
-            className="mt-sm shrink-0 bg-surface-raised"
-          />
-        }
       >
         {spot.address && (
           <p className="m-0 flex items-center gap-xs text-on-surface-muted type-body-sm">

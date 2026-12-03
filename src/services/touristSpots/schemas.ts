@@ -42,8 +42,6 @@ const touristSpotSchema = z
     updatedAt: createdAt,
   }));
 
-const touristSpotListSchema = z.array(touristSpotSchema);
-
 const touristSpotPageSchema = paginatedSchema(touristSpotSchema);
 
 /** GET /activity-catalog/:id/details: a atividade com as avaliações mais recentes. */
@@ -67,7 +65,6 @@ export {
   searchSpotsQuerySchema,
   spotCategorySchema,
   touristSpotDetailsSchema,
-  touristSpotListSchema,
   touristSpotPageSchema,
   touristSpotSchema,
 };

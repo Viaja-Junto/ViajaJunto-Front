@@ -54,7 +54,7 @@ describe('TopBar', () => {
     const links = within(screen.getByRole('navigation', { name: 'Principal' })).getAllByRole(
       'link'
     );
-    expect(links.map((link) => link.textContent)).toEqual(['Descobrir', 'Viagens', 'Favoritos']);
+    expect(links.map((link) => link.textContent)).toEqual(['Descobrir', 'Viagens']);
     expect(links[1]).toHaveAttribute('href', '/viagens');
     await screen.findByRole('button', { name: 'Conta de Ana Souza' });
   });

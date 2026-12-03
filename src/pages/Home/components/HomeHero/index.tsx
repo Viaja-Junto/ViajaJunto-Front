@@ -34,7 +34,7 @@ function HomeHero() {
             </Link>
           ) : (
             <>
-              <Link to={ROUTES.register} className={buttonClasses('primary')}>
+              <Link to={ROUTES.login} className={buttonClasses('primary')}>
                 Começar a planejar
               </Link>
               <Link to={ROUTES.login} className={buttonClasses('soft')}>

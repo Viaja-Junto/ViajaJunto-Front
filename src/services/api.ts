@@ -23,8 +23,6 @@ interface RequestOptions<Schema extends z.ZodType> {
   signal?: AbortSignal;
   /** Sobrescreve o `REQUEST_TIMEOUT_MS` (ex.: upload de foto). */
   timeoutMs?: number;
-  /** Corpo como texto puro, sem ler JSON (ex.: o arquivo `.ics` da agenda). */
-  raw?: boolean;
 }
 
 type ReadOptions<Schema extends z.ZodType> = Omit<RequestOptions<Schema>, 'body'>;
@@ -191,15 +189,7 @@ async function request<Schema extends z.ZodType>(
   path: string,
   options: RequestOptions<Schema>
 ): Promise<z.output<Schema>> {
-  const {
-    schema,
-    params,
-    body,
-    headers,
-    signal,
-    timeoutMs = REQUEST_TIMEOUT_MS,
-    raw = false,
-  } = options;
+  const { schema, params, body, headers, signal, timeoutMs = REQUEST_TIMEOUT_MS } = options;
   // O tempo limite é um AbortSignal, como o cancelamento: os dois cancelam a requisição.
   const timeout = AbortSignal.timeout(timeoutMs);
 
@@ -216,7 +206,7 @@ async function request<Schema extends z.ZodType>(
       throw toRequestError(error, { callerSignal: signal, timeout });
     });
 
-  return parseBody(schema, raw ? response.data : readBody(response), path);
+  return parseBody(schema, readBody(response), path);
 }
 
 const api = {

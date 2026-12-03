@@ -3,62 +3,60 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw/http';
 import { describe, expect, it } from 'vitest';
 import StopActivities from '@/pages/TripDetail/components/StopActivities';
+import { destinationSchema } from '@/services/destinations/schemas';
 import type { TripActivity } from '@/services/tripActivities/types';
-import type { TouristSpot } from '@/services/touristSpots/types';
+import { tripDestinationSchema } from '@/services/tripDestinations/schemas';
 import {
   buildDestination,
+  buildPage,
   buildTouristSpot,
   buildTripActivity,
   buildTripActivityPage,
   buildTripDestination,
+  fromApi,
 } from '@/test/fixtures';
 import { renderWithProviders } from '@/test/render';
 import { apiUrl, server } from '@/test/server';
 
-const STOP = buildTripDestination({
-  id: 'stop-1',
-  arrival: '2026-12-10T00:00:00.000Z',
-  departure: '2026-12-12T00:00:00.000Z',
-});
-const GRAMADO = buildDestination({ id: 'gramado', name: 'Gramado' });
+const STOP = fromApi(
+  tripDestinationSchema,
+  buildTripDestination({
+    id: 'stop-1',
+    arrival: '2026-12-10T00:00:00.000Z',
+    departure: '2026-12-12T00:00:00.000Z',
+  })
+);
+const GRAMADO = fromApi(destinationSchema, buildDestination({ id: 'gramado', name: 'Gramado' }));
 
-const LAGO = buildTouristSpot({ id: 'lago', name: 'Lago Negro', category: 'PARK' });
-const MINI = buildTouristSpot({ id: 'mini', name: 'Mini Mundo', category: 'ENTERTAINMENT' });
+type ApiActivity = ReturnType<typeof buildTripActivity>;
+type ApiSpot = ReturnType<typeof buildTouristSpot>;
 
+const LAGO = buildTouristSpot({ id: 'lago', name: 'Lago Negro', type: 'TOUR' });
+const MINI = buildTouristSpot({ id: 'mini', name: 'Mini Mundo', type: 'OTHER' });
+
+// O back chama a atividade do catálogo de `activityCatalogId`.
 const ACTIVITIES = [
   buildTripActivity({
     id: 'a1',
-    touristSpotId: 'lago',
+    activityCatalogId: 'lago',
     dateTime: new Date(2026, 11, 11, 18, 0).toISOString(),
     durationMinutes: 90,
     expectedCost: 0,
     status: 'CONFIRMED',
   }),
-  buildTripActivity({ id: 'a2', touristSpotId: 'mini', expectedCost: 80, status: 'PENDING' }),
+  buildTripActivity({ id: 'a2', activityCatalogId: 'mini', expectedCost: 80, status: 'PENDING' }),
 ];
 
-function useApi(activities: TripActivity[] = ACTIVITIES, spots: TouristSpot[] = [LAGO, MINI]) {
+function useApi(activities: ApiActivity[] = ACTIVITIES, spots: ApiSpot[] = [LAGO, MINI]) {
   const state = { activities };
   server.use(
     http.get(apiUrl('/trip-activities'), () =>
       HttpResponse.json(buildTripActivityPage(state.activities))
     ),
-    http.get(apiUrl('/tourist-spots/:id'), ({ params }) =>
+    http.get(apiUrl('/activity-catalog/:id'), ({ params }) =>
       HttpResponse.json(spots.find((spot) => spot.id === params.id))
     ),
-    http.get(apiUrl('/tourist-spots'), () =>
-      HttpResponse.json({
-        data: spots,
-        meta: {
-          page: 1,
-          limit: 100,
-          total: spots.length,
-          totalPages: 1,
-          hasNext: false,
-          hasPrevious: false,
-        },
-      })
-    )
+    http.get(apiUrl('/activity-catalog'), () => HttpResponse.json(buildPage(spots)))
   );
   return state;
 }
@@ -91,7 +89,7 @@ describe('StopActivities', () => {
     const lago = row('Lago Negro');
     expect(within(lago).getByText('18:00')).toBeInTheDocument();
     expect(within(lago).getByText('sex, 11')).toBeInTheDocument();
-    expect(within(lago).getByText('Parque, 1h30')).toBeInTheDocument();
+    expect(within(lago).getByText('Passeio, 1h30')).toBeInTheDocument();
     expect(within(lago).getAllByText('Grátis')).not.toHaveLength(0);
     expect(within(lago).queryByText('Em aberto')).not.toBeInTheDocument();
 
@@ -173,13 +171,13 @@ describe('StopActivities: adicionar', () => {
     await userEvent.click(screen.getByRole('option', { name: option }));
   }
 
-  it('escolhe o ponto, o dia, o horário, a duração e o custo', async () => {
+  it('escolhe a atividade, o dia, o horário, a duração e o custo', async () => {
     const api = useApi([]);
     let body: unknown = null;
     server.use(
       http.post(apiUrl('/trip-activities'), async ({ request }) => {
         body = await request.json();
-        api.activities = [buildTripActivity({ id: 'nova', touristSpotId: 'lago' })];
+        api.activities = [buildTripActivity({ id: 'nova', activityCatalogId: 'lago' })];
         return HttpResponse.json(api.activities[0], { status: 201 });
       })
     );
@@ -188,10 +186,10 @@ describe('StopActivities: adicionar', () => {
 
     await userEvent.click(within(dialog).getByRole('button', { name: 'Adicionar atividade' }));
     expect(
-      within(dialog).getByRole('combobox', { name: 'Ponto turístico' })
+      within(dialog).getByRole('combobox', { name: 'Atividade do catálogo' })
     ).toHaveAccessibleDescription('Escolha um ponto turístico.');
 
-    await choose(dialog, 'Ponto turístico', 'Lago Negro');
+    await choose(dialog, 'Atividade do catálogo', 'Lago Negro');
     await choose(dialog, 'Dia', 'sex, 11 de dez');
     await choose(dialog, 'Horário', '18:00');
     await choose(dialog, 'Duração', '1h30');
@@ -204,7 +202,7 @@ describe('StopActivities: adicionar', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(body).toEqual({
       tripDestinationId: 'stop-1',
-      touristSpotId: 'lago',
+      activityCatalogId: 'lago',
       dateTime: new Date(2026, 11, 11, 18, 0).toISOString(),
       durationMinutes: 90,
       expectedCost: 45.9,
@@ -220,18 +218,18 @@ describe('StopActivities: adicionar', () => {
     renderActivities();
     const dialog = await openDialog();
 
-    await choose(dialog, 'Ponto turístico', 'Mini Mundo');
+    await choose(dialog, 'Atividade do catálogo', 'Mini Mundo');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Adicionar atividade' }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(/fora da estadia/);
   });
 
-  it('sem pontos no destino, avisa e não deixa enviar', async () => {
+  it('sem atividades no destino, avisa e não deixa enviar', async () => {
     useApi([], []);
     renderActivities();
     const dialog = await openDialog();
 
     expect(
-      await within(dialog).findByText('Ainda não há pontos turísticos publicados em Gramado.')
+      await within(dialog).findByText('Ainda não há atividades no catálogo de Gramado.')
     ).toBeInTheDocument();
     expect(within(dialog).getByRole('button', { name: 'Adicionar atividade' })).toBeDisabled();
 
@@ -257,7 +255,7 @@ describe('StopActivities: editar', () => {
     const dialog = screen.getByRole('dialog', { name: 'Editar atividade' });
 
     expect(within(dialog).getByText('Lago Negro')).toBeInTheDocument();
-    expect(within(dialog).queryByRole('combobox', { name: 'Ponto turístico' })).toBeNull();
+    expect(within(dialog).queryByRole('combobox', { name: 'Atividade do catálogo' })).toBeNull();
     expect(within(dialog).getByRole('combobox', { name: 'Horário' })).toHaveTextContent('18:00');
     expect(within(dialog).getByRole('combobox', { name: 'Duração' })).toHaveTextContent('1h30');
     expect(within(dialog).getByRole('textbox', { name: 'Custo por pessoa' })).toHaveValue('0');
@@ -280,7 +278,7 @@ describe('StopActivities: editar', () => {
     useApi([
       buildTripActivity({
         id: 'a3',
-        touristSpotId: 'lago',
+        activityCatalogId: 'lago',
         dateTime: new Date(2026, 11, 10, 10, 15).toISOString(),
         durationMinutes: 45,
       }),

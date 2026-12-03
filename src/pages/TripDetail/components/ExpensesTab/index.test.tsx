@@ -3,10 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw/http';
 import { describe, expect, it } from 'vitest';
 import ExpensesTab from '@/pages/TripDetail/components/ExpensesTab';
-import type { TripExpense } from '@/services/tripExpenses/types';
 import {
   buildCurrentUser,
-  buildExpenseBalance,
+  buildExpenseSummary,
   buildPage,
   buildTrip,
   buildTripExpense,
@@ -20,38 +19,35 @@ import { startSession } from '@/test/session';
 const NAMES: Record<string, string> = { dono: 'Viajante Demo', ana: 'Ana Souza' };
 const TRIP = buildTrip({ createdBy: 'dono' });
 
+type ApiExpense = ReturnType<typeof buildTripExpense>;
+
+// O back guarda dinheiro em centavos e manda a divisão em `split`.
 const HOTEL = buildTripExpense({
   id: 'hotel',
   description: 'Hotel',
   payerId: 'dono',
-  amount: 1200,
-  category: 'OTHER',
-  shares: [
-    { userId: 'dono', amount: 600 },
-    { userId: 'ana', amount: 600 },
-  ],
+  amount: 120000,
+  split: { type: 'equal', participants: ['dono', 'ana'] },
 });
 const JANTAR = buildTripExpense({
   id: 'jantar',
   description: 'Jantar',
   payerId: 'ana',
-  amount: 240,
-  splitType: 'EXACT',
-  shares: [{ userId: 'dono', amount: 240 }],
+  amount: 24000,
+  split: { type: 'exact', shares: [{ participant: 'dono', amount: 24000 }] },
 });
 
-const BALANCE = buildExpenseBalance({
-  total: 1440,
+// O resumo traz só os ids: os nomes vêm das pessoas da viagem.
+const BALANCE = buildExpenseSummary({
+  total: 144000,
   balances: [
-    { userId: 'dono', name: 'Viajante Demo', paid: 1200, owed: 840, net: 360 },
-    { userId: 'ana', name: 'Ana Souza', paid: 240, owed: 600, net: -360 },
+    { participant: 'dono', paid: 120000, owed: 84000, settled: 0, net: 36000 },
+    { participant: 'ana', paid: 24000, owed: 60000, settled: 0, net: -36000 },
   ],
-  settlements: [
-    { from: 'ana', fromName: 'Ana Souza', to: 'dono', toName: 'Viajante Demo', amount: 360 },
-  ],
+  transfers: [{ from: 'ana', to: 'dono', amount: 36000 }],
 });
 
-function useApi(expenses: TripExpense[] = [HOTEL, JANTAR], balance = BALANCE) {
+function useApi(expenses: ApiExpense[] = [HOTEL, JANTAR], balance = BALANCE) {
   const state = { expenses, balance };
   server.use(
     http.get(apiUrl('/auth/me'), () => HttpResponse.json(buildCurrentUser({ id: 'dono' }))),
@@ -62,7 +58,7 @@ function useApi(expenses: TripExpense[] = [HOTEL, JANTAR], balance = BALANCE) {
       HttpResponse.json(buildCurrentUser({ id: String(params.id), name: NAMES[String(params.id)] }))
     ),
     http.get(apiUrl('/trip-expenses'), () => HttpResponse.json(buildPage(state.expenses))),
-    http.get(apiUrl('/trips/:id/expenses/balance'), () => HttpResponse.json(state.balance))
+    http.get(apiUrl('/trips/:id/expenses/summary'), () => HttpResponse.json(state.balance))
   );
   return state;
 }
@@ -92,8 +88,8 @@ describe('ExpensesTab', () => {
   it('mostra quando você deve, está quite ou ninguém deve nada', async () => {
     useApi(
       [],
-      buildExpenseBalance({
-        balances: [{ userId: 'dono', name: 'Viajante Demo', paid: 0, owed: 50, net: -50 }],
+      buildExpenseSummary({
+        balances: [{ participant: 'dono', paid: 0, owed: 5000, settled: 0, net: -5000 }],
       })
     );
     const { unmount } = renderTab();
@@ -103,8 +99,8 @@ describe('ExpensesTab', () => {
 
     useApi(
       [],
-      buildExpenseBalance({
-        balances: [{ userId: 'dono', name: 'Viajante Demo', paid: 0, owed: 0, net: 0 }],
+      buildExpenseSummary({
+        balances: [{ participant: 'dono', paid: 0, owed: 0, settled: 0, net: 0 }],
       })
     );
     renderTab();
@@ -133,8 +129,8 @@ describe('ExpensesTab', () => {
 
     await userEvent.type(within(dialog).getByRole('textbox', { name: 'Descrição' }), 'Pedágio');
     await userEvent.type(within(dialog).getByRole('textbox', { name: 'Valor' }), '30,50');
-    await userEvent.click(within(dialog).getByRole('combobox', { name: 'Categoria' }));
-    await userEvent.click(screen.getByRole('option', { name: 'Outros' }));
+    // O back não tem categoria de despesa.
+    expect(within(dialog).queryByRole('combobox', { name: 'Categoria' })).not.toBeInTheDocument();
     await userEvent.click(within(dialog).getByRole('combobox', { name: 'Dia' }));
     await userEvent.click(screen.getByRole('option', { name: 'qui, 10 de dez' }));
     await userEvent.click(within(dialog).getByRole('button', { name: 'Ana Souza' }));
@@ -144,12 +140,10 @@ describe('ExpensesTab', () => {
     expect(body).toEqual({
       tripId: 'trip-1',
       payerId: 'dono',
-      amount: 30.5,
+      amount: 3050,
       description: 'Pedágio',
-      category: 'OTHER',
       spentOn: '2026-12-10',
-      splitType: 'EQUAL',
-      participantIds: ['dono'],
+      split: { type: 'equal', participants: ['dono'] },
     });
     expect(await screen.findByText('Pedágio')).toBeInTheDocument();
   });
@@ -223,12 +217,6 @@ describe('ExpensesTab: editar', () => {
 
     expect(within(dialog).getByRole('textbox', { name: 'Descrição' })).toHaveValue('Hotel');
     expect(amount).toHaveValue('1200,00');
-    expect(within(dialog).getByRole('combobox', { name: 'Categoria' })).toHaveTextContent('Outros');
-
-    // A categoria já escolhida não volta para "sem": a API não apaga.
-    await userEvent.click(within(dialog).getByRole('combobox', { name: 'Categoria' }));
-    expect(screen.queryByRole('option', { name: 'Sem categoria' })).not.toBeInTheDocument();
-    await userEvent.keyboard('{Escape}');
 
     await userEvent.clear(amount);
     await userEvent.type(amount, '1300');
@@ -237,11 +225,9 @@ describe('ExpensesTab: editar', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(body).toEqual({
       payerId: 'dono',
-      amount: 1300,
+      amount: 130000,
       description: 'Hotel',
-      category: 'OTHER',
-      splitType: 'EQUAL',
-      participantIds: ['dono', 'ana'],
+      split: { type: 'equal', participants: ['dono', 'ana'] },
     });
   });
 
@@ -302,13 +288,15 @@ describe('ExpensesTab: valores diferentes', () => {
     expect(body).toEqual({
       tripId: 'trip-1',
       payerId: 'dono',
-      amount: 100,
+      amount: 10000,
       description: 'Jantar',
-      splitType: 'EXACT',
-      shares: [
-        { userId: 'dono', amount: 70 },
-        { userId: 'ana', amount: 30 },
-      ],
+      split: {
+        type: 'exact',
+        shares: [
+          { participant: 'dono', amount: 7000 },
+          { participant: 'ana', amount: 3000 },
+        ],
+      },
     });
   });
 

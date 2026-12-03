@@ -21,7 +21,6 @@ interface ExpensesTabProps {
   trip: Trip;
 }
 
-/** "Você tem a receber R$ 460,00" / "Você deve…" / "Você está quite" (saldo da API). */
 /** O back manda só os ids no acerto de contas: os nomes vêm das pessoas da viagem. */
 function withNames(balance: ExpenseBalance, names: Map<string, string>): ExpenseBalance {
   function nameOf(id: string) {
@@ -39,6 +38,7 @@ function withNames(balance: ExpenseBalance, names: Map<string, string>): Expense
   };
 }
 
+/** "Você tem a receber R$ 460,00" / "Você deve…" / "Você está quite" (saldo da API). */
 function myBalanceLabel(balance: ExpenseBalance, myId: string | undefined) {
   const net = balance.balances.find((person) => person.userId === myId)?.net ?? 0;
 

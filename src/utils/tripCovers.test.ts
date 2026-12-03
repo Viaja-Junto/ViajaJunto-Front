@@ -1,6 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { buildDestination, buildTripDestination } from '@/test/fixtures';
+import { destinationSchema } from '@/services/destinations/schemas';
+import { tripDestinationSchema } from '@/services/tripDestinations/schemas';
+import {
+  buildDestination as buildApiDestination,
+  buildTripDestination as buildApiTripDestination,
+  fromApi,
+} from '@/test/fixtures';
 import { buildTripCovers } from '@/utils/tripCovers';
+
+/** Destino e parada já no formato das telas. */
+function buildDestination(overrides: Parameters<typeof buildApiDestination>[0] = {}) {
+  return fromApi(destinationSchema, buildApiDestination(overrides));
+}
+
+function buildTripDestination(overrides: Parameters<typeof buildApiTripDestination>[0] = {}) {
+  return fromApi(tripDestinationSchema, buildApiTripDestination(overrides));
+}
 
 const DESTINATIONS = new Map(
   [
@@ -16,12 +31,12 @@ describe('buildTripCovers', () => {
   it('agrupa as paradas por viagem, na ordem, com a rota e até 3 fotos', () => {
     const covers = buildTripCovers(
       [
-        buildTripDestination({ tripId: 'sul', destinationId: 'poa' }),
-        buildTripDestination({ tripId: 'rio', destinationId: 'rio' }),
-        buildTripDestination({ tripId: 'sul', destinationId: 'gramado' }),
-        buildTripDestination({ tripId: 'sul', destinationId: 'canela' }),
-        buildTripDestination({ tripId: 'sul', destinationId: 'rio' }),
-        buildTripDestination({ tripId: 'sul', destinationId: 'ssa' }),
+        buildTripDestination({ tripId: 'sul', destinationCatalogId: 'poa' }),
+        buildTripDestination({ tripId: 'rio', destinationCatalogId: 'rio' }),
+        buildTripDestination({ tripId: 'sul', destinationCatalogId: 'gramado' }),
+        buildTripDestination({ tripId: 'sul', destinationCatalogId: 'canela' }),
+        buildTripDestination({ tripId: 'sul', destinationCatalogId: 'rio' }),
+        buildTripDestination({ tripId: 'sul', destinationCatalogId: 'ssa' }),
       ],
       DESTINATIONS
     );
@@ -39,7 +54,7 @@ describe('buildTripCovers', () => {
 
   it('deixa de fora a parada cujo destino não chegou', () => {
     const covers = buildTripCovers(
-      [buildTripDestination({ tripId: 'sul', destinationId: 'carregando' })],
+      [buildTripDestination({ tripId: 'sul', destinationCatalogId: 'carregando' })],
       DESTINATIONS
     );
 

@@ -22,9 +22,13 @@ const SUMMARY = buildBudgetSummary({
   remainingAfterSpent: 1560,
   unpricedActivities: 2,
   overBudget: true,
+  // O back manda todos os tipos de atividade, com o planejado e quantas há de cada.
   byCategory: [
-    { category: 'MUSEUM', planned: 30, spent: 0, count: 1 },
-    { category: 'BEACH', planned: 0, spent: 0, count: 0 },
+    { type: 'TOUR', planned: 30, count: 1 },
+    { type: 'FOOD', planned: 0, count: 0 },
+    { type: 'LODGING', planned: 0, count: 0 },
+    { type: 'TRANSPORT', planned: 0, count: 0 },
+    { type: 'OTHER', planned: 0, count: 0 },
   ],
 });
 
@@ -54,7 +58,7 @@ describe('BudgetTab', () => {
     expect(body).toEqual({ tripId: 'trip-1', totalValue: 3000 });
   });
 
-  it('mostra o resumo, os avisos e o consumo por categoria, e muda o valor', async () => {
+  it('mostra o resumo, os avisos e o planejado por tipo de atividade, e muda o valor', async () => {
     let body: unknown = null;
     server.use(
       http.get(apiUrl('/budgets'), () => HttpResponse.json(buildPage([BUDGET]))),
@@ -69,8 +73,10 @@ describe('BudgetTab', () => {
     expect(await screen.findByText(/^R\$\s3\.000,00$/)).toBeInTheDocument();
     expect(screen.getByText('O planejado já passou do orçamento.')).toBeInTheDocument();
     expect(screen.getByText('2 atividades ainda não têm custo previsto.')).toBeInTheDocument();
-    expect(screen.getByText('Museu')).toBeInTheDocument();
-    expect(screen.queryByText('Praia')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Por tipo de atividade' })).toBeInTheDocument();
+    expect(screen.getByText('Passeio')).toBeInTheDocument();
+    expect(screen.getByText(/planejado, 1 atividade$/)).toBeInTheDocument();
+    expect(screen.queryByText('Comida')).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Mudar valor' }));
     const field = screen.getByRole('textbox', { name: 'Quanto o grupo quer gastar' });
