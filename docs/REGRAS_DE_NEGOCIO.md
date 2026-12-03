@@ -44,6 +44,7 @@ Regras de produto que o front impõe ou exibe. O contrato da API (rotas, payload
 - Todo membro vê "Quem vai": o dono ("Criou a viagem") e os convidados ("Pode editar" ou "Só acompanha").
 - Só o dono convida: vê o código de convite (8 letras e números, sem I, L, O, 0 e 1) e o link com o código. Gerar outro código pede confirmação; o anterior para de funcionar, e quem já entrou continua na viagem.
 - Quem entra pelo código chega como "Só acompanha" (`VIEWER`). Código digitado em minúsculas ou com espaços é aceito.
+- O dono também adiciona direto quem já tem conta: busca pelo nome ou e-mail (a partir de 2 letras, até 8 resultados), escolhe o papel ("Só acompanha" vem marcado) e a pessoa entra na hora. Quem já está na viagem não aparece na busca; se aparecer (ex.: entrou nesse meio-tempo), o 409 vira "Essa pessoa já está na viagem".
 - Só o dono troca o papel de um convidado (editar ou só acompanhar) ou remove alguém da viagem. Remover pede confirmação; para voltar, a pessoa precisa de um novo convite.
 
 ## Viagens

@@ -5,12 +5,15 @@ import Dialog from '@/components/Dialog';
 import FormAlert from '@/components/FormAlert';
 import SkeletonText from '@/components/SkeletonText';
 import { inviteLink } from '@/constants/routes';
+import AddPersonForm from '@/pages/TripDetail/components/AddPersonForm';
 import { useCopy } from '@/pages/TripDetail/components/InviteDialog/hooks/useCopy';
 import { useInviteCode, useRegenerateInviteCode } from '@/services/trips/queries';
 import { getErrorMessage } from '@/utils/errorMessage';
 
 interface InviteDialogProps {
   tripId: string;
+  /** Quem já está na viagem: não aparece na busca por nome. */
+  peopleIds: string[];
   open: boolean;
   onClose: () => void;
 }
@@ -86,8 +89,11 @@ function InviteContent({ tripId }: InviteContentProps) {
   );
 }
 
-/** "Convidar" (só o dono): o código, o link para mandar à turma e a troca do código. */
-function InviteDialog({ tripId, open, onClose }: InviteDialogProps) {
+/**
+ * "Convidar" (só o dono): o código e o link para mandar à turma, a troca do código, e adicionar
+ * direto quem já tem conta, buscando pelo nome.
+ */
+function InviteDialog({ tripId, peopleIds, open, onClose }: InviteDialogProps) {
   return (
     <Dialog
       open={open}
@@ -96,6 +102,15 @@ function InviteDialog({ tripId, open, onClose }: InviteDialogProps) {
       description="Mande o link ou o código para a turma. Quem entrar chega como “Só acompanha”, e você pode mudar o papel depois."
     >
       <InviteContent tripId={tripId} />
+      <section
+        aria-labelledby="add-by-name"
+        className="flex flex-col gap-md border-t border-outline pt-lg"
+      >
+        <h3 id="add-by-name" className="m-0 type-title">
+          Ou adicione pelo nome
+        </h3>
+        <AddPersonForm tripId={tripId} peopleIds={peopleIds} />
+      </section>
     </Dialog>
   );
 }

@@ -18,7 +18,15 @@ const tripMemberPageSchema = paginatedSchema(tripMemberSchema);
 /** PATCH /trip-members/:id */
 const updateTripMemberBodySchema = z.object({ permission: memberPermissionSchema });
 
+/** POST /trip-members (só o dono). */
+const createTripMemberBodySchema = z.object({
+  tripId: z.string(),
+  userId: z.string(),
+  permission: memberPermissionSchema,
+});
+
 export {
+  createTripMemberBodySchema,
   memberPermissionSchema,
   tripMemberPageSchema,
   tripMemberSchema,

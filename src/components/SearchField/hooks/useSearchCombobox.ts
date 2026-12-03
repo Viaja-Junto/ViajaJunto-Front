@@ -1,33 +1,48 @@
 import { useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
-import { DESTINATION_SEARCH_MIN, useDestinationSearch } from '@/services/destinations/queries';
-import type { Destination } from '@/services/destinations/types';
 
 /** Espera a pessoa parar de digitar antes de buscar. */
 const SEARCH_DEBOUNCE_MS = 250;
 
-interface UseDestinationComboboxOptions {
-  value: Destination | null;
-  onChange: (destination: Destination | null) => void;
+/** O que o campo precisa da busca (uma query do React Query). */
+interface SearchResult<Item> {
+  data: Item[] | undefined;
+  isFetching: boolean;
+  isError: boolean;
 }
 
-/** "Gramado, Brasil": o que o campo mostra depois da escolha. */
-function destinationLabel({ name, country }: Destination) {
-  return `${name}, ${country}`;
+interface UseSearchComboboxOptions<Item> {
+  value: Item | null;
+  onChange: (item: Item | null) => void;
+  /** Hook de busca pelo termo (já com o atraso). Recebe '' quando há algo escolhido. */
+  useSearch: (term: string) => SearchResult<Item>;
+  /** O que o campo mostra depois da escolha. */
+  labelOf: (item: Item) => string;
+  /** Letras mínimas para buscar. */
+  minLength: number;
+  /** Resultado que não deve aparecer (ex.: quem já está na viagem). */
+  hide?: (item: Item) => boolean;
 }
 
 /**
  * Busca enquanto digita, no padrão "combobox com lista" da WAI-ARIA: o foco fica no campo, as
  * setas marcam o resultado e o Enter escolhe. Digitar de novo desfaz a escolha.
  */
-function useDestinationCombobox({ value, onChange }: UseDestinationComboboxOptions) {
+function useSearchCombobox<Item>({
+  value,
+  onChange,
+  useSearch,
+  labelOf,
+  minLength,
+  hide,
+}: UseSearchComboboxOptions<Item>) {
   const [term, setTerm] = useState('');
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const debouncedTerm = useDebouncedValue(term, SEARCH_DEBOUNCE_MS);
-  const search = useDestinationSearch(value ? '' : debouncedTerm);
-  const results = search.data ?? [];
-  const typedEnough = term.trim().length >= DESTINATION_SEARCH_MIN;
+  const search = useSearch(value ? '' : debouncedTerm);
+  const results = (search.data ?? []).filter((item) => !hide?.(item));
+  const typedEnough = term.trim().length >= minLength;
   const searching = term !== debouncedTerm || search.isFetching;
 
   function close() {
@@ -35,10 +50,10 @@ function useDestinationCombobox({ value, onChange }: UseDestinationComboboxOptio
   }
 
   function choose(index: number) {
-    const destination = results[index];
+    const item = results[index];
 
-    if (destination) {
-      onChange(destination);
+    if (item !== undefined) {
+      onChange(item);
       setTerm('');
       close();
     }
@@ -77,7 +92,7 @@ function useDestinationCombobox({ value, onChange }: UseDestinationComboboxOptio
   }
 
   return {
-    inputValue: value ? destinationLabel(value) : term,
+    inputValue: value ? labelOf(value) : term,
     term,
     open: open && !value && typedEnough,
     results,
@@ -92,4 +107,5 @@ function useDestinationCombobox({ value, onChange }: UseDestinationComboboxOptio
   };
 }
 
-export { useDestinationCombobox };
+export { useSearchCombobox };
+export type { SearchResult };

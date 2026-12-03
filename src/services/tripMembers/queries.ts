@@ -1,6 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { listTripMembers, removeTripMember, updateTripMember } from '@/services/tripMembers';
-import type { MemberPermission } from '@/services/tripMembers/types';
+import {
+  createTripMember,
+  listTripMembers,
+  removeTripMember,
+  updateTripMember,
+} from '@/services/tripMembers';
+import type { CreateTripMemberBody, MemberPermission } from '@/services/tripMembers/types';
 
 const tripMemberKeys = {
   all: ['trip-members'] as const,
@@ -13,6 +18,17 @@ function useTripMembers(tripId: string) {
     queryKey: tripMemberKeys.list(tripId),
     queryFn: ({ signal }) => listTripMembers(tripId, signal),
     select: (page) => page.data,
+  });
+}
+
+/** Adiciona alguém pelo nome (só o dono) e atualiza a lista de pessoas. */
+function useAddMember(tripId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: Omit<CreateTripMemberBody, 'tripId'>) =>
+      createTripMember({ ...body, tripId }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: tripMemberKeys.list(tripId) }),
   });
 }
 
@@ -40,4 +56,4 @@ function useRemoveMember(tripId: string) {
   });
 }
 
-export { tripMemberKeys, useRemoveMember, useTripMembers, useUpdateMemberPermission };
+export { tripMemberKeys, useAddMember, useRemoveMember, useTripMembers, useUpdateMemberPermission };

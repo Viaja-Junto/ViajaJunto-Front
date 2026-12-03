@@ -138,7 +138,12 @@ function TripPeople({ trip }: TripPeopleProps) {
       </div>
       {renderContent()}
       {isOwner && (
-        <InviteDialog tripId={trip.id} open={inviting} onClose={() => setInviting(false)} />
+        <InviteDialog
+          tripId={trip.id}
+          peopleIds={query.people.map((person) => person.userId)}
+          open={inviting}
+          onClose={() => setInviting(false)}
+        />
       )}
       {isOwner && (
         <RemoveMemberDialog tripId={trip.id} person={removing} onClose={() => setRemoving(null)} />
