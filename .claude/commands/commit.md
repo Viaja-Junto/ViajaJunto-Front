@@ -12,7 +12,7 @@ Commite as mudanças atuais seguindo os padrões do `CLAUDE.md`.
    - Se encontrar uma regra nova ou alterada que não está no doc, mostre ao usuário: a regra em uma frase, onde ela aparece no código, e a sua recomendação (registrar ou não) com o motivo.
    - Só edite o doc com aprovação. Se aprovado, a edição entra neste mesmo commit.
    - Se não houver nada, diga em uma linha que não encontrou regra nova.
-4. **Checagens**: rode `npm run typecheck` e `npm run lint`. Se falhar, mostre o erro e pare. Não commite com erro.
+4. **Checagens**: rode `npm run typecheck`, `npm run lint` e `npm run test`. Se falhar, mostre o erro e pare. Não commite com erro.
 5. **Stage**: adicione só os arquivos relevantes à mudança, pelo nome. Nunca `.env`, `dist/`, `node_modules/` nem `*.tsbuildinfo`.
 6. **Mensagem** em Conventional Commits, em português, no imperativo e em minúsculas:
    - Tipos: `feat`, `fix`, `refactor`, `style`, `chore`, `docs`, `test`, `perf`, `ci`, `build`

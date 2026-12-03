@@ -98,6 +98,19 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci --ignore-scripts
+
+      # Os testes rodam aqui (e não num job separado) porque o scan precisa do coverage/lcov.info.
+      - name: Testes com cobertura
+        run: npm run test:coverage
+
       - name: SonarQube scan
         uses: SonarSource/sonarqube-scan-action@v8.2.2
         with:

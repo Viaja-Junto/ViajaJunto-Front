@@ -1,0 +1,39 @@
+import { z } from 'zod';
+
+const catalogStatusSchema = z.enum(['PENDING', 'APPROVED', 'REJECTED']);
+
+/** Campos de moderação que todo destino e ponto turístico traz. */
+const moderatedSchema = z.object({
+  status: catalogStatusSchema,
+  rejectionReason: z.string().nullable(),
+  createdBy: z.string().nullable(),
+  reviewedAt: z.iso.datetime().nullable(),
+});
+
+/** Nota média e contagem, calculadas pela API (o front nunca recalcula). */
+const ratingSummarySchema = z.object({
+  averageRating: z.number().min(0).max(5).nullable(),
+  reviewCount: z.number().int().nonnegative(),
+});
+
+/** Query dos rankings (`/top`): `limit` de 1 a 20, padrão 10 na API. */
+const topQuerySchema = z.object({
+  limit: z.number().int().min(1).max(20).optional(),
+});
+
+/** Avaliação resumida que vem nos detalhes de um lugar (as mais recentes). */
+const latestReviewSchema = z.object({
+  id: z.string(),
+  rating: z.number().int().min(1).max(5),
+  comment: z.string().nullable(),
+  authorName: z.string(),
+  createdAt: z.iso.datetime(),
+});
+
+export {
+  latestReviewSchema,
+  catalogStatusSchema,
+  moderatedSchema,
+  ratingSummarySchema,
+  topQuerySchema,
+};
