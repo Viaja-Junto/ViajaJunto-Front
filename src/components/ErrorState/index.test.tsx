@@ -7,7 +7,12 @@ import { ApiError } from '@/services/api';
 describe('ErrorState', () => {
   it('mostra a mensagem e tenta de novo', async () => {
     const onRetry = vi.fn();
-    render(<ErrorState error={new ApiError(404, ['Não encontrado'], null)} onRetry={onRetry} />);
+    render(
+      <ErrorState
+        error={new ApiError({ status: 404, messages: ['Não encontrado'] })}
+        onRetry={onRetry}
+      />
+    );
 
     expect(screen.getByRole('alert')).toHaveTextContent('Não encontrado');
     await userEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));

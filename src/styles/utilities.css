@@ -76,3 +76,17 @@
     }
   }
 }
+
+/* Barra de navegação (NavigationProgress): um terço da largura cruzando a tela. */
+@theme {
+  --animate-progress: progress 1.2s var(--vj-ease) infinite;
+
+  @keyframes progress {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(300%);
+    }
+  }
+}

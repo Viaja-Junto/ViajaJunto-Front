@@ -6,7 +6,11 @@ Aplicação web do projeto ViajaJunto.
 
 - React + Vite + TypeScript (strict, alias `@/` → `src/`)
 - Tailwind CSS v4 com os tokens do design system (`src/styles/`)
-- TanStack React Query (requisições)
+- React Router (rotas, com páginas carregadas sob demanda)
+- TanStack React Query (requisições) e zod (contratos da API, validados em toda resposta)
+- react-hook-form + zod (formulários) e zustand (estado de cliente, como a sessão)
+- Motion (animações)
+- Vitest + Testing Library + MSW (testes)
 - oxlint (lint) + Prettier (formatação), rodando no pre-commit via Husky + lint-staged
 
 Os padrões de código, arquitetura, commits e PRs estão em [`CLAUDE.md`](CLAUDE.md). As regras de negócio estão em [`docs/REGRAS_DE_NEGOCIO.md`](docs/REGRAS_DE_NEGOCIO.md).
@@ -21,7 +25,6 @@ A versão exigida está definida em `.nvmrc`. Se você usa [nvm](https://github.
 ## Como executar
 
 ```bash
-cd frontend
 nvm use
 cp .env.example .env
 npm install
@@ -30,7 +33,15 @@ npm run dev
 
 A aplicação sobe por padrão em `http://localhost:5173`.
 
-> Para consumir a API, o back-end precisa estar rodando (por padrão em `http://localhost:3000`). Confira a variável de ambiente correspondente no `.env`.
+> Para consumir a API, o back-end precisa estar rodando (por padrão em `http://localhost:3000`).
+
+### Variáveis de ambiente
+
+| Variável       | Para quê                       | Padrão fora da produção     |
+| -------------- | ------------------------------ | --------------------------- |
+| `VITE_API_URL` | URL da API, com o prefixo /api | `http://localhost:3000/api` |
+
+Elas são validadas na carga do app (`src/constants/env.ts`). No build de produção, variável faltando ou inválida quebra o app na hora, com a causa no console.
 
 ## Scripts
 
@@ -42,6 +53,8 @@ npm run lint          # roda o oxlint (avisos também falham)
 npm run lint:fix      # corrige o que o oxlint consegue
 npm run format        # formata o código com Prettier
 npm run format:check  # confere a formatação (usado no CI)
+npm run test          # roda os testes
+npm run test:coverage # testes com cobertura (usado no CI)
 ```
 
 ## Fluxo de branches
@@ -61,8 +74,13 @@ Detalhes de nomes de branch, commits e PRs estão em [`CLAUDE.md`](CLAUDE.md#git
 
 ## Deploy (Vercel)
 
-O front-end está pronto para ser publicado na Vercel (build padrão do Vite), mas nenhum deploy ou configuração de conta foi feito até o momento.
+O front-end está pronto para ser publicado na Vercel (build padrão do Vite), mas nenhum deploy ou configuração de conta foi feito até o momento. Ao configurar:
+
+1. Defina `VITE_API_URL` nas variáveis de ambiente do projeto na Vercel.
+2. Adicione o domínio do front ao `CORS_ORIGINS` do back-end.
+
+O `vercel.json` já faz toda rota cair no `index.html` (sem 404 ao recarregar uma página), guarda os arquivos de `assets/` em cache e envia headers de segurança.
 
 ## Observações
 
-Estrutura, padrões e ferramentas estão configurados. Nenhuma tela ou funcionalidade foi implementada ainda. O CI roda em todo PR para `staging` e `main` (veja [Fluxo de branches](#fluxo-de-branches)).
+A tela inicial (Descobrir) está pronta, com os rankings de destinos e pontos turísticos. O CI roda em todo PR para `staging` e `main` (veja [Fluxo de branches](#fluxo-de-branches)).

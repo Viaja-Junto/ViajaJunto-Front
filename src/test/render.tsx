@@ -1,18 +1,26 @@
 import type { ReactElement } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import MotionProvider from '@/animations/MotionProvider';
+import { createQueryClient } from '@/services/queryClient';
 
 interface RenderOptions {
   route?: string;
 }
 
+/** O cliente do app, sem repetição: nos testes o erro aparece na hora. */
+function createTestQueryClient() {
+  const queryClient = createQueryClient();
+  const defaults = queryClient.getDefaultOptions();
+  queryClient.setDefaultOptions({ ...defaults, queries: { ...defaults.queries, retry: false } });
+
+  return queryClient;
+}
+
 /** Renderiza como o app: React Query (sem retry, para o erro aparecer na hora), Motion e router em memória. */
 function renderWithProviders(ui: ReactElement, { route = '/' }: RenderOptions = {}) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  });
+  const queryClient = createTestQueryClient();
 
   return render(
     <QueryClientProvider client={queryClient}>
@@ -23,4 +31,4 @@ function renderWithProviders(ui: ReactElement, { route = '/' }: RenderOptions = 
   );
 }
 
-export { renderWithProviders };
+export { createTestQueryClient, renderWithProviders };

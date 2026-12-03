@@ -1,19 +1,44 @@
+import type { ComponentType } from 'react';
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import AppLayout from '@/components/AppLayout';
+import PageFallback from '@/components/PageFallback';
 import { ROUTES } from '@/constants/routes';
 import Home from '@/pages/Home';
-import NotFound from '@/pages/NotFound';
+import RouteError from '@/pages/RouteError';
+
+interface PageModule {
+  default: ComponentType;
+}
+
+/**
+ * Página carregada sob demanda: cada uma vira um arquivo no build e só é baixada ao ser aberta.
+ * A Home fica fora porque é a porta de entrada.
+ */
+function lazyPage(load: () => Promise<PageModule>): Pick<RouteObject, 'lazy' | 'HydrateFallback'> {
+  return {
+    lazy: async () => ({ Component: (await load()).default }),
+    HydrateFallback: PageFallback,
+  };
+}
 
 const routes: RouteObject[] = [
   {
-    element: <AppLayout />,
+    Component: AppLayout,
+    // Se o próprio layout quebrar.
+    ErrorBoundary: RouteError,
     children: [
-      { path: ROUTES.home, element: <Home /> },
-      { path: '*', element: <NotFound /> },
+      {
+        // Erro de uma página: o topo continua na tela.
+        ErrorBoundary: RouteError,
+        children: [
+          { path: ROUTES.home, Component: Home },
+          { path: '*', ...lazyPage(() => import('@/pages/NotFound')) },
+        ],
+      },
     ],
   },
 ];
 
 const router = createBrowserRouter(routes);
 
-export { router, routes };
+export { routes, router };

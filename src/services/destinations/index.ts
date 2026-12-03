@@ -1,8 +1,13 @@
 import { api } from '@/services/api';
-import type { Destination, TopDestinationsQuery } from '@/services/destinations/types';
+import type { TopQuery } from '@/services/catalog/types';
+import { destinationListSchema } from '@/services/destinations/schemas';
 
-function getTopDestinations(query: TopDestinationsQuery = {}) {
-  return api.get<Destination[]>('/destinations/top', { params: { limit: query.limit } });
+function getTopDestinations(query: TopQuery = {}, signal?: AbortSignal) {
+  return api.get('/destinations/top', {
+    schema: destinationListSchema,
+    params: { limit: query.limit },
+    signal,
+  });
 }
 
 export { getTopDestinations };

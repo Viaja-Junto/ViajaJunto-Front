@@ -1,27 +1,33 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
-import { createMemoryRouter, RouterProvider } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import MotionProvider from '@/animations/MotionProvider';
 import App from '@/App';
+import AppLayout from '@/components/AppLayout';
+import RouteError from '@/pages/RouteError';
 import { routes } from '@/router';
+import { createTestQueryClient } from '@/test/render';
 
 function renderWithQueryClient(ui: ReactElement) {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-
   return render(
-    <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={createTestQueryClient()}>
       <MotionProvider>{ui}</MotionProvider>
     </QueryClientProvider>
   );
 }
 
-function renderRoute(path: string) {
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
+function renderRoute(path: string, routeObjects: RouteObject[] = routes) {
+  const router = createMemoryRouter(routeObjects, { initialEntries: [path] });
 
   return renderWithQueryClient(<RouterProvider router={router} />);
 }
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('App', () => {
   it('abre a Home em / com "Descobrir" ativo na navegação', async () => {
@@ -35,13 +41,49 @@ describe('App', () => {
       'href',
       '/'
     );
+    await waitFor(() => expect(document.title).toBe('Descobrir · ViajaJunto'));
   });
 
-  it('mostra a página de não encontrado em rota desconhecida', () => {
+  it('carrega a página de não encontrado sob demanda em rota desconhecida', async () => {
     renderRoute('/rota-que-nao-existe');
 
-    expect(screen.getByRole('heading', { name: 'Esta página não existe.' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Esta página não existe.' })
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Voltar para o início' })).toHaveAttribute('href', '/');
     expect(screen.getByRole('link', { name: 'Descobrir' })).not.toHaveAttribute('aria-current');
+    await waitFor(() => expect(document.title).toBe('Página não encontrada · ViajaJunto'));
+  });
+
+  it('o primeiro Tab leva ao link de pular para o conteúdo', async () => {
+    renderRoute('/');
+    await screen.findByRole('heading', { level: 1 });
+
+    await userEvent.tab();
+    const skipLink = screen.getByRole('link', { name: 'Pular para o conteúdo' });
+    expect(skipLink).toHaveFocus();
+    expect(skipLink).toHaveAttribute('href', '#conteudo');
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'conteudo');
+  });
+
+  it('mantém o topo na tela quando uma página quebra', async () => {
+    function Broken(): never {
+      throw new Error('falhou');
+    }
+    const brokenRoutes: RouteObject[] = [
+      {
+        Component: AppLayout,
+        children: [{ ErrorBoundary: RouteError, children: [{ path: '/', Component: Broken }] }],
+      },
+    ];
+
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    renderRoute('/', brokenRoutes);
+
+    expect(
+      await screen.findByRole('heading', { name: 'Esta página teve um problema.' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Descobrir' })).toBeInTheDocument();
   });
 });

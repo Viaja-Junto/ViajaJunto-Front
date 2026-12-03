@@ -18,6 +18,8 @@
 - [ ] Segue o `DESIGN.md` do design system (tokens do tema, sem hex/px soltos)
 - [ ] Telas com dados têm estados de carregando (skeleton), vazio e erro
 - [ ] Botões que chamam a API mostram loading (`<Button loading>`)
+- [ ] Contratos novos da API têm schema zod em `services/<dominio>/schemas.ts` (tipos via `z.infer`)
+- [ ] Página nova entra com `lazyPage` e `<title>{pageTitle(...)}</title>`
 - [ ] Código novo tem teste (cobertura ≥ 80% no Sonar)
 - [ ] Testado em 375px, 768px e 1280px
 - [ ] Sem erros no console do navegador

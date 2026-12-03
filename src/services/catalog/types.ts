@@ -1,11 +1,12 @@
-type CatalogStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+import type { z } from 'zod';
+import type {
+  catalogStatusSchema,
+  moderatedSchema,
+  topQuerySchema,
+} from '@/services/catalog/schemas';
 
-/** Campos de moderação que todo destino e ponto turístico traz. */
-interface ModeratedResponse {
-  status: CatalogStatus;
-  rejectionReason: string | null;
-  createdBy: string | null;
-  reviewedAt: string | null;
-}
+type CatalogStatus = z.infer<typeof catalogStatusSchema>;
+type ModeratedResponse = z.infer<typeof moderatedSchema>;
+type TopQuery = z.infer<typeof topQuerySchema>;
 
-export type { CatalogStatus, ModeratedResponse };
+export type { CatalogStatus, ModeratedResponse, TopQuery };

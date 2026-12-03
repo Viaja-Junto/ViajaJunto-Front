@@ -19,7 +19,7 @@ Em todo pedido, e obrigatoriamente no `/commit` e no `/pr`, verifique se a mudan
 
 ## Stack
 
-React 19, Vite 8 e TypeScript (strict). Tailwind v4 com o tema do DS, React Query (`@tanstack/react-query`), Motion (`motion`) para animações, oxlint, Prettier, Husky e lint-staged.
+React 19, Vite 8 e TypeScript (strict). Tailwind v4 com o tema do DS, React Router, React Query (`@tanstack/react-query`), zod (contratos e validação), react-hook-form (formulários), zustand (estado de cliente), Motion (`motion`) para animações, oxlint, Prettier, Husky e lint-staged.
 
 ## Estrutura
 
@@ -30,8 +30,8 @@ src/
   components/<Nome>/     componentes gerais do app
     index.tsx
     hooks/ components/   (opcional, locais ao componente)
-  constants/
-  hooks/                 hooks globais
+  constants/             env.ts (variáveis validadas), http.ts, routes.ts…
+  hooks/                 hooks globais (useZodForm…)
   pages/<Tela>/
     index.tsx
     components/          componentes usados só nesta tela
@@ -40,11 +40,13 @@ src/
     api.ts               client base da API
     queryClient.ts
     <dominio>/
+      schemas.ts         schemas zod: respostas, corpos e queries da API
+      types.ts           tipos derivados dos schemas (z.infer), nada escrito à mão
       index.ts           funções de request (getTrips, createTrip…)
-      types.ts           contratos do back (DTOs e respostas)
       queries.ts         hooks do React Query (useTrips, useCreateTrip…)
+  stores/                stores do zustand (use<Nome>Store.ts), só estado de cliente
   styles/                tokens.css e theme.css (cópias do DS)
-  types/                 tipos globais do app (não são contratos da API)
+  types/                 tipos globais do app e env.d.ts (não são contratos da API)
   utils/                 funções puras (cn, formatadores…)
 docs/REGRAS_DE_NEGOCIO.md
 ```
@@ -59,7 +61,7 @@ docs/REGRAS_DE_NEGOCIO.md
 - **Funções com `function`, sempre**: componentes, páginas, hooks, services e utils são declarados com `function` (`function Home() { return (...); }`, `function useTrips() {}`, `function formatRating() {}`), nunca `const nome = () => ...`. Nada de class component. O lint barra tudo isso (`func-style`, `react/function-component-definition` e `react/prefer-function-component`). Arrow só em callback inline (`onClick={() => ...}`, `.map((item) => ...)`) e em propriedade de objeto.
 - **Lógica complexa fora do JSX**: estado e efeitos vão para um hook (`useAlgo.ts`), cálculos e transformações vão para `utils/`, e acesso a dados fica em `services/`. O componente só compõe a tela.
 - **Dados**: toda requisição passa pelo React Query, com funções e hooks em `services/<dominio>/`. Componente nunca chama `fetch` direto. Dado do servidor não é copiado para `useState`.
-- **Tipos**: sem `any` (use `unknown` e refine). Arrays como `T[]`, não `Array<T>`. Contratos do back em `services/<dominio>/types.ts`.
+- **Tipos**: sem `any` (use `unknown` e refine), sem `!` (non-null assertion). Arrays como `T[]`, não `Array<T>`. Objetos com `interface`; `type` para união, alias e `z.infer`. Contratos do back saem dos schemas (veja "API e contratos").
 - **Estilo**: só Tailwind, com as classes do tema do DS (`bg-surface`, `text-on-surface`, `rounded-md`, `p-lg`…). Nada de hex, `px` ou raio literal. Para classes condicionais, use `cn()` de `@/utils/cn`.
 - **Tipografia e sombras**: use `type-*` (`type-display`, `type-headline-lg`, `type-title`, `type-body`, `type-label`, `type-number`…) e `shadow-card`, `shadow-hover` e `shadow-float`. Eles vêm de `src/styles/utilities.css`, que só expõe as variáveis `--vj-*`. Não use `text-*`/`font-*` do tema para tipografia: eles não trazem altura de linha.
 - **Tokens do DS**: `src/styles/tokens.css` e `src/styles/theme.css` são cópias de `../viajajunto-design/tokens/`. Não edite. Quando o DS mudar, copie de novo.
@@ -84,13 +86,68 @@ docs/REGRAS_DE_NEGOCIO.md
 - **Idioma**: código (nomes de variáveis, funções, arquivos) em inglês. Texto da interface em português do Brasil.
 - **Nomes**: pastas de componente e página em `PascalCase`, hooks `useAlgo.ts`, demais arquivos em `camelCase.ts`.
 
+## API e contratos
+
+- **Schema primeiro**: todo contrato do back é um schema zod em `services/<dominio>/schemas.ts` (`destinationSchema`, `destinationListSchema`, `createTripBodySchema`…). O `types.ts` só deriva: `type Destination = z.infer<typeof destinationSchema>`. Campos repetidos entre domínios ficam em `services/catalog/schemas.ts` (ou no domínio dono) e entram com `...schema.shape`.
+- **Toda resposta é validada**: `api.get('/destinations/top', { schema: destinationListSchema, params })`. O retorno já sai tipado pelo schema, sem genérico escrito à mão. Campo a mais é descartado; campo faltando ou de outro tipo vira `ApiError` `invalid-response`, com o motivo no console em dev. Rota sem corpo (204) usa `z.undefined()`.
+- **`ApiError`** (`services/api.ts`) sempre tem `kind`:
+  - `http`: a API respondeu com erro. `status`, `messages` (a lista do 422 vai direto para o formulário) e `retryAfter` (429).
+  - `timeout`: passou de `REQUEST_TIMEOUT_MS` (15s, em `constants/http.ts`). A requisição é cancelada. `timeoutMs` sobrescreve por chamada (ex.: upload).
+  - `network`: não chegou ao servidor (sem internet, CORS, API fora do ar).
+  - `invalid-response`: resposta fora do schema.
+- **Cancelamento**: toda leitura recebe o `signal` do React Query (`queryFn: ({ signal }) => getTrips(query, signal)`), que cancela a requisição quando a tela sai antes da resposta. Cancelamento não vira erro na tela.
+- **Repetição** (`services/queryClient.ts`): leitura repete 1 vez só em `network` e 5xx. Não repete 4xx (inclui 429), `timeout` (a pessoa já esperou 15s e decide no "Tentar de novo") nem `invalid-response`. Mutation nunca repete sozinha.
+- **Cache**: `staleTime` de 30s, sem refetch ao focar a janela. `networkMode: 'always'`: sem internet a tela mostra o erro, em vez de ficar presa no skeleton.
+- **Mensagens**: a interface nunca mostra `error.message` cru. Use `ErrorState` ou `getErrorMessage()` (`utils/errorMessage.ts`), que traduz cada `kind` e status.
+- **Mutations**: hook em `queries.ts` (`useCreateTrip`) que, no `onSuccess`, invalida as chaves afetadas (`queryClient.invalidateQueries({ queryKey: tripKeys.all })`). Nada de atualizar a tela "na mão" copiando a resposta para estado local.
+
+## Formulários
+
+- `react-hook-form` com o schema zod, sempre por `useZodForm(schema, { defaultValues })` (`hooks/useZodForm.ts`). Ele valida ao sair do campo e, depois, a cada mudança, para não mostrar erro enquanto a pessoa digita.
+- O schema do formulário fica em `services/<dominio>/schemas.ts` quando é o corpo da API (`createTripBodySchema`), ou na pasta da página quando é só da tela (ex.: confirmação de senha). Os textos de erro do schema já são os da interface, em pt-BR.
+- `handleSubmit` chama a mutation. O botão de envio usa `<Button type="submit" loading={isPending}>`. Erro 422 da API vai para os campos ou para o topo do formulário (`setError('root', …)`).
+- Sempre `defaultValues` completos (campo controlado desde o início) e `label` ligado ao input (`htmlFor`/`id`).
+
+## Estado global (zustand)
+
+- Só **estado de cliente**: sessão (token e usuário logado), preferências e rascunhos que precisam sobreviver à troca de tela. **Dado do servidor fica no React Query**, nunca numa store.
+- Uma store por assunto em `src/stores/use<Nome>Store.ts`, declarada com `create` e ações dentro da própria store.
+- Guarde o mínimo: nada que dê para derivar de outro estado ou buscar da API. Para persistir (`persist`), escolha os campos com `partialize`.
+- Componente lê com seletor (`useSessionStore((state) => state.user)`), nunca a store inteira, para só renderizar quando o campo muda.
+- Estado de uma tela só (aba aberta, filtro) fica em `useState` ou na URL (`useSearchParams`), não em store.
+
+## Rotas e páginas
+
+- Paths em `constants/routes.ts`. Rotas em `src/router.tsx`.
+- **Lazy**: toda página nova entra com `lazyPage(() => import('@/pages/<Tela>'))` e vira um arquivo no build. A Home é a exceção, porque é a porta de entrada. Enquanto a próxima página baixa, a atual fica na tela com a barra `NavigationProgress` no topo.
+- **Erro**: o `RouteError` é o Error Boundary das rotas. Erro de uma página mantém o topo na tela; erro ao baixar o código de uma página (deploy novo com a aba aberta) pede para recarregar.
+- **Título da aba**: toda página renderiza `<title>{pageTitle('Nome')}</title>` (`Nome · ViajaJunto`).
+- **Acessibilidade do layout**: o `AppLayout` tem o link "Pular para o conteúdo" (`SkipLink`) e o `<main id="conteudo">`. O scroll volta ao topo na troca de página (`ScrollRestoration`).
+
+## Variáveis de ambiente
+
+- Toda `VITE_*` é declarada em `src/types/env.d.ts` e validada com zod em `constants/env.ts`. O código lê de `env` (`env.VITE_API_URL`), nunca de `import.meta.env` direto.
+- Em produção, variável faltando ou inválida quebra o app na carga, com a causa no console. Fora da produção, a URL da API cai em `http://localhost:3000/api`.
+- `.env.example` lista todas. Nunca commite `.env`.
+
+## Boas práticas de código (o lint cobre)
+
+- **Funções pequenas**: no máximo 3 parâmetros (mais que isso, receba um objeto), 3 níveis de bloco aninhado e 300 linhas por arquivo (testes fora). Passou disso, quebre em hook, util ou subcomponente.
+- **Fluxo claro**: retorno antecipado em vez de `else` depois de `return`; nada de ternário aninhado (use `if` ou um mapa `Record`); `if` sempre com chaves.
+- **Sem mutação de parâmetro** e sem `throw` de coisa que não é `Error`.
+- **React**: sem índice como `key`, sem fragment inútil, sem componente declarado dentro de outro, sem objeto novo como `value` de Context a cada render, sem `dangerouslySetInnerHTML`. Link externo com `target="_blank"` leva `rel="noreferrer"`.
+- **Imports**: sem ciclo entre módulos (`import/no-cycle`).
+- **Constantes com nome**: número ou texto que carrega regra (limite, tempo, mensagem) vira constante com nome (`REQUEST_TIMEOUT_MS`, `TOP_DESTINATIONS_LIMIT`), não fica solto no meio do código.
+
 ## Lint e formatação
 
 - **oxlint** (`.oxlintrc.json`) cuida das regras de código:
   - alias obrigatório e imports no topo
   - sem duplicados, sem variáveis não usadas, sem `any`
-  - `eqeqeq`, `prefer-const`
-  - regras de hooks, tudo com `function` e nada de class component
+  - `eqeqeq`, `prefer-const`, `curly`, sem `!` e `interface` para objetos
+  - tamanho e complexidade (`max-params`, `max-depth`, `max-lines`), sem ternário aninhado e sem `else` depois de `return`
+  - regras de hooks e de React (`key`, fragment, componente aninhado, Context), tudo com `function` e nada de class component
+  - sem import circular
   - acessibilidade (`jsx-a11y`)
 - **Prettier** (`.prettierrc`) cuida da formatação:
   - aspas simples, e duplas no JSX
@@ -102,7 +159,8 @@ docs/REGRAS_DE_NEGOCIO.md
 
 ## Testes
 
-- **Stack**: Vitest + Testing Library + MSW (`src/test/`: `setup.ts`, `server.ts` com os handlers padrão da API, `fixtures.ts` com `build*()` e `render.tsx` com `renderWithProviders`).
+- **Stack**: Vitest + Testing Library + MSW (`src/test/`: `setup.ts`, `server.ts` com os handlers padrão da API, `fixtures.ts` com `build*()` e `render.tsx` com `renderWithProviders` e `createTestQueryClient`, que usa o cliente do app sem repetição).
+- **Fixtures** seguem o schema: resposta mockada fora do contrato quebra o teste como quebraria o app.
 - **Onde**: ao lado do que testa, como `index.test.tsx` na pasta do componente e `format.test.ts` ao lado de `format.ts`.
 - **O quê**:
   - Todo componente, página, hook, service e util novo entra com teste.
@@ -137,11 +195,12 @@ npm run build
   - `.github/workflows/pr-rules.yml`: título do PR em Conventional Commits e, na `main`, origem `staging`
 - **Comandos do Claude**: `/commit` e `/pr` (em `.claude/commands/`).
 
+## Deploy
+
+- Vercel, com `vercel.json`: toda rota cai no `index.html` (SPA), os arquivos de `assets/` ficam em cache por 1 ano (o nome muda a cada build) e as respostas levam headers de segurança.
+- Configure `VITE_API_URL` no projeto da Vercel e adicione o domínio do front ao `CORS_ORIGINS` do back.
+- O build separa React, router, React Query e zod em arquivos próprios (`vite.config.ts`), que ficam em cache entre os deploys do app.
+
 ## Próximos padrões (a definir quando chegarmos lá)
 
-- Camada HTTP: `services/api.ts` já tem `ApiError` (`status`, `messages`, `retryAfter`) e o `queryClient` não repete erro 4xx. Falta o token e o redirecionamento no 401
-- Query keys: já seguem o padrão `<dominio>Keys` em `services/<dominio>/queries.ts`. Falta definir a invalidação após mutations
-- Rotas: `react-router` com paths em `constants/routes.ts` e layout em `components/AppLayout`. Falta lazy por página e rota protegida
-- Formulários com `react-hook-form` + `zod`
-- Variáveis de ambiente validadas em `constants/env.ts`
-- Error Boundary global
+- Autenticação: token no header pela camada HTTP, redirecionamento no 401 e rota protegida, com a sessão na primeira store do zustand (`useSessionStore`)

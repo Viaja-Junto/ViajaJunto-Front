@@ -1,16 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { getTopDestinations } from '@/services/destinations';
-import type { TopDestinationsQuery } from '@/services/destinations/types';
+import type { TopQuery } from '@/services/catalog/types';
 
 const destinationKeys = {
   all: ['destinations'] as const,
-  top: (query: TopDestinationsQuery) => [...destinationKeys.all, 'top', query] as const,
+  top: (query: TopQuery) => [...destinationKeys.all, 'top', query] as const,
 };
 
-function useTopDestinations(query: TopDestinationsQuery = {}) {
+function useTopDestinations(query: TopQuery = {}) {
   return useQuery({
     queryKey: destinationKeys.top(query),
-    queryFn: () => getTopDestinations(query),
+    queryFn: ({ signal }) => getTopDestinations(query, signal),
   });
 }
 
