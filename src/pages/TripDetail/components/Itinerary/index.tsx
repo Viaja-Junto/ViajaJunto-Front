@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import * as m from 'motion/react-m';
-import { fade, fadeRise, staggerList } from '@/animations/presets';
+import { AnimatePresence } from 'motion/react';
+import { fade, listItem, staggerList } from '@/animations/presets';
 import Button from '@/components/Button';
 import EmptyState from '@/components/EmptyState';
 import ErrorState from '@/components/ErrorState';
@@ -87,18 +88,28 @@ function Itinerary({ trip }: ItineraryProps) {
 
     return (
       <m.ol className={LIST_CLASSES} variants={staggerList}>
-        {query.itinerary.map((item) => (
-          <m.li key={item.stop.id} variants={fadeRise} className="flex">
-            <StopCard item={item} onRemove={canEdit ? () => setRemoving(item) : undefined}>
-              <StopActivities
-                stop={item.stop}
-                destination={item.destination}
-                currency={trip.currency}
-                canEdit={canEdit}
-              />
-            </StopCard>
-          </m.li>
-        ))}
+        <AnimatePresence>
+          {query.itinerary.map((item, index) => (
+            <m.li
+              key={item.stop.id}
+              custom={index}
+              variants={listItem}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="flex"
+            >
+              <StopCard item={item} onRemove={canEdit ? () => setRemoving(item) : undefined}>
+                <StopActivities
+                  stop={item.stop}
+                  destination={item.destination}
+                  currency={trip.currency}
+                  canEdit={canEdit}
+                />
+              </StopCard>
+            </m.li>
+          ))}
+        </AnimatePresence>
       </m.ol>
     );
   }

@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import { UserPlus } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
+import { listItem, staggerList } from '@/animations/presets';
 import Avatar from '@/components/Avatar';
 import Button from '@/components/Button';
 import ErrorState from '@/components/ErrorState';
@@ -43,15 +46,23 @@ function PeopleSkeleton() {
 interface PersonRowProps {
   trip: Trip;
   person: TripPerson;
+  index: number;
   onRemove: (person: TripPerson) => void;
 }
 
-function PersonRow({ trip, person, onRemove }: PersonRowProps) {
+function PersonRow({ trip, person, index, onRemove }: PersonRowProps) {
   // Só o dono gerencia, e só os convidados (o dono não tem papel para trocar).
   const manageable = trip.role === 'OWNER' && person.member !== null;
 
   return (
-    <li className={ROW_CLASSES}>
+    <m.li
+      custom={index}
+      variants={listItem}
+      initial="hidden"
+      animate="visible"
+      exit="exit"
+      className={ROW_CLASSES}
+    >
       <Avatar name={person.name} />
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate type-title">
@@ -67,7 +78,7 @@ function PersonRow({ trip, person, onRemove }: PersonRowProps) {
       {manageable && (
         <MemberRoleMenu tripId={trip.id} person={person} onRemove={() => onRemove(person)} />
       )}
-    </li>
+    </m.li>
   );
 }
 
@@ -91,11 +102,24 @@ function TripPeople({ trip }: TripPeopleProps) {
     }
 
     return (
-      <ul className="m-0 flex list-none flex-col gap-sm p-0">
-        {query.people.map((person) => (
-          <PersonRow key={person.userId} trip={trip} person={person} onRemove={setRemoving} />
-        ))}
-      </ul>
+      <m.ul
+        variants={staggerList}
+        initial="hidden"
+        animate="visible"
+        className="m-0 flex list-none flex-col gap-sm p-0"
+      >
+        <AnimatePresence>
+          {query.people.map((person, index) => (
+            <PersonRow
+              key={person.userId}
+              trip={trip}
+              person={person}
+              index={index}
+              onRemove={setRemoving}
+            />
+          ))}
+        </AnimatePresence>
+      </m.ul>
     );
   }
 

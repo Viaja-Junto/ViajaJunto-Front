@@ -73,6 +73,27 @@ const routeLabel: Variants = {
   }),
 };
 
+/** Até quantos itens o atraso escalonado cresce (o resto entra junto). */
+const STAGGER_MAX_ITEMS = 8;
+
+/**
+ * Item de lista que muda por ação da pessoa (parada, atividade, despesa, pessoa): entra subindo
+ * (escalonado pelo índice em `custom`) e, ao sair, some fechando o espaço, em vez de pular. Cada
+ * item controla a própria entrada (`initial="hidden" animate="visible"`), porque item que chega
+ * depois da lista montada não recebe a animação do pai. Use dentro de `AnimatePresence`, com
+ * `exit="exit"`.
+ */
+const listItem: Variants = {
+  hidden: { opacity: 0, y: RISE },
+  visible: (index: number = 0) => ({
+    opacity: 1,
+    y: 0,
+    height: 'auto',
+    transition: { ...BASE_TRANSITION, delay: Math.min(index, STAGGER_MAX_ITEMS) * STAGGER },
+  }),
+  exit: { opacity: 0, height: 0, transition: BASE_TRANSITION },
+};
+
 /** Container de lista: só escalona os filhos. */
 const staggerList: Variants = {
   hidden: {},
@@ -87,6 +108,7 @@ export {
   EASE_FADE,
   fade,
   fadeRise,
+  listItem,
   RISE,
   routeDot,
   routeLabel,

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import * as m from 'motion/react-m';
-import { fadeRise, staggerList } from '@/animations/presets';
+import { AnimatePresence } from 'motion/react';
+import { listItem, staggerList } from '@/animations/presets';
 import Button from '@/components/Button';
 import SkeletonText from '@/components/SkeletonText';
 import ActivityRow from '@/pages/TripDetail/components/ActivityRow';
@@ -18,7 +19,7 @@ interface StopActivitiesProps {
   canEdit: boolean;
 }
 
-const SKELETON_ROWS = 2;
+const SKELETON_ROWS = 1;
 
 function ActivitiesSkeleton() {
   return (
@@ -84,22 +85,32 @@ function StopActivities({ stop, destination, currency, canEdit }: StopActivities
         aria-label={`Atividades em ${destination.name}`}
         className="m-0 flex list-none flex-col gap-0.5 p-0"
       >
-        {list.map((activity) => {
-          const spot = spots.byId.get(activity.touristSpotId);
+        <AnimatePresence>
+          {list.map((activity, index) => {
+            const spot = spots.byId.get(activity.touristSpotId);
 
-          return (
-            spot && (
-              <m.li key={activity.id} variants={fadeRise}>
-                <ActivityRow
-                  activity={activity}
-                  spot={spot}
-                  currency={currency}
-                  canEdit={canEdit}
-                />
-              </m.li>
-            )
-          );
-        })}
+            return (
+              spot && (
+                <m.li
+                  key={activity.id}
+                  custom={index}
+                  variants={listItem}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                  className="overflow-hidden"
+                >
+                  <ActivityRow
+                    activity={activity}
+                    spot={spot}
+                    currency={currency}
+                    canEdit={canEdit}
+                  />
+                </m.li>
+              )
+            );
+          })}
+        </AnimatePresence>
       </m.ul>
     );
   }

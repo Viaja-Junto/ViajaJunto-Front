@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import * as m from 'motion/react-m';
-import { fade, fadeRise, staggerList } from '@/animations/presets';
+import { AnimatePresence } from 'motion/react';
+import { fade, listItem, staggerList } from '@/animations/presets';
 import Button from '@/components/Button';
 import EmptyState from '@/components/EmptyState';
 import ErrorState from '@/components/ErrorState';
@@ -95,16 +96,26 @@ function ExpensesTab({ trip }: ExpensesTabProps) {
             aria-label="Despesas"
             className="m-0 flex list-none flex-col divide-y divide-outline rounded-lg bg-surface-raised p-xs"
           >
-            {list.map((expense) => (
-              <m.li key={expense.id} variants={fadeRise}>
-                <ExpenseRow
-                  expense={expense}
-                  currency={trip.currency}
-                  names={names}
-                  canEdit={canEdit}
-                />
-              </m.li>
-            ))}
+            <AnimatePresence>
+              {list.map((expense, index) => (
+                <m.li
+                  key={expense.id}
+                  custom={index}
+                  variants={listItem}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                  className="overflow-hidden"
+                >
+                  <ExpenseRow
+                    expense={expense}
+                    currency={trip.currency}
+                    names={names}
+                    canEdit={canEdit}
+                  />
+                </m.li>
+              ))}
+            </AnimatePresence>
           </m.ul>
         )}
         <Settlements balance={balance.data} />
