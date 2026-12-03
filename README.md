@@ -14,7 +14,7 @@ Aplicação web do projeto ViajaJunto.
 - Vitest + Testing Library + MSW (testes)
 - oxlint (lint) + Prettier (formatação), rodando no pre-commit via Husky + lint-staged
 
-Os padrões de código, arquitetura, commits e PRs estão em [`CLAUDE.md`](CLAUDE.md). As regras de negócio estão em [`docs/REGRAS_DE_NEGOCIO.md`](docs/REGRAS_DE_NEGOCIO.md).
+Os padrões de código, arquitetura, commits e PRs estão em [`CLAUDE.md`](CLAUDE.md). As regras de negócio estão em [`docs/REGRAS_DE_NEGOCIO.md`](docs/REGRAS_DE_NEGOCIO.md), e o resumo de cada tela em [`docs/TELAS.md`](docs/TELAS.md).
 
 ## Pré-requisitos
 
