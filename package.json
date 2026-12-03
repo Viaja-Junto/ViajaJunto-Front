@@ -15,7 +15,10 @@
     "prepare": "husky",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "aws:deploy": "bash infra/deploy.sh",
+    "aws:status": "bash infra/status.sh",
+    "aws:destroy": "bash infra/destroy.sh"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",

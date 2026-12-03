@@ -14,7 +14,7 @@ Aplicação web do projeto ViajaJunto.
 - Vitest + Testing Library + MSW (testes)
 - oxlint (lint) + Prettier (formatação), rodando no pre-commit via Husky + lint-staged
 
-Os padrões de código, arquitetura, commits e PRs estão em [`CLAUDE.md`](CLAUDE.md). As regras de negócio estão em [`docs/REGRAS_DE_NEGOCIO.md`](docs/REGRAS_DE_NEGOCIO.md), o resumo de cada tela em [`docs/TELAS.md`](docs/TELAS.md) e a arquitetura em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md).
+Os padrões de código, arquitetura, commits e PRs estão em [`CLAUDE.md`](CLAUDE.md). As regras de negócio estão em [`docs/REGRAS_DE_NEGOCIO.md`](docs/REGRAS_DE_NEGOCIO.md), o resumo de cada tela em [`docs/TELAS.md`](docs/TELAS.md), a arquitetura em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) e o deploy na AWS emulada em [`docs/DEPLOY-AWS.md`](docs/DEPLOY-AWS.md). Tudo isso também está em PDF em [`docs/pdf/`](docs/pdf/), num arquivo só ([`ViajaJunto-Documentacao.pdf`](docs/pdf/ViajaJunto-Documentacao.pdf)) ou separado por assunto.
 
 ## Pré-requisitos
 
@@ -82,6 +82,36 @@ O front-end está pronto para ser publicado na Vercel (build padrão do Vite), m
 2. Adicione o domínio do front ao `CORS_ORIGINS` do back-end.
 
 O `vercel.json` já faz toda rota cair no `index.html` (sem 404 ao recarregar uma página), guarda os arquivos de `assets/` em cache e envia headers de segurança.
+
+## Deploy na AWS emulada (CloudFront + S3 no MiniStack)
+
+O front também sobe como na AWS: os arquivos do build num bucket **S3** privado e o **CloudFront** na frente, descritos em CloudFormation ([`infra/cloudformation/frontend.yaml`](infra/cloudformation/frontend.yaml)). Tudo roda no [MiniStack](https://ministack.org) do back, sem conta AWS e sem custo.
+
+```bash
+# 1. Na pasta do back: sobe o MiniStack (uma vez; o Docker precisa estar aberto)
+npm run aws:up
+
+# 2. Aqui no front:
+npm run aws:deploy    # build, stack (S3 + CloudFront), envio dos arquivos e invalidação do cache
+npm run aws:status    # bucket, distribuição e endereço
+npm run aws:destroy   # apaga a stack e os arquivos
+```
+
+O deploy imprime o endereço do site, no formato `http://<id>.cloudfront.localhost:4566`. O Chrome resolve `*.localhost` sozinho, então não é preciso mexer no sistema.
+
+**Antes de usar:**
+
+- **CORS:** coloque o endereço impresso no `CORS_ORIGINS` do `.env` do back (separado por vírgula) e reinicie a API. O endereço só muda se a stack for apagada e criada de novo.
+- **API:** por padrão, o build aponta para `http://localhost:3000/api`. Para a API do cluster EKS do back, rode `API_URL=http://localhost:8080/api npm run aws:deploy`.
+- **Reinício do Docker:** o MiniStack perde tudo. Rode `npm run aws:up` no back e `npm run aws:deploy` aqui de novo.
+
+**O que a stack configura:**
+
+- volta para o `index.html` nas rotas do React Router (F5 em `/viagens/123` funciona);
+- `assets/` em cache por 1 ano e `index.html` sem cache;
+- os mesmos cabeçalhos de segurança do `vercel.json`.
+
+**AWS de verdade:** o mesmo template serve, com `TARGET=aws npm run aws:deploy` e as credenciais do AWS CLI. Nesse caso o bucket é lido só pelo CloudFront (OAC) e o site é servido só por HTTPS.
 
 ## Observações
 

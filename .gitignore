@@ -26,3 +26,4 @@ dist-ssr
 
 # Testes
 coverage
+infra/.build.log

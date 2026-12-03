@@ -7,7 +7,7 @@ Um resumo de como o front está montado: as bibliotecas, as pastas, os padrões 
 - É um app de página única (SPA) em React, que conversa com a API do back (`ViajaJunto-Back`).
 - Toda tela é desenhada primeiro para o celular (375px) e depois ajustada para tablet e computador.
 - O visual segue o design system do grupo (`viajajunto-design`): cores, fontes, espaçamentos e componentes.
-- O deploy é na Vercel.
+- O deploy pode ser na Vercel (`vercel.json`) ou como na AWS, com CloudFront + S3 no MiniStack (`npm run aws:deploy`).
 
 ## Bibliotecas
 
@@ -143,6 +143,7 @@ Em todo PR para `staging` ou `main`, rodam:
 
 - **Variáveis:** as `VITE_*` são validadas na carga do app. Em produção, se uma faltar, o app avisa a causa e não sobe. A lista está no `.env.example`.
 - **Vercel:** toda rota cai no `index.html`, os arquivos do build ficam em cache por um ano e as respostas levam cabeçalhos de segurança.
+- **AWS (MiniStack):** o mesmo, com CloudFront na frente de um bucket S3 privado, descrito em CloudFormation (`infra/cloudformation/frontend.yaml`). `npm run aws:deploy` faz o build, cria a stack, envia os arquivos e limpa o cache. Passo a passo no README.
 - **Carregamento:** cada tela é um arquivo separado, carregado só quando alguém abre a tela. A Home é a exceção, por ser a porta de entrada.
 
 ## Comandos
