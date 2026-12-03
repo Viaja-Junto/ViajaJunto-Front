@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw/http';
 import { useLocation } from 'react-router';
 import { describe, expect, it } from 'vitest';
+import TopBarSearch from '@/components/TopBar/components/TopBarSearch';
 import Search from '@/pages/Search';
 import { buildDestination, buildPage, buildTouristSpot } from '@/test/fixtures';
 import { renderWithProviders } from '@/test/render';
@@ -75,5 +76,29 @@ describe('Search', () => {
     server.use(http.get(apiUrl('/destinations'), () => new HttpResponse(null, { status: 500 })));
     renderSearch('/buscar?categoria=BEACH');
     expect(await screen.findByRole('alert')).toHaveTextContent(/servidor teve um problema/);
+  });
+});
+
+describe('Search: vindo da barra do topo', () => {
+  it('com a tela já aberta, recomeça com o termo novo', async () => {
+    server.use(
+      http.get(apiUrl('/destinations'), () => HttpResponse.json(buildPage([buildDestination()])))
+    );
+    renderWithProviders(
+      <>
+        <TopBarSearch />
+        <Search />
+      </>,
+      { route: '/buscar?q=Rio' }
+    );
+    const field = screen.getByRole('textbox', { name: 'O que você procura' });
+    expect(field).toHaveValue('Rio');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Buscar lugares' }));
+    await userEvent.type(screen.getByRole('searchbox'), 'Gramado{Enter}');
+
+    await waitFor(() =>
+      expect(screen.getByRole('textbox', { name: 'O que você procura' })).toHaveValue('Gramado')
+    );
   });
 });
