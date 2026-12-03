@@ -24,8 +24,8 @@ function HomeHero() {
           Para onde o grupo vai agora?
         </m.h1>
         <m.p className="mt-md mb-0 text-on-surface-muted type-body-lg" variants={fadeRise}>
-          Os destinos e pontos turísticos mais bem avaliados por quem já viajou. Escolha o próximo
-          lugar e monte o roteiro junto com a turma.
+          Os destinos e as atividades mais bem avaliados por quem já viajou. Escolha o próximo lugar
+          e monte o roteiro junto com a turma.
         </m.p>
         <m.div className="mt-lg flex flex-wrap gap-sm" variants={fadeRise}>
           {isAuthenticated ? (
@@ -34,7 +34,7 @@ function HomeHero() {
             </Link>
           ) : (
             <>
-              <Link to={ROUTES.register} className={buttonClasses('primary')}>
+              <Link to={ROUTES.login} className={buttonClasses('primary')}>
                 Começar a planejar
               </Link>
               <Link to={ROUTES.login} className={buttonClasses('soft')}>

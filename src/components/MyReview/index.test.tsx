@@ -3,23 +3,21 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw/http';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import MyReview from '@/components/MyReview';
-import type { SpotReview } from '@/services/reviews/types';
-import { buildCurrentUser, buildPage } from '@/test/fixtures';
+import { buildCurrentUser, buildPage, buildReview } from '@/test/fixtures';
 import { renderWithProviders } from '@/test/render';
 import { apiUrl, server } from '@/test/server';
 import { startSession } from '@/test/session';
 
 const ME = buildCurrentUser();
-const SPOT_REVIEW: SpotReview = {
+/** Avaliação de atividade como o back manda: `activityId` e sem o dia da visita. */
+const SPOT_REVIEW = buildReview({
   id: 'r1',
   userId: ME.id,
-  touristSpotId: 'lago',
+  activityId: 'lago',
   rating: 4,
   comment: 'Bonito no fim da tarde.',
-  visitedAt: null,
   createdAt: '2026-12-01T12:00:00.000Z',
-  updatedAt: '2026-12-01T12:00:00.000Z',
-};
+});
 const DESTINATION_REVIEW = {
   id: 'd1',
   userId: ME.id,
@@ -68,13 +66,13 @@ describe('MyReview', () => {
 
   it('avalia um ponto: exige a nota e manda nota e comentário', async () => {
     signIn();
-    let saved: SpotReview | null = null;
+    let saved = false;
     let body: unknown = null;
     server.use(
-      http.get(apiUrl('/reviews'), () => HttpResponse.json(buildPage(saved ? [saved] : []))),
+      http.get(apiUrl('/reviews'), () => HttpResponse.json(buildPage(saved ? [SPOT_REVIEW] : []))),
       http.post(apiUrl('/reviews'), async ({ request }) => {
         body = await request.json();
-        saved = SPOT_REVIEW;
+        saved = true;
         return HttpResponse.json(SPOT_REVIEW, { status: 201 });
       })
     );
@@ -93,7 +91,7 @@ describe('MyReview', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Publicar avaliação' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(body).toEqual({ touristSpotId: 'lago', rating: 4, comment: 'Bonito no fim da tarde.' });
+    expect(body).toEqual({ activityId: 'lago', rating: 4, comment: 'Bonito no fim da tarde.' });
     expect(await screen.findByText('4 de 5 estrelas')).toBeInTheDocument();
     expect(screen.getByText('Bonito no fim da tarde.')).toBeInTheDocument();
   });
@@ -236,48 +234,37 @@ describe('MyReview', () => {
   });
 });
 
-describe('MyReview: dia da visita', () => {
-  it('no ponto, manda o dia escolhido e mostra na avaliação', async () => {
+describe('MyReview: atividade do catálogo', () => {
+  it('busca as avaliações da atividade e acha a da pessoa na lista', async () => {
     signIn();
-    let saved: SpotReview | null = null;
-    let body: unknown = null;
+    let query = new URLSearchParams();
     server.use(
-      http.get(apiUrl('/reviews'), () => HttpResponse.json(buildPage(saved ? [saved] : []))),
-      http.post(apiUrl('/reviews'), async ({ request }) => {
-        body = await request.json();
-        saved = { ...SPOT_REVIEW, visitedAt: '2026-11-20' };
-        return HttpResponse.json(saved, { status: 201 });
+      http.get(apiUrl('/reviews'), ({ request }) => {
+        query = new URL(request.url).searchParams;
+        return HttpResponse.json(
+          buildPage([
+            buildReview({ id: 'r0', userId: 'outra', activityId: 'lago', rating: 1 }),
+            SPOT_REVIEW,
+          ])
+        );
       })
     );
     renderSpot();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Avaliar' }));
-    const dialog = screen.getByRole('dialog', { name: 'Avaliar' });
-    await userEvent.click(within(dialog).getByRole('radio', { name: '5 estrelas' }));
-    await userEvent.click(within(dialog).getByRole('button', { name: /^Quando você foi/ }));
-    await userEvent.click(screen.getByRole('button', { name: 'Mês anterior' }));
-    await userEvent.click(screen.getByRole('button', { name: /, 20 de novembro/ }));
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Publicar avaliação' }));
-
-    await waitFor(() =>
-      expect(body).toEqual({ touristSpotId: 'lago', rating: 5, visitedAt: '2026-11-20' })
-    );
-    expect(await screen.findByText('Visitou em 20 nov 2026')).toBeInTheDocument();
+    expect(await screen.findByText('4 de 5 estrelas')).toBeInTheDocument();
+    expect(query.get('activityId')).toBe('lago');
+    expect(query.has('userId')).toBe(false);
   });
 
-  it('na edição, o dia já escolhido não pode ser apagado', async () => {
+  it('no ponto, não pergunta o dia (o back não guarda)', async () => {
     signIn();
-    server.use(
-      http.get(apiUrl('/reviews'), () =>
-        HttpResponse.json(buildPage([{ ...SPOT_REVIEW, visitedAt: '2026-11-20' }]))
-      )
-    );
+    server.use(http.get(apiUrl('/reviews'), () => HttpResponse.json(buildPage([]))));
     renderSpot();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
-    const dialog = screen.getByRole('dialog', { name: 'Editar avaliação' });
-    await userEvent.click(within(dialog).getByRole('button', { name: /^Quando você foi/ }));
-    expect(screen.queryByRole('button', { name: 'Limpar data' })).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'Avaliar' }));
+    expect(
+      within(screen.getByRole('dialog')).queryByRole('button', { name: /^Quando você foi/ })
+    ).not.toBeInTheDocument();
   });
 
   it('no destino, não pergunta o dia', async () => {

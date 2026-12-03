@@ -21,6 +21,23 @@ interface ExpensesTabProps {
   trip: Trip;
 }
 
+/** O back manda só os ids no acerto de contas: os nomes vêm das pessoas da viagem. */
+function withNames(balance: ExpenseBalance, names: Map<string, string>): ExpenseBalance {
+  function nameOf(id: string) {
+    return names.get(id) ?? 'Alguém';
+  }
+
+  return {
+    ...balance,
+    balances: balance.balances.map((person) => ({ ...person, name: nameOf(person.userId) })),
+    settlements: balance.settlements.map((item) => ({
+      ...item,
+      fromName: nameOf(item.from),
+      toName: nameOf(item.to),
+    })),
+  };
+}
+
 /** "Você tem a receber R$ 460,00" / "Você deve…" / "Você está quite" (saldo da API). */
 function myBalanceLabel(balance: ExpenseBalance, myId: string | undefined) {
   const net = balance.balances.find((person) => person.userId === myId)?.net ?? 0;
@@ -119,7 +136,7 @@ function ExpensesTab({ trip }: ExpensesTabProps) {
             </AnimatePresence>
           </m.ul>
         )}
-        <Settlements balance={balance.data} />
+        <Settlements balance={withNames(balance.data, names)} />
       </m.div>
     );
   }

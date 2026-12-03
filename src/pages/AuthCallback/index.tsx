@@ -39,7 +39,7 @@ function AuthCallback() {
   return (
     <AuthCard
       title="Não deu para entrar com o Google."
-      description="O acesso foi negado ou expirou. Tente de novo ou entre com e-mail e senha."
+      description="O acesso foi negado ou expirou. Tente de novo."
     >
       <title>{pageTitle('Erro ao entrar')}</title>
       <Link to={ROUTES.login} replace className={buttonClasses('primary', 'w-full')}>

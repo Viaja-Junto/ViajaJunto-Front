@@ -20,18 +20,49 @@ function listTripExpenses(tripId: string, signal?: AbortSignal) {
 }
 
 function getExpenseBalance(tripId: string, signal?: AbortSignal) {
-  return api.get(`/trips/${encodeURIComponent(tripId)}/expenses/balance`, {
+  return api.get(`/trips/${encodeURIComponent(tripId)}/expenses/summary`, {
     schema: expenseBalanceSchema,
     signal,
   });
 }
 
-function createTripExpense(body: CreateTripExpenseBody) {
-  return api.post('/trip-expenses', { schema: tripExpenseSchema, body });
+/**
+ * Corpo do back: valor em centavos e a divisão como objeto (`split`). O back não tem categoria
+ * de despesa, então ela não vai.
+ */
+function toApiBody(body: UpdateTripExpenseBody) {
+  const split =
+    body.splitType === 'EXACT'
+      ? {
+          type: 'exact' as const,
+          shares: body.shares.map(({ userId, amount }) => ({
+            participant: userId,
+            amount: Math.round(amount * 100),
+          })),
+        }
+      : { type: 'equal' as const, participants: body.participantIds };
+
+  return {
+    payerId: body.payerId,
+    amount: Math.round(body.amount * 100),
+    description: body.description,
+    spentOn: body.spentOn,
+    split,
+  };
+}
+
+function createTripExpense({ tripId, ...body }: CreateTripExpenseBody) {
+  return api.post('/trip-expenses', {
+    schema: tripExpenseSchema,
+    body: { tripId, ...toApiBody(body) },
+  });
 }
 
 function updateTripExpense(id: string, body: UpdateTripExpenseBody) {
-  return api.patch(`/trip-expenses/${encodeURIComponent(id)}`, { schema: tripExpenseSchema, body });
+  return api.patch(`/trip-expenses/${encodeURIComponent(id)}`, {
+    schema: tripExpenseSchema,
+    body: toApiBody(body),
+  });
 }
 
 function deleteTripExpense(id: string) {

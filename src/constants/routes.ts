@@ -5,15 +5,10 @@ const ROUTES = {
   joinTrip: '/viagens/entrar',
   destination: '/destinos/:destinationId',
   spot: '/pontos/:spotId',
-  favorites: '/favoritos',
   notifications: '/notificacoes',
   profile: '/perfil',
   search: '/buscar',
-  suggest: '/sugerir',
-  mySubmissions: '/minhas-sugestoes',
-  moderation: '/moderacao',
   login: '/entrar',
-  register: '/cadastro',
   /** Fixa no back (`AUTH_REDIRECT_URL`): volta do login com Google. */
   authCallback: '/auth/callback',
 } as const;

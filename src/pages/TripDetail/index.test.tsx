@@ -4,11 +4,10 @@ import { http, HttpResponse } from 'msw/http';
 import { Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import TripDetail from '@/pages/TripDetail';
-import type { Destination } from '@/services/destinations/types';
-import type { TripDestination } from '@/services/tripDestinations/types';
 import type { Trip } from '@/services/trips/types';
 import {
   buildDestination,
+  buildPage,
   buildTrip,
   buildTripDestination,
   buildTripDestinationPage,
@@ -27,10 +26,14 @@ const GRAMADO = buildDestination({ id: 'gramado', latitude: -29.378, longitude: 
 const CANELA = buildDestination({ id: 'canela', name: 'Canela' });
 
 const STOPS = [
-  buildTripDestination({ id: 'stop-1', destinationId: 'poa', description: 'Centro Histórico.' }),
+  buildTripDestination({
+    id: 'stop-1',
+    destinationCatalogId: 'poa',
+    description: 'Centro Histórico.',
+  }),
   buildTripDestination({
     id: 'stop-2',
-    destinationId: 'gramado',
+    destinationCatalogId: 'gramado',
     arrival: '2026-12-15T00:00:00.000Z',
     departure: '2026-12-18T00:00:00.000Z',
     order: 1,
@@ -39,8 +42,8 @@ const STOPS = [
 
 interface ApiState {
   trip?: Trip;
-  stops?: TripDestination[];
-  search?: Destination[];
+  stops?: ReturnType<typeof buildTripDestination>[];
+  search?: ReturnType<typeof buildDestination>[];
 }
 
 function useApi({ trip = buildTrip(), stops = STOPS, search = [CANELA] }: ApiState = {}) {
@@ -50,23 +53,11 @@ function useApi({ trip = buildTrip(), stops = STOPS, search = [CANELA] }: ApiSta
     http.get(apiUrl('/trip-destinations'), () =>
       HttpResponse.json(buildTripDestinationPage(state.stops))
     ),
-    http.get(apiUrl('/destinations/:id'), ({ params }) => {
+    http.get(apiUrl('/destination-catalog/:id'), ({ params }) => {
       const destination = [PORTO_ALEGRE, GRAMADO, CANELA].find((item) => item.id === params.id);
       return destination ? HttpResponse.json(destination) : new HttpResponse(null, { status: 404 });
     }),
-    http.get(apiUrl('/destinations'), () =>
-      HttpResponse.json({
-        data: search,
-        meta: {
-          page: 1,
-          limit: 8,
-          total: search.length,
-          totalPages: 1,
-          hasNext: false,
-          hasPrevious: false,
-        },
-      })
-    )
+    http.get(apiUrl('/destination-catalog'), () => HttpResponse.json(buildPage(search, 8)))
   );
   return state;
 }
@@ -236,16 +227,16 @@ describe('TripDetail: galeria, jornada e abas', () => {
     });
     useApi({
       stops: [
-        buildTripDestination({ id: 'a', destinationId: 'sem-foto' }),
+        buildTripDestination({ id: 'a', destinationCatalogId: 'sem-foto' }),
         buildTripDestination({
           id: 'b',
-          destinationId: 'sem-foto',
+          destinationCatalogId: 'sem-foto',
           arrival: null,
           departure: null,
         }),
       ],
     });
-    server.use(http.get(apiUrl('/destinations/:id'), () => HttpResponse.json(noPhoto)));
+    server.use(http.get(apiUrl('/destination-catalog/:id'), () => HttpResponse.json(noPhoto)));
     const { unmount } = renderTrip();
 
     const route = await screen.findByRole('navigation', { name: 'Rota da viagem' });
@@ -291,7 +282,7 @@ describe('TripDetail: nova parada', () => {
         body = await request.json();
         api.stops = [
           ...STOPS,
-          buildTripDestination({ id: 'stop-3', destinationId: 'canela', order: 2 }),
+          buildTripDestination({ id: 'stop-3', destinationCatalogId: 'canela', order: 2 }),
         ];
         return HttpResponse.json(api.stops[2], { status: 201 });
       })
@@ -319,7 +310,7 @@ describe('TripDetail: nova parada', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(body).toEqual({
       tripId: 'trip-1',
-      destinationId: 'canela',
+      destinationCatalogId: 'canela',
       arrival: '2026-12-18',
       departure: '2026-12-20',
       order: 2,
@@ -351,7 +342,9 @@ describe('TripDetail: nova parada', () => {
 
   it('avisa quando a busca falha', async () => {
     useApi();
-    server.use(http.get(apiUrl('/destinations'), () => new HttpResponse(null, { status: 500 })));
+    server.use(
+      http.get(apiUrl('/destination-catalog'), () => new HttpResponse(null, { status: 500 }))
+    );
     renderTrip();
     const dialog = await openDialog();
 

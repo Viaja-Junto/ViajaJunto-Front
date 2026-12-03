@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import Home from '@/pages/Home';
 import {
   buildDestination,
+  buildPage,
   buildTouristSpot,
   buildTrip,
   buildTripDestination,
@@ -24,10 +25,10 @@ describe('Home', () => {
     renderWithProviders(<Home />);
 
     expect(screen.getByLabelText('Carregando destinos')).toHaveAttribute('aria-busy', 'true');
-    expect(screen.getByLabelText('Carregando pontos turísticos')).toBeInTheDocument();
+    expect(screen.getByLabelText('Carregando atividades')).toBeInTheDocument();
   });
 
-  it('lista os destinos e pontos mais bem avaliados vindos da API', async () => {
+  it('lista os destinos e as atividades mais bem avaliados vindos da API', async () => {
     renderWithProviders(<Home />);
 
     const destinations = getSection('Explore destinos');
@@ -38,47 +39,67 @@ describe('Home', () => {
     expect(within(destinations).getByRole('img', { name: 'Foto de Gramado' })).toBeInTheDocument();
     expect(within(destinations).getByText('Bento Gonçalves')).toBeInTheDocument();
 
-    const spots = getSection('Pontos turísticos em destaque');
+    const spots = getSection('Atividades em destaque');
     expect(await within(spots).findByText('Lago Negro')).toBeInTheDocument();
-    expect(within(spots).getByText('Parque, Gramado, RS')).toBeInTheDocument();
-    expect(within(spots).getByText('Histórico, Gramado, RS')).toBeInTheDocument();
+    expect(within(spots).getByText('Passeio, Gramado')).toBeInTheDocument();
+    expect(within(spots).getByText('Outros, Gramado')).toBeInTheDocument();
+  });
+
+  it('sem destinos avaliados, mostra os do catálogo', async () => {
+    server.use(
+      http.get(apiUrl('/destination-catalog/top'), () => HttpResponse.json([])),
+      http.get(apiUrl('/destination-catalog'), () =>
+        HttpResponse.json(buildPage([buildDestination({ id: 'canela', name: 'Canela' })]))
+      )
+    );
+
+    renderWithProviders(<Home />);
+
+    expect(await within(getSection('Explore destinos')).findByText('Canela')).toBeInTheDocument();
   });
 
   it('pede à API a quantidade de itens de cada ranking', async () => {
     const limits: Record<string, string | null> = {};
     server.use(
-      http.get(apiUrl('/destinations/top'), ({ request }) => {
+      http.get(apiUrl('/destination-catalog/top'), ({ request }) => {
         limits.destinations = new URL(request.url).searchParams.get('limit');
         return HttpResponse.json([]);
       }),
-      http.get(apiUrl('/tourist-spots/top'), ({ request }) => {
-        limits.spots = new URL(request.url).searchParams.get('limit');
-        return HttpResponse.json([]);
+      http.get(apiUrl('/destination-catalog'), ({ request }) => {
+        limits.catalog = new URL(request.url).searchParams.get('limit');
+        return HttpResponse.json(buildPage([]));
+      }),
+      http.get(apiUrl('/activity-catalog'), ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        limits.spots = params.get('limit');
+        limits.sort = params.get('sort');
+        return HttpResponse.json(buildPage([]));
       })
     );
 
     renderWithProviders(<Home />);
 
     await screen.findByText(/Nenhum destino avaliado ainda/);
-    expect(limits).toEqual({ destinations: '6', spots: '8' });
+    expect(limits).toEqual({ destinations: '6', catalog: '6', spots: '8', sort: 'rating' });
   });
 
-  it('mostra o estado vazio quando ainda não há avaliações', async () => {
+  it('mostra o estado vazio quando o catálogo está vazio', async () => {
     server.use(
-      http.get(apiUrl('/destinations/top'), () => HttpResponse.json([])),
-      http.get(apiUrl('/tourist-spots/top'), () => HttpResponse.json([]))
+      http.get(apiUrl('/destination-catalog/top'), () => HttpResponse.json([])),
+      http.get(apiUrl('/destination-catalog'), () => HttpResponse.json(buildPage([]))),
+      http.get(apiUrl('/activity-catalog'), () => HttpResponse.json(buildPage([])))
     );
 
     renderWithProviders(<Home />);
 
     expect(await screen.findByText(/Nenhum destino avaliado ainda/)).toBeInTheDocument();
-    expect(await screen.findByText(/Nenhum ponto turístico avaliado ainda/)).toBeInTheDocument();
+    expect(await screen.findByText('Nenhuma atividade no catálogo ainda.')).toBeInTheDocument();
   });
 
   it('mostra o erro e recarrega ao tentar de novo', async () => {
     let attempts = 0;
     server.use(
-      http.get(apiUrl('/destinations/top'), () => {
+      http.get(apiUrl('/destination-catalog/top'), () => {
         attempts += 1;
         return attempts === 1
           ? HttpResponse.json(
@@ -87,7 +108,8 @@ describe('Home', () => {
             )
           : HttpResponse.json([]);
       }),
-      http.get(apiUrl('/tourist-spots/top'), () => HttpResponse.error())
+      http.get(apiUrl('/destination-catalog'), () => HttpResponse.json(buildPage([]))),
+      http.get(apiUrl('/activity-catalog'), () => HttpResponse.error())
     );
 
     renderWithProviders(<Home />);
@@ -97,7 +119,7 @@ describe('Home', () => {
       'O servidor teve um problema ao carregar.'
     );
     expect(
-      await within(getSection('Pontos turísticos em destaque')).findByRole('alert')
+      await within(getSection('Atividades em destaque')).findByRole('alert')
     ).toHaveTextContent('Confira sua conexão');
 
     await userEvent.click(within(destinations).getByRole('button', { name: 'Tentar de novo' }));
@@ -119,14 +141,17 @@ describe('Home: abertura', () => {
     vi.useRealTimers();
   });
 
-  it('para quem não entrou, convida a criar conta e mostra o mosaico dos pontos', async () => {
-    server.use(http.get(apiUrl('/tourist-spots/top'), () => HttpResponse.json(SPOTS_WITH_PHOTOS)));
+  it('para quem não entrou, convida a entrar e mostra o mosaico das atividades', async () => {
+    server.use(
+      http.get(apiUrl('/activity-catalog'), () => HttpResponse.json(buildPage(SPOTS_WITH_PHOTOS)))
+    );
     renderWithProviders(<Home />);
 
     const hero = getSection('Para onde o grupo vai agora?');
+    // A conta é criada no primeiro login com Google: não há tela de cadastro.
     expect(within(hero).getByRole('link', { name: 'Começar a planejar' })).toHaveAttribute(
       'href',
-      '/cadastro'
+      '/entrar'
     );
     expect(within(hero).getByRole('link', { name: 'Já tenho conta' })).toHaveAttribute(
       'href',
@@ -139,7 +164,9 @@ describe('Home: abertura', () => {
 
   it('sem 3 fotos, não mostra o mosaico', async () => {
     server.use(
-      http.get(apiUrl('/tourist-spots/top'), () => HttpResponse.json(SPOTS_WITH_PHOTOS.slice(0, 2)))
+      http.get(apiUrl('/activity-catalog'), () =>
+        HttpResponse.json(buildPage(SPOTS_WITH_PHOTOS.slice(0, 2)))
+      )
     );
     renderWithProviders(<Home />);
 
@@ -153,7 +180,7 @@ describe('Home: abertura', () => {
     startSession();
     vi.useFakeTimers({ now: new Date(2026, 11, 3), toFake: ['Date'] });
     server.use(
-      http.get(apiUrl('/tourist-spots/top'), () => HttpResponse.json(SPOTS_WITH_PHOTOS)),
+      http.get(apiUrl('/activity-catalog'), () => HttpResponse.json(buildPage(SPOTS_WITH_PHOTOS))),
       http.get(apiUrl('/trips'), () =>
         HttpResponse.json(
           buildTripPage([
@@ -172,13 +199,13 @@ describe('Home: abertura', () => {
       http.get(apiUrl('/trip-destinations'), () =>
         HttpResponse.json(
           buildTripDestinationPage(
-            ['poa', 'gramado', 'canela', 'bento'].map((destinationId, index) =>
-              buildTripDestination({ id: `s${index}`, destinationId })
+            ['poa', 'gramado', 'canela', 'bento'].map((destinationCatalogId, index) =>
+              buildTripDestination({ id: `s${index}`, destinationCatalogId })
             )
           )
         )
       ),
-      http.get(apiUrl('/destinations/:id'), ({ params }) =>
+      http.get(apiUrl('/destination-catalog/:id'), ({ params }) =>
         HttpResponse.json(
           buildDestination({ id: String(params.id), name: `Destino ${String(params.id)}` })
         )
@@ -206,12 +233,11 @@ describe('Home: destinos por estilo', () => {
   it('troca os mais bem avaliados pelos destinos de uma categoria', async () => {
     let category: string | null = null;
     server.use(
-      http.get(apiUrl('/destinations'), ({ request }) => {
+      http.get(apiUrl('/destination-catalog'), ({ request }) => {
         category = new URL(request.url).searchParams.get('category');
-        return HttpResponse.json({
-          data: [buildDestination({ id: 'floripa', name: 'Florianópolis', category: 'BEACH' })],
-          meta: { page: 1, limit: 6, total: 1, totalPages: 1, hasNext: false, hasPrevious: false },
-        });
+        return HttpResponse.json(
+          buildPage([buildDestination({ id: 'floripa', name: 'Florianópolis', category: 'BEACH' })])
+        );
       })
     );
     renderWithProviders(<Home />);
@@ -226,14 +252,7 @@ describe('Home: destinos por estilo', () => {
     expect(await within(destinations).findByText('Florianópolis')).toBeInTheDocument();
     expect(category).toBe('BEACH');
 
-    server.use(
-      http.get(apiUrl('/destinations'), () =>
-        HttpResponse.json({
-          data: [],
-          meta: { page: 1, limit: 6, total: 0, totalPages: 0, hasNext: false, hasPrevious: false },
-        })
-      )
-    );
+    server.use(http.get(apiUrl('/destination-catalog'), () => HttpResponse.json(buildPage([]))));
     await userEvent.click(within(destinations).getByRole('button', { name: 'Natureza' }));
     expect(
       await within(destinations).findByText('Ainda não há destinos de natureza publicados.')

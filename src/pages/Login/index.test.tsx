@@ -1,14 +1,16 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw/http';
 import { Route, Routes } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import GuestOnly from '@/components/GuestOnly';
+import { env } from '@/constants/env';
 import Login from '@/pages/Login';
-import { useSessionStore } from '@/stores/useSessionStore';
-import { buildAccessToken } from '@/test/fixtures';
+import { API_URL } from '@/services/api';
 import { renderWithProviders } from '@/test/render';
-import { apiUrl, server } from '@/test/server';
+import { navigateTo } from '@/utils/browser';
+import { readRememberedRedirect } from '@/utils/redirect';
+
+vi.mock('@/utils/browser', () => ({ navigateTo: vi.fn(), reloadPage: vi.fn() }));
 
 function renderLogin(route = '/entrar') {
   return renderWithProviders(
@@ -17,105 +19,48 @@ function renderLogin(route = '/entrar') {
         <Route path="/entrar" element={<Login />} />
       </Route>
       <Route path="/" element={<p>Home</p>} />
-      <Route path="/viagens" element={<p>Minhas viagens</p>} />
-      <Route path="/cadastro" element={<p>Cadastro</p>} />
     </Routes>,
     { route }
   );
 }
 
-async function fillAndSubmit(email: string, password: string) {
-  await userEvent.type(screen.getByRole('textbox', { name: 'E-mail' }), email);
-  await userEvent.type(screen.getByLabelText('Senha'), password);
-  await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
-}
+afterEach(() => {
+  env.VITE_GOOGLE_AUTH_ENABLED = false;
+});
 
 describe('Login', () => {
-  it('mostra o erro embaixo de cada campo sem chamar a API', async () => {
-    renderLogin();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
-
-    expect(screen.getByRole('textbox', { name: 'E-mail' })).toHaveAccessibleDescription(
-      'Informe seu e-mail.'
-    );
-    expect(screen.getByLabelText('Senha')).toHaveAccessibleDescription('Informe sua senha.');
-  });
-
-  it('entra e volta para a rota de onde a pessoa veio', async () => {
-    let body: unknown = null;
-    server.use(
-      http.post(apiUrl('/auth/login'), async ({ request }) => {
-        body = await request.json();
-        return HttpResponse.json(buildAccessToken());
-      })
-    );
+  it('entra só com o Google, guardando a rota de volta', async () => {
+    env.VITE_GOOGLE_AUTH_ENABLED = true;
     renderLogin('/entrar?voltar=%2Fviagens');
 
-    expect(screen.getByText('Entre para continuar de onde parou.')).toBeInTheDocument();
-    await fillAndSubmit(' ana@viajajunto.local ', 'viaja-junto-demo');
+    expect(
+      screen.getByText('Entre com a sua conta Google para continuar de onde parou.')
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText('Senha')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Criar conta' })).not.toBeInTheDocument();
 
-    expect(await screen.findByText('Minhas viagens')).toBeInTheDocument();
-    expect(body).toEqual({ email: 'ana@viajajunto.local', password: 'viaja-junto-demo' });
-    expect(useSessionStore.getState().accessToken).toBe('token-novo');
-  });
+    await userEvent.click(screen.getByRole('button', { name: 'Continuar com Google' }));
 
-  it('explica e-mail ou senha errados', async () => {
-    server.use(
-      http.post(apiUrl('/auth/login'), () =>
-        HttpResponse.json(
-          { statusCode: 401, message: 'Invalid email or password', error: 'Unauthorized' },
-          { status: 401 }
-        )
-      )
-    );
-    renderLogin();
-
-    await fillAndSubmit('ana@viajajunto.local', 'errada');
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'E-mail ou senha incorretos. Confira e tente de novo.'
-    );
-    expect(useSessionStore.getState().accessToken).toBeNull();
-  });
-
-  it('mostra os outros erros com a mensagem padrão', async () => {
-    server.use(
-      http.post(apiUrl('/auth/login'), () =>
-        HttpResponse.json({ statusCode: 429, message: 'Too Many Requests' }, { status: 429 })
-      )
-    );
-    renderLogin();
-
-    await fillAndSubmit('ana@viajajunto.local', 'viaja-junto-demo');
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Muitas tentativas. Tente de novo daqui a pouco.'
-    );
-  });
-
-  it('mostra o loading no botão enquanto envia', async () => {
-    server.use(http.post(apiUrl('/auth/login'), () => new Promise<never>(() => {})));
-    renderLogin();
-
-    await fillAndSubmit('ana@viajajunto.local', 'viaja-junto-demo');
-
-    expect(screen.getByRole('button', { name: 'Entrar' })).toHaveAttribute('aria-busy', 'true');
+    expect(navigateTo).toHaveBeenCalledWith(`${API_URL}/auth/google`);
+    expect(readRememberedRedirect()).toBe('/viagens');
   });
 
   it('só fala em "continuar" quando há para onde voltar', () => {
+    env.VITE_GOOGLE_AUTH_ENABLED = true;
     renderLogin('/entrar?voltar=%2F');
 
-    expect(screen.getByText('Para planejar as viagens com a turma.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Entre com a sua conta Google para planejar as viagens com a turma.')
+    ).toBeInTheDocument();
   });
 
-  it('leva a rota de volta para o cadastro', () => {
-    renderLogin('/entrar?voltar=%2Fviagens');
+  it('avisa quando o Google não está ligado no ambiente', () => {
+    renderLogin();
 
-    expect(screen.getByRole('link', { name: 'Criar conta' })).toHaveAttribute(
-      'href',
-      '/cadastro?voltar=%2Fviagens'
-    );
+    expect(
+      screen.getByText('O login com Google ainda não está ligado neste ambiente.')
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Continuar com Google' })).not.toBeInTheDocument();
   });
 
   it('tem "Voltar" para sair do login sem entrar', async () => {

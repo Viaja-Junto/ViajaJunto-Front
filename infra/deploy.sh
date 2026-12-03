@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Publica o front no CloudFront + S3. Padrão: MiniStack (AWS emulada, sem conta e sem custo).
 #   npm run aws:deploy                          # MiniStack, API em http://localhost:3000/api
-#   API_URL=http://localhost:8080/api npm run aws:deploy   # API do cluster EKS do back
+#   API_URL=http://localhost:3001/api npm run aws:deploy   # outra API (libere o site no CORS dela)
 #   TARGET=aws npm run aws:deploy               # AWS de verdade (credenciais do AWS CLI)
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"

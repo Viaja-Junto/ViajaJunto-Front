@@ -27,7 +27,7 @@ describe('Search', () => {
   it('busca destinos pelo nome e guarda o termo na URL', async () => {
     const queries: string[] = [];
     server.use(
-      http.get(apiUrl('/destinations'), ({ request }) => {
+      http.get(apiUrl('/destination-catalog'), ({ request }) => {
         queries.push(new URL(request.url).search);
         return HttpResponse.json(buildPage([buildDestination()]));
       })
@@ -45,35 +45,39 @@ describe('Search', () => {
     await waitFor(() => expect(queries.at(-1)).toContain('q=gra'));
   });
 
-  it('troca para pontos turísticos e filtra a categoria', async () => {
+  it('troca para atividades e filtra o tipo', async () => {
     const queries: string[] = [];
     server.use(
-      http.get(apiUrl('/tourist-spots'), ({ request }) => {
+      http.get(apiUrl('/activity-catalog'), ({ request }) => {
         queries.push(new URL(request.url).search);
         return HttpResponse.json(buildPage([buildTouristSpot({ name: 'Lago Negro' })]));
       })
     );
     renderSearch('/buscar?q=lago');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Pontos turísticos' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Atividades' }));
     expect(await screen.findByRole('link', { name: 'Lago Negro' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Parque' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Comida' }));
 
-    expect(screen.getByRole('button', { name: 'Parque' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Comida' })).toHaveAttribute('aria-pressed', 'true');
     expect(await screen.findByTestId('url')).toHaveTextContent('tipo=pontos');
-    await waitFor(() => expect(queries.at(-1)).toContain('category=PARK'));
+    // O back filtra o catálogo de atividades por `type`.
+    await waitFor(() => expect(queries.at(-1)).toContain('type=FOOD'));
+    expect(queries.at(-1)).not.toContain('category=');
     expect(queries.at(-1)).toContain('sort=name');
   });
 
   it('avisa quando não acha nada e mostra o erro', async () => {
-    server.use(http.get(apiUrl('/destinations'), () => HttpResponse.json(buildPage([]))));
+    server.use(http.get(apiUrl('/destination-catalog'), () => HttpResponse.json(buildPage([]))));
     const { unmount } = renderSearch('/buscar?q=xyz');
     expect(
       await screen.findByText('Nada encontrado com "xyz". Tente outro nome ou tire o filtro.')
     ).toBeInTheDocument();
     unmount();
 
-    server.use(http.get(apiUrl('/destinations'), () => new HttpResponse(null, { status: 500 })));
+    server.use(
+      http.get(apiUrl('/destination-catalog'), () => new HttpResponse(null, { status: 500 }))
+    );
     renderSearch('/buscar?categoria=BEACH');
     expect(await screen.findByRole('alert')).toHaveTextContent(/servidor teve um problema/);
   });
@@ -82,7 +86,9 @@ describe('Search', () => {
 describe('Search: vindo da barra do topo', () => {
   it('com a tela já aberta, recomeça com o termo novo', async () => {
     server.use(
-      http.get(apiUrl('/destinations'), () => HttpResponse.json(buildPage([buildDestination()])))
+      http.get(apiUrl('/destination-catalog'), () =>
+        HttpResponse.json(buildPage([buildDestination()]))
+      )
     );
     renderWithProviders(
       <>

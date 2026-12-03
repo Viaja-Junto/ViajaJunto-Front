@@ -2,14 +2,16 @@ import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import DestinationCard from '@/components/DestinationCard';
 import DestinationCardSkeleton from '@/components/DestinationCardSkeleton';
-import { buildDestination } from '@/test/fixtures';
+import { destinationSchema } from '@/services/destinations/schemas';
+import { buildDestination, fromApi } from '@/test/fixtures';
 import { renderWithProviders } from '@/test/render';
 
 describe('DestinationCardSkeleton', () => {
   it('usa o mesmo layout do cartão carregado', () => {
     const skeleton = render(<DestinationCardSkeleton />).container.firstElementChild;
-    const card = renderWithProviders(<DestinationCard destination={buildDestination()} />).container
-      .firstElementChild;
+    const card = renderWithProviders(
+      <DestinationCard destination={fromApi(destinationSchema, buildDestination())} />
+    ).container.firstElementChild;
 
     expect(skeleton?.className).toBe(card?.className);
     expect(skeleton?.children[0]?.className).toBe(card?.children[0]?.className);

@@ -24,13 +24,15 @@ const budgetSummarySchema = z.object({
   remainingAfterSpent: z.number().nullable(),
   activityCount: z.number().int(),
   unpricedActivities: z.number().int(),
+  // O back separa o planejado por tipo de atividade (`type`) e não divide o gasto por tipo.
   byCategory: z.array(
-    z.object({
-      category: spotCategorySchema,
-      planned: z.number(),
-      spent: z.number(),
-      count: z.number().int(),
-    })
+    z
+      .object({
+        type: spotCategorySchema,
+        planned: z.number(),
+        count: z.number().int(),
+      })
+      .transform(({ type, ...item }) => ({ ...item, category: type, spent: 0 }))
   ),
 });
 

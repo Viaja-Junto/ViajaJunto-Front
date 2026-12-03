@@ -43,7 +43,6 @@ function renderPage() {
     <Routes>
       <Route path="/notificacoes" element={<Notifications />} />
       <Route path="/viagens/:tripId" element={<p>Página da viagem</p>} />
-      <Route path="/minhas-sugestoes" element={<p>Minhas sugestões</p>} />
     </Routes>,
     { route: '/notificacoes' }
   );
@@ -91,17 +90,16 @@ describe('Notifications', () => {
     expect(await screen.findByText('Tudo lido por aqui.')).toBeInTheDocument();
   });
 
-  it('abrir uma de moderação marca como lida e leva para "Minhas sugestões"', async () => {
+  it('abrir uma não lida marca como lida e leva para a viagem', async () => {
     let read = '';
     server.use(
       http.get(apiUrl('/notifications'), () =>
         HttpResponse.json(
           page(
             [
-              buildNote('mod', {
-                tripId: null,
-                type: 'SUBMISSION_APPROVED',
-                payload: { subjectName: 'Lago Negro' },
+              buildNote('parada', {
+                type: 'DESTINATION_ADDED',
+                payload: { tripName: 'Férias no Sul', actorName: 'Bruno' },
                 read: false,
               }),
             ],
@@ -112,14 +110,16 @@ describe('Notifications', () => {
       ),
       http.patch(apiUrl('/notifications/:id/read'), ({ params }) => {
         read = String(params.id);
-        return HttpResponse.json(buildNote('mod', { read: true }));
+        return HttpResponse.json(buildNote('parada', { read: true }));
       })
     );
     renderPage();
 
-    await userEvent.click(await screen.findByRole('button', { name: /foi aprovada.*não lida/ }));
-    expect(await screen.findByText('Minhas sugestões')).toBeInTheDocument();
-    await waitFor(() => expect(read).toBe('mod'));
+    await userEvent.click(
+      await screen.findByRole('button', { name: /adicionou uma parada.*não lida/ })
+    );
+    expect(await screen.findByText('Página da viagem')).toBeInTheDocument();
+    await waitFor(() => expect(read).toBe('parada'));
   });
 
   it('mostra o vazio e o erro', async () => {

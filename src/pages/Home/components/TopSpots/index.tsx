@@ -18,7 +18,7 @@ function TopSpots() {
   function renderContent() {
     if (isPending) {
       return (
-        <ul className={LIST_CLASSES} aria-busy="true" aria-label="Carregando pontos turísticos">
+        <ul className={LIST_CLASSES} aria-busy="true" aria-label="Carregando atividades">
           {Array.from({ length: TOP_SPOTS_LIMIT }, (_, index) => (
             <li key={index}>
               <SpotCardSkeleton />
@@ -33,9 +33,7 @@ function TopSpots() {
     }
 
     if (data.length === 0) {
-      return (
-        <EmptyState message="Nenhum ponto turístico avaliado ainda. As avaliações da comunidade aparecem aqui." />
-      );
+      return <EmptyState message="Nenhuma atividade no catálogo ainda." />;
     }
 
     return (
@@ -53,8 +51,8 @@ function TopSpots() {
     <section aria-labelledby="top-spots-title">
       <SectionHeader
         id="top-spots-title"
-        title="Pontos turísticos em destaque"
-        description="Parques, museus, praias e passeios com as melhores notas da comunidade."
+        title="Atividades em destaque"
+        description="Passeios, comida, hospedagem e mais, com as melhores notas da comunidade."
       />
       {renderContent()}
     </section>

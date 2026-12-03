@@ -36,17 +36,6 @@ describe('notificationMessage', () => {
     ['TRIP_STATUS_CHANGED', { to: 'CONFIRMED' }, 'Ana marcou Férias no Sul como confirmada.'],
     ['TRIP_STATUS_CHANGED', {}, 'Ana mudou o status de Férias no Sul.'],
     ['EXPENSE_ADDED', {}, 'Ana registrou uma despesa em Férias no Sul.'],
-    [
-      'SUBMISSION_APPROVED',
-      { name: 'Lago Negro' },
-      'Sua sugestão “Lago Negro” foi aprovada e já está no Descobrir.',
-    ],
-    [
-      'SUBMISSION_REJECTED',
-      { name: 'Lago', reason: 'Já existe.' },
-      'Sua sugestão “Lago” foi recusada: Já existe.',
-    ],
-    ['SUBMISSION_REJECTED', {}, 'Sua sugestão foi recusada.'],
     ['ALGO_NOVO', {}, 'Novidade em Férias no Sul.'],
   ])('%s', (type, payload, message) => {
     expect(notificationMessage(build(type, payload))).toBe(message);
@@ -75,11 +64,8 @@ describe('formatRelativeTime', () => {
 });
 
 describe('notificationTarget', () => {
-  it('leva para a viagem, ou para "Minhas sugestões" nas de moderação', () => {
+  it('leva para a viagem, ou a lugar nenhum sem viagem', () => {
     expect(notificationTarget(build('MEMBER_JOINED'))).toBe('/viagens/trip-1');
-    expect(notificationTarget({ ...build('SUBMISSION_APPROVED'), tripId: null })).toBe(
-      '/minhas-sugestoes'
-    );
     expect(notificationTarget({ ...build('OUTRO'), tripId: null })).toBeNull();
   });
 });

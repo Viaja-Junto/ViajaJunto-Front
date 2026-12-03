@@ -1,6 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { buildDestination, buildTripDestination } from '@/test/fixtures';
+import { destinationSchema } from '@/services/destinations/schemas';
+import { tripDestinationSchema } from '@/services/tripDestinations/schemas';
+import {
+  buildDestination as buildApiDestination,
+  buildTripDestination as buildApiTripDestination,
+  fromApi,
+} from '@/test/fixtures';
 import { buildItinerary, moveStop, nextStopOrder } from '@/utils/itinerary';
+
+/** Destino e parada já no formato das telas. */
+function buildDestination(overrides: Parameters<typeof buildApiDestination>[0] = {}) {
+  return fromApi(destinationSchema, buildApiDestination(overrides));
+}
+
+function buildTripDestination(overrides: Parameters<typeof buildApiTripDestination>[0] = {}) {
+  return fromApi(tripDestinationSchema, buildApiTripDestination(overrides));
+}
 
 const PORTO_ALEGRE = buildDestination({
   id: 'poa',
@@ -21,11 +36,11 @@ describe('buildItinerary', () => {
   it('numera as paradas e calcula os km desde a anterior', () => {
     const itinerary = buildItinerary(
       [
-        buildTripDestination({ id: 'a', destinationId: 'poa' }),
-        buildTripDestination({ id: 'b', destinationId: 'gramado' }),
+        buildTripDestination({ id: 'a', destinationCatalogId: 'poa' }),
+        buildTripDestination({ id: 'b', destinationCatalogId: 'gramado' }),
         buildTripDestination({
           id: 'c',
-          destinationId: 'sem-mapa',
+          destinationCatalogId: 'sem-mapa',
           arrival: null,
           departure: null,
         }),
@@ -49,8 +64,8 @@ describe('buildItinerary', () => {
   it('deixa de fora a parada cujo destino ainda não chegou', () => {
     const itinerary = buildItinerary(
       [
-        buildTripDestination({ id: 'a', destinationId: 'carregando' }),
-        buildTripDestination({ id: 'b', destinationId: 'gramado' }),
+        buildTripDestination({ id: 'a', destinationCatalogId: 'carregando' }),
+        buildTripDestination({ id: 'b', destinationCatalogId: 'gramado' }),
       ],
       DESTINATIONS
     );

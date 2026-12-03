@@ -9,13 +9,15 @@ import { apiUrl, server } from '@/test/server';
 
 const BRUNO = buildCurrentUser({ id: 'bruno', name: 'Bruno Lima', email: 'bruno@x.com' });
 const ANA = buildCurrentUser({ id: 'ana', name: 'Ana Souza', email: 'ana@x.com' });
+const CARLA = buildCurrentUser({ id: 'carla', name: 'Carla Dias', email: 'carla@x.com' });
 
+/** O back lista as contas sem filtro: a busca pelo nome é feita no front. */
 function useApi() {
-  const calls = { q: '' };
+  const calls = { params: new URLSearchParams() };
   server.use(
     http.get(apiUrl('/users'), ({ request }) => {
-      calls.q = new URL(request.url).searchParams.get('q') ?? '';
-      return HttpResponse.json(buildPage([ANA, BRUNO]));
+      calls.params = new URL(request.url).searchParams;
+      return HttpResponse.json(buildPage([ANA, BRUNO, CARLA]));
     })
   );
   return calls;
@@ -54,7 +56,9 @@ describe('AddPersonForm', () => {
       'bruno@x.com'
     );
     expect(screen.queryByRole('option', { name: /Ana Souza/ })).not.toBeInTheDocument();
-    expect(calls.q).toBe('li');
+    expect(screen.queryByRole('option', { name: /Carla Dias/ })).not.toBeInTheDocument();
+    expect(calls.params.has('q')).toBe(false);
+    expect(calls.params.get('limit')).toBe('100');
 
     await userEvent.click(screen.getByRole('option', { name: /Bruno Lima/ }));
     expect(screen.getByRole('combobox', { name: 'Pessoa' })).toHaveValue('Bruno Lima');

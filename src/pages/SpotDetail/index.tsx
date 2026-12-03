@@ -4,7 +4,6 @@ import BackLink from '@/components/BackLink';
 import { buttonClasses } from '@/components/Button/styles';
 import Container from '@/components/Container';
 import EmptyState from '@/components/EmptyState';
-import FavoriteButton from '@/components/FavoriteButton';
 import MyReview from '@/components/MyReview';
 import ErrorState from '@/components/ErrorState';
 import PlaceHeader, { PlaceHeaderSkeleton } from '@/components/PlaceHeader';
@@ -34,10 +33,10 @@ function SpotContent({ spotId }: SpotContentProps) {
   if (query.isError) {
     return isNotFound(query.error) ? (
       <EmptyState
-        message="Não encontramos esse ponto turístico. Ele pode ter sido removido."
+        message="Não encontramos essa atividade. Ela pode ter sido removida."
         action={
           <Link to={ROUTES.home} className={buttonClasses('soft')}>
-            Ver pontos turísticos
+            Ver atividades
           </Link>
         }
       />
@@ -58,14 +57,6 @@ function SpotContent({ spotId }: SpotContentProps) {
         averageRating={spot.averageRating}
         reviewCount={spot.reviewCount}
         description={spot.description}
-        action={
-          <FavoriteButton
-            kind="tourist-spots"
-            id={spot.id}
-            name={spot.name}
-            className="mt-sm shrink-0 bg-surface-raised"
-          />
-        }
       >
         {spot.address && (
           <p className="m-0 flex items-center gap-xs text-on-surface-muted type-body-sm">
@@ -109,7 +100,7 @@ function SpotDetail() {
 
   return (
     <Container className="flex flex-col gap-2xl pt-md pb-3xl">
-      <title>{pageTitle('Ponto turístico')}</title>
+      <title>{pageTitle('Atividade')}</title>
       <div className="-mb-xl">
         <BackLink fallback={ROUTES.home} label="Voltar" />
       </div>

@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { Link } from 'react-router';
-import { Heart, Lightbulb, LogOut, ShieldCheck, UserRound } from 'lucide-react';
+import { LogOut, UserRound } from 'lucide-react';
 import * as m from 'motion/react-m';
 import { fadeRise } from '@/animations/presets';
 import Avatar from '@/components/Avatar';
@@ -57,21 +57,6 @@ function UserMenu() {
             <UserRound size={18} strokeWidth={1.75} aria-hidden />
             Seu perfil
           </Link>
-          {/* No celular, "Favoritos" sai da barra do topo para caber o sino. */}
-          <Link to={ROUTES.favorites} onClick={toggle} className={`${MENU_LINK_CLASSES} sm:hidden`}>
-            <Heart size={18} strokeWidth={1.75} aria-hidden />
-            Favoritos
-          </Link>
-          <Link to={ROUTES.mySubmissions} onClick={toggle} className={MENU_LINK_CLASSES}>
-            <Lightbulb size={18} strokeWidth={1.75} aria-hidden />
-            Minhas sugestões
-          </Link>
-          {user.data?.role === 'ADMIN' && (
-            <Link to={ROUTES.moderation} onClick={toggle} className={MENU_LINK_CLASSES}>
-              <ShieldCheck size={18} strokeWidth={1.75} aria-hidden />
-              Moderação
-            </Link>
-          )}
           <div aria-hidden className="mx-sm my-xs h-px bg-outline" />
           <Button
             variant="ghost"

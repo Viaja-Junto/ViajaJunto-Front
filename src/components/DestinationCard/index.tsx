@@ -1,5 +1,4 @@
 import { Link } from 'react-router';
-import FavoriteButton from '@/components/FavoriteButton';
 import PlacePhoto from '@/components/PlacePhoto';
 import Rating from '@/components/Rating';
 import { DESTINATION_CATEGORY_LABEL } from '@/constants/categories';
@@ -33,12 +32,6 @@ function DestinationCard({ destination }: DestinationCardProps) {
             {DESTINATION_CATEGORY_LABEL[category]}
           </figcaption>
         )}
-        <FavoriteButton
-          kind="destinations"
-          id={destination.id}
-          name={name}
-          className="absolute top-3 right-3"
-        />
       </figure>
       <div className={DESTINATION_CARD_CLASSES.footer}>
         <div className="min-w-0">

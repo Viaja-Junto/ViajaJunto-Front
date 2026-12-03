@@ -1,6 +1,5 @@
 import { Controller } from 'react-hook-form';
 import Button from '@/components/Button';
-import DateField from '@/components/DateField';
 import Dialog from '@/components/Dialog';
 import FormAlert from '@/components/FormAlert';
 import { useReviewForm } from '@/components/MyReview/components/ReviewDialog/hooks/useReviewForm';
@@ -8,7 +7,6 @@ import StarRatingField from '@/components/StarRatingField';
 import TextAreaField from '@/components/TextAreaField';
 import type { OwnReview } from '@/services/reviews/queries';
 import type { ReviewTarget } from '@/services/reviews/types';
-import { todayIsoDate } from '@/utils/calendar';
 
 interface ReviewFormProps {
   target: ReviewTarget;
@@ -41,24 +39,6 @@ function ReviewForm({ target, placeId, review, onClose }: ReviewFormProps) {
           />
         )}
       />
-      {target === 'spot' && (
-        <Controller
-          control={form.control}
-          name="visitedAt"
-          render={({ field }) => (
-            <DateField
-              label="Quando você foi"
-              hint="Opcional"
-              value={field.value}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-              max={todayIsoDate()}
-              // A API não apaga o dia depois de escolhido: só troca por outro.
-              clearable={!review?.visitedAt}
-            />
-          )}
-        />
-      )}
       <TextAreaField
         label="Comentário"
         hint="Opcional. O que valeu a pena, o que evitar."

@@ -68,13 +68,13 @@ function ActivityForm({ stop, destination, currency, editing, onClose }: Activit
       {errorMessage && <FormAlert>{errorMessage}</FormAlert>}
       {editing && (
         <p className="m-0 flex flex-col gap-xs">
-          <span className="text-on-surface type-label">Ponto turístico</span>
+          <span className="text-on-surface type-label">Atividade</span>
           <span className="type-body">{editing.spot.name}</span>
         </p>
       )}
       {!editing && noSpots && (
         <p className="m-0 rounded-lg bg-surface-sunken p-md text-on-surface-muted type-body">
-          {`Ainda não há pontos turísticos publicados em ${destination.name}.`}
+          {`Ainda não há atividades no catálogo de ${destination.name}.`}
         </p>
       )}
       {!editing && !noSpots && (
@@ -83,9 +83,9 @@ function ActivityForm({ stop, destination, currency, editing, onClose }: Activit
           name="touristSpotId"
           render={({ field, fieldState }) => (
             <SelectField
-              label="Ponto turístico"
+              label="Atividade do catálogo"
               options={spotOptions}
-              placeholder={spots.isPending ? 'Carregando pontos…' : 'Escolher'}
+              placeholder={spots.isPending ? 'Carregando atividades…' : 'Escolher'}
               value={field.value}
               onChange={field.onChange}
               onBlur={field.onBlur}

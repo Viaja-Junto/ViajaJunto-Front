@@ -20,16 +20,16 @@ const DESTINATIONS = [
 ];
 
 const STOPS = [
-  buildTripDestination({ id: 'stop-1', destinationId: 'poa', order: 0 }),
+  buildTripDestination({ id: 'stop-1', destinationCatalogId: 'poa', order: 0 }),
   buildTripDestination({
     id: 'stop-2',
-    destinationId: 'gramado',
+    destinationCatalogId: 'gramado',
     arrival: '2026-12-15T00:00:00.000Z',
     departure: '2026-12-18T00:00:00.000Z',
     description: 'Hotel no centro.',
     order: 1,
   }),
-  buildTripDestination({ id: 'stop-3', destinationId: 'canela', order: 2 }),
+  buildTripDestination({ id: 'stop-3', destinationCatalogId: 'canela', order: 2 }),
 ];
 
 function useApi() {
@@ -38,7 +38,7 @@ function useApi() {
     http.get(apiUrl('/trip-destinations'), () =>
       HttpResponse.json(buildTripDestinationPage(state.stops))
     ),
-    http.get(apiUrl('/destinations/:id'), ({ params }) =>
+    http.get(apiUrl('/destination-catalog/:id'), ({ params }) =>
       HttpResponse.json(DESTINATIONS.find((item) => item.id === params.id))
     )
   );

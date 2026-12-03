@@ -17,18 +17,13 @@ interface NavItem {
 
 const PUBLIC_NAV: NavItem[] = [{ to: ROUTES.home, label: 'Descobrir' }];
 /**
- * Descobrir, Viagens, Favoritos: o Descobrir é a porta de entrada (decisão nossa; o DS dizia
- * Viagens primeiro). "Viagens" e "Favoritos" só aparecem para quem entrou.
+ * Descobrir e Viagens: o Descobrir é a porta de entrada (decisão nossa; o DS dizia Viagens
+ * primeiro). "Viagens" só aparece para quem entrou. O back dos colegas não tem favoritos.
  */
-const SIGNED_IN_NAV: NavItem[] = [
-  ...PUBLIC_NAV,
-  { to: ROUTES.trips, label: 'Viagens' },
-  // No celular fica no menu da conta, para caber o sino.
-  { to: ROUTES.favorites, label: 'Favoritos', className: 'hidden sm:inline-flex' },
-];
+const SIGNED_IN_NAV: NavItem[] = [...PUBLIC_NAV, { to: ROUTES.trips, label: 'Viagens' }];
 
 /** Telas em que o "Entrar" do topo seria repetido. */
-const AUTH_PATHS: string[] = [ROUTES.login, ROUTES.register];
+const AUTH_PATHS: string[] = [ROUTES.login];
 
 function TopBar() {
   const isAuthenticated = useIsAuthenticated();

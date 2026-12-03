@@ -1,15 +1,5 @@
 import { z } from 'zod';
 
-const catalogStatusSchema = z.enum(['PENDING', 'APPROVED', 'REJECTED']);
-
-/** Campos de moderação que todo destino e ponto turístico traz. */
-const moderatedSchema = z.object({
-  status: catalogStatusSchema,
-  rejectionReason: z.string().nullable(),
-  createdBy: z.string().nullable(),
-  reviewedAt: z.iso.datetime().nullable(),
-});
-
 /** Nota média e contagem, calculadas pela API (o front nunca recalcula). */
 const ratingSummarySchema = z.object({
   averageRating: z.number().min(0).max(5).nullable(),
@@ -30,10 +20,15 @@ const latestReviewSchema = z.object({
   createdAt: z.iso.datetime(),
 });
 
-export {
-  latestReviewSchema,
-  catalogStatusSchema,
-  moderatedSchema,
-  ratingSummarySchema,
-  topQuerySchema,
+/**
+ * O back dos colegas (viaja-junto.server) não modera o catálogo: só admin cadastra, e tudo que
+ * existe está publicado. Estes valores preenchem os campos de moderação que as telas esperam.
+ */
+const PUBLISHED = {
+  status: 'APPROVED' as const,
+  rejectionReason: null,
+  createdBy: null,
+  reviewedAt: null,
 };
+
+export { PUBLISHED, latestReviewSchema, ratingSummarySchema, topQuerySchema };

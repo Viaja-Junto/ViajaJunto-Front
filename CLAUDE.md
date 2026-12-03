@@ -4,12 +4,14 @@ Padrões do front do ViajaJunto. Valem para qualquer pessoa ou agente que escrev
 
 ## Fontes da verdade
 
-| O quê                                                | Onde                                  |
-| ---------------------------------------------------- | ------------------------------------- |
-| Padrões de código e arquitetura                      | este arquivo                          |
-| Visual (cores, tipografia, espaçamento, componentes) | `../viajajunto-design/DESIGN.md`      |
-| Contrato da API (rotas, erros, permissões)           | `../ViajaJunto-Back/docs/FRONTEND.md` |
-| Regras de negócio vistas pelo front                  | `docs/REGRAS_DE_NEGOCIO.md`           |
+| O quê                                                | Onde                                                 |
+| ---------------------------------------------------- | ---------------------------------------------------- |
+| Padrões de código e arquitetura                      | este arquivo                                         |
+| Visual (cores, tipografia, espaçamento, componentes) | `../viajajunto-design/DESIGN.md`                     |
+| Contrato da API (rotas, erros, permissões)           | `../viaja-junto.server`: README e Swagger em `/docs` |
+| Regras de negócio vistas pelo front                  | `docs/REGRAS_DE_NEGOCIO.md`                          |
+
+O back é o dos colegas, o [viaja-junto.server](https://github.com/ViajaJunto/viaja-junto.server), clonado ao lado deste repositório (`../viaja-junto.server`). Os DTOs dele ficam em `src/modules/*/application/dto` e o Swagger em `http://localhost:3000/docs`. O `../ViajaJunto-Back` (back do nosso grupo) não é usado por este front.
 
 O `AGENTS.md` do design system foi escrito para CSS puro. **Neste repo usamos Tailwind e `index.tsx` por pasta.** As regras visuais do `DESIGN.md` continuam valendo.
 
@@ -84,7 +86,7 @@ docs/REGRAS_DE_NEGOCIO.md
   - **Ação (mutation, envio de formulário, "Tentar de novo")**: `<Button loading={isPending}>`, que mostra o spinner, bloqueia novos cliques e marca `aria-busy`.
   - **Vazio**: `EmptyState`, com frase útil e a ação principal quando houver.
   - **Erro**: `ErrorState`, que traduz o `ApiError` e oferece "Tentar de novo" com `retrying={isFetching}`.
-- **Confirmação (toast)**: toda ação que muda dados e dá certo chama `toast('Despesa adicionada')` (`@/stores/useToastStore`) no `onSuccess`, repetindo o verbo do botão no particípio ("Parada salva", "Avaliação apagada"). Falha de ação sem formulário para mostrar o erro (item de menu, botão de linha) chama `toastError('Não deu para … Tente de novo.')`. Erro de formulário continua no `FormAlert`. O `Toaster` fica no `AppLayout`, na camada de cima (aparece sobre diálogo aberto), some em 4s e é lido pelo leitor de tela. Não precisa de toast quando a própria tela já mostra a mudança no lugar do clique e ela é óbvia ("Marcar todas como lidas"). O coração do favorito confirma, porque no cartão a mudança é pequena e o lugar some da tela "Favoritos".
+- **Confirmação (toast)**: toda ação que muda dados e dá certo chama `toast('Despesa adicionada')` (`@/stores/useToastStore`) no `onSuccess`, repetindo o verbo do botão no particípio ("Parada salva", "Avaliação apagada"). Falha de ação sem formulário para mostrar o erro (item de menu, botão de linha) chama `toastError('Não deu para … Tente de novo.')`. Erro de formulário continua no `FormAlert`. O `Toaster` fica no `AppLayout`, na camada de cima (aparece sobre diálogo aberto), some em 4s e é lido pelo leitor de tela. Não precisa de toast quando a própria tela já mostra a mudança no lugar do clique e ela é óbvia ("Marcar todas como lidas").
 - **Animações** (Motion: `import * as m from 'motion/react-m'` e use `m.div`, `m.ul`…, nunca `motion.*`, que traz a biblioteca inteira; o `MotionProvider` já está no app):
   - Use os presets de `@/animations/presets`, nunca durações e curvas soltas: `fadeRise` (aparece subindo 8px), `staggerList` (40ms entre itens), `EASE` e `DURATION*` (espelham `--vj-ease` e `--vj-duration*`).
   - **Onde**: entrada das listas de cartões toda vez que a tela abre ou troca de filtro (trocar de filtro é trocar de aba), mesmo com os dados no cache; fade da troca do skeleton pelo conteúdo; fade das fotos ao carregar (o `PlacePhoto` já faz); a linha da jornada "viajando" de parada em parada ao abrir a viagem (`routeDot`, `routeSegment`, `routeLabel`); reveal único do título da página; e transições de estado (abrir diálogo, toast, trocar aba, trocar de mês no calendário).
@@ -109,13 +111,13 @@ docs/REGRAS_DE_NEGOCIO.md
 - **Cancelamento**: toda leitura recebe o `signal` do React Query (`queryFn: ({ signal }) => getTrips(query, signal)`), que cancela a requisição quando a tela sai antes da resposta. Cancelamento não vira erro na tela.
 - **Repetição** (`services/queryClient.ts`): leitura repete 1 vez só em `network` e 5xx. Não repete 4xx (inclui 429), `timeout` (a pessoa já esperou 15s e decide no "Tentar de novo") nem `invalid-response`. Mutation nunca repete sozinha.
 - **Cache**: `staleTime` de 30s, sem refetch ao focar a janela. `networkMode: 'always'`: sem internet a tela mostra o erro, em vez de ficar presa no skeleton.
-- **Mensagens**: a interface nunca mostra o `message` da API, que vem **em inglês**. Use `ErrorState` ou `getErrorMessage()` (`utils/errorMessage.ts`), que traduz cada `kind` e status. Quando a tela precisa de um texto mais específico (ex.: 401 no login é senha errada), o hook do formulário traduz o status.
+- **Mensagens**: a interface nunca mostra o `message` da API, que vem **em inglês**. Use `ErrorState` ou `getErrorMessage()` (`utils/errorMessage.ts`), que traduz cada `kind` e status. Quando a tela precisa de um texto mais específico (ex.: 409 ao adicionar quem já está na viagem), o hook do formulário traduz o status.
 - **Mutations**: hook em `queries.ts` (`useCreateTrip`) que, no `onSuccess`, invalida as chaves afetadas (`queryClient.invalidateQueries({ queryKey: tripKeys.all })`). Nada de atualizar a tela "na mão" copiando a resposta para estado local.
 
 ## Formulários
 
 - `react-hook-form` com o schema zod, sempre por `useZodForm(schema, { defaultValues })` (`hooks/useZodForm.ts`). Ele valida ao sair do campo e, depois, a cada mudança, para não mostrar erro enquanto a pessoa digita.
-- O schema do formulário fica em `services/<dominio>/schemas.ts` quando é o corpo da API (`createTripBodySchema`), ou na pasta da página quando é só da tela (ex.: confirmação de senha). Os textos de erro do schema já são os da interface, em pt-BR.
+- O schema do formulário fica em `services/<dominio>/schemas.ts` quando é o corpo da API (`createTripBodySchema`), ou na pasta da página quando é só da tela (ex.: a pessoa escolhida na busca do `AddPersonForm`). Os textos de erro do schema já são os da interface, em pt-BR.
 - `handleSubmit` chama a mutation. O botão de envio usa `<Button type="submit" loading={isPending}>`. Erro 422 da API vai para os campos ou para o topo do formulário (`setError('root', …)`).
 - Sempre `defaultValues` completos (campo controlado desde o início) e `label` ligado ao input (`htmlFor`/`id`).
 - **Não chame `form.reset()` depois de salvar** um formulário que continua na tela. Com o React Compiler, o componente não chama `register` de novo depois do reset, e as edições seguintes deixam de chegar ao formulário. Os testes não pegam isso, porque rodam sem o compilador: confira no navegador. Campos com `Controller` ou `setValue` não têm o problema.
@@ -130,20 +132,21 @@ docs/REGRAS_DE_NEGOCIO.md
 
 ## Autenticação
 
+- **Só Google**: o back não tem senha nem cadastro. A conta é criada no primeiro acesso com Google, e o front não tem tela de criar conta (o "Começar a planejar" da Home leva ao login).
 - **Sessão** (`stores/useSessionStore.ts`): guarda só o `accessToken` e o `expiresAt`, persistidos no `localStorage` (`viajajunto:session`). Os dados do usuário vêm de `useCurrentUser()` (`/auth/me`, React Query), nunca da store. Para saber se há login, use `useIsAuthenticated()`.
 - **Token nas requisições**: o `api` manda o `Authorization: Bearer` sozinho. Token vencido não é enviado.
 - **Fim da sessão**: acontece no logout, num 401 de requisição que levou token (expirou ou saiu em outro dispositivo) e no vencimento do token (`useSessionExpiry`, no `AppLayout`). Ao acabar, o cache do React Query é apagado (`clearCacheOnSignOut`, no `main.tsx`), para dados de uma conta não aparecerem para a próxima.
 - **Rotas**:
   - Página que exige login entra em `{ Component: RequireAuth, children: [...] }` no `router.tsx`. Sem sessão, ela manda para `/entrar?voltar=<rota atual>`.
-  - Entrar e criar conta ficam em `GuestOnly`: quem já entrou vai para o `voltar` (ou a Home). Por isso o login não navega sozinho; basta salvar o token.
+  - Entrar fica em `GuestOnly`: quem já entrou vai para o `voltar` (ou a Home). Por isso o login não navega sozinho; basta salvar o token.
   - O `voltar` passa sempre por `getSafeRedirect`, que só aceita caminho interno.
 - **Sair** (`useLogout`): `POST /auth/logout` encerra a sessão em todos os dispositivos. A sessão local acaba mesmo se a API falhar.
-- **Google**: só aparece com `VITE_GOOGLE_AUTH_ENABLED=true` (o back responde 503 sem as credenciais). O botão guarda o `voltar` no `sessionStorage` e navega para `/auth/google`; a volta cai em `/auth/callback` (`AuthCallback`), que lê o token do fragmento e tira ele do histórico.
-- **Papel**: `useCurrentUser().data?.role` (`USER` ou `ADMIN`) decide o que aparece. Ação não permitida fica escondida.
+- **Google**: o botão só aparece com `VITE_GOOGLE_AUTH_ENABLED=true`; sem ele, a tela de entrar avisa que o login não está ligado. O botão guarda o `voltar` no `sessionStorage` e navega para `/auth/google`; o back devolve para o `AUTH_REDIRECT_URL` dele (`/auth/callback`, `AuthCallback`), que lê o token do fragmento e tira ele do histórico.
+- **Papel na viagem**: `trip.role` (`OWNER`, `EDITOR` ou `VIEWER`) decide o que aparece. Ação não permitida fica escondida. O papel da conta (`USER` ou `ADMIN`, em `/auth/me`) não muda nada no front: o admin do back só cadastra o catálogo pela API.
 
 ## Rotas e páginas
 
-- **Navegação do topo**: Descobrir, Viagens e Favoritos, nessa ordem. O Descobrir vem primeiro por ser a porta de entrada (decisão nossa; o `DESIGN.md` dizia Viagens primeiro). No celular, Favoritos fica no menu da conta.
+- **Navegação do topo**: Descobrir e Viagens, nessa ordem (Viagens só para quem entrou). O Descobrir vem primeiro por ser a porta de entrada (decisão nossa; o `DESIGN.md` dizia Viagens primeiro).
 - **Abas na URL**: tela com abas guarda a aba na URL (`?aba=`). Abrindo já numa aba (F5 ou link), a página rola suave até as abas quando os dados chegam (`useScrollToTabs`).
 
 - Paths em `constants/routes.ts`. Rotas em `src/router.tsx`.

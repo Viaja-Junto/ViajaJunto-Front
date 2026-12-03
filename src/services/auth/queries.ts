@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { getCurrentUser, login, logout, register } from '@/services/auth';
+import { getCurrentUser, logout } from '@/services/auth';
 import { useIsAuthenticated, useSessionStore } from '@/stores/useSessionStore';
 
 const authKeys = {
@@ -18,19 +18,6 @@ function useCurrentUser() {
   });
 }
 
-/** Login com e-mail e senha. Com o token salvo, as rotas de visitante levam para a rota de volta. */
-function useLogin() {
-  const signIn = useSessionStore((state) => state.signIn);
-
-  return useMutation({ mutationFn: login, onSuccess: signIn });
-}
-
-function useRegister() {
-  const signIn = useSessionStore((state) => state.signIn);
-
-  return useMutation({ mutationFn: register, onSuccess: signIn });
-}
-
 /** Sai de todos os dispositivos. A sessão local acaba mesmo se a API falhar. */
 function useLogout() {
   const signOut = useSessionStore((state) => state.signOut);
@@ -38,4 +25,4 @@ function useLogout() {
   return useMutation({ mutationFn: logout, onSettled: signOut });
 }
 
-export { authKeys, useCurrentUser, useLogin, useLogout, useRegister };
+export { authKeys, useCurrentUser, useLogout };

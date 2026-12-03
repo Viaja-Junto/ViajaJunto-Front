@@ -18,8 +18,11 @@ function listStopActivities(tripDestinationId: string, signal?: AbortSignal) {
   });
 }
 
-function createTripActivity(body: CreateTripActivityBody) {
-  return api.post('/trip-activities', { schema: tripActivitySchema, body });
+function createTripActivity({ touristSpotId, ...body }: CreateTripActivityBody) {
+  return api.post('/trip-activities', {
+    schema: tripActivitySchema,
+    body: { ...body, activityCatalogId: touristSpotId },
+  });
 }
 
 function updateTripActivity(id: string, body: UpdateTripActivityBody) {

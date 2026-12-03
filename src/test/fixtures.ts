@@ -1,23 +1,75 @@
-import type { AccessToken, CurrentUser } from '@/services/auth/types';
-import type { Destination } from '@/services/destinations/types';
-import type { TripDestination, TripDestinationPage } from '@/services/tripDestinations/types';
-import type { TripMember, TripMemberPage } from '@/services/tripMembers/types';
-import type { TripActivity, TripActivityPage } from '@/services/tripActivities/types';
-import type { BudgetSummary } from '@/services/budgets/types';
-import type { ExpenseBalance, TripExpense } from '@/services/tripExpenses/types';
-import type { Trip, TripPage } from '@/services/trips/types';
-import type { TouristSpot } from '@/services/touristSpots/types';
+import type { z } from 'zod';
+import type { CurrentUser } from '@/services/auth/types';
+import type { budgetSummarySchema } from '@/services/budgets/schemas';
+import type { destinationSchema } from '@/services/destinations/schemas';
+import type { spotReviewSchema } from '@/services/reviews/schemas';
+import type { touristSpotSchema } from '@/services/touristSpots/schemas';
+import type { tripActivitySchema } from '@/services/tripActivities/schemas';
+import type { tripDestinationSchema } from '@/services/tripDestinations/schemas';
+import type { expenseBalanceSchema, tripExpenseSchema } from '@/services/tripExpenses/schemas';
+import type { TripMember } from '@/services/tripMembers/types';
+import type { Trip } from '@/services/trips/types';
 
-const MODERATION = {
-  status: 'APPROVED',
-  rejectionReason: null,
-  createdBy: null,
-  reviewedAt: '2026-11-01T12:00:00.000Z',
-} as const;
+/*
+ * Respostas no formato REAL do back (viaja-junto.server), como chegam pela rede. Os schemas dos
+ * serviços traduzem para o formato das telas; para usar uma fixture direto num componente ou
+ * util, passe pelo schema com `fromApi(destinationSchema, buildDestination())`.
+ */
 
-function buildDestination(overrides: Partial<Destination> = {}): Destination {
+/** `/destination-catalog`: destino do catálogo. */
+type ApiDestination = z.input<typeof destinationSchema>;
+
+/** `/activity-catalog`: atividade do catálogo (o "ponto turístico" das telas). */
+type ApiActivity = z.input<typeof touristSpotSchema> & {
+  googlePlaceId: string | null;
+  source: string | null;
+};
+
+/** `/trip-destinations`: parada do roteiro. */
+type ApiTripDestination = z.input<typeof tripDestinationSchema>;
+
+/** `/trip-activities`: atividade agendada numa parada. */
+type ApiTripActivity = z.input<typeof tripActivitySchema>;
+
+/** `/trip-expenses`: despesa em centavos, com a divisão em `split`. */
+type ApiTripExpense = z.input<typeof tripExpenseSchema> & { exchangeRate: number | null };
+
+/** `/trips/:id/expenses/summary`: saldos e transferências em centavos. */
+type ApiExpenseSummary = z.input<typeof expenseBalanceSchema>;
+
+/** `/trips/:id/budget/summary`. */
+type ApiBudgetSummary = z.input<typeof budgetSummarySchema>;
+
+/** `/reviews`: avaliação de uma atividade do catálogo. */
+type ApiReview = z.input<typeof spotReviewSchema>;
+
+const CREATED_AT = '2026-11-01T12:00:00.000Z';
+
+/** Traduz uma fixture da API para o formato das telas, pelo schema do serviço. */
+function fromApi<Schema extends z.ZodType>(
+  schema: Schema,
+  value: z.input<Schema>
+): z.output<Schema> {
+  return schema.parse(value);
+}
+
+/** Página paginada (`{ data, meta }`) com os itens dados. */
+function buildPage<Item>(data: Item[], limit = 100) {
   return {
-    ...MODERATION,
+    data,
+    meta: {
+      page: 1,
+      limit,
+      total: data.length,
+      totalPages: 1,
+      hasNext: false,
+      hasPrevious: false,
+    },
+  };
+}
+
+function buildDestination(overrides: Partial<ApiDestination> = {}): ApiDestination {
+  return {
     id: 'dest-1',
     name: 'Gramado',
     country: 'Brasil',
@@ -29,32 +81,29 @@ function buildDestination(overrides: Partial<Destination> = {}): Destination {
     photoUrl: 'https://fotos.exemplo/gramado.jpg',
     averageRating: 4.75,
     reviewCount: 12,
-    createdAt: '2026-11-01T12:00:00.000Z',
-    updatedAt: '2026-11-01T12:00:00.000Z',
     ...overrides,
   };
 }
 
-function buildTouristSpot(overrides: Partial<TouristSpot> = {}): TouristSpot {
+function buildTouristSpot(overrides: Partial<ApiActivity> = {}): ApiActivity {
   return {
-    ...MODERATION,
     id: 'spot-1',
     name: 'Lago Negro',
     description: null,
-    category: 'PARK',
-    address: null,
+    type: 'TOUR',
+    location: null,
     city: 'Gramado',
-    state: 'RS',
     country: 'Brasil',
-    countryCode: 'BR',
     latitude: -29.3916,
     longitude: -50.8714,
+    googlePlaceId: null,
     photoUrl: null,
+    mapsUrl: null,
+    source: null,
     averageRating: 5,
     reviewCount: 1,
+    createdAt: CREATED_AT,
     destinationId: 'dest-1',
-    createdAt: '2026-11-01T12:00:00.000Z',
-    updatedAt: '2026-11-01T12:00:00.000Z',
     ...overrides,
   };
 }
@@ -65,13 +114,9 @@ function buildCurrentUser(overrides: Partial<CurrentUser> = {}): CurrentUser {
     name: 'Ana Souza',
     email: 'ana@viajajunto.local',
     role: 'USER',
-    createdAt: '2026-11-01T12:00:00.000Z',
+    createdAt: CREATED_AT,
     ...overrides,
   };
-}
-
-function buildAccessToken(overrides: Partial<AccessToken> = {}): AccessToken {
-  return { accessToken: 'token-novo', tokenType: 'Bearer', expiresIn: 3600, ...overrides };
 }
 
 function buildTrip(overrides: Partial<Trip> = {}): Trip {
@@ -85,32 +130,22 @@ function buildTrip(overrides: Partial<Trip> = {}): Trip {
     createdBy: 'user-1',
     currency: 'BRL',
     role: 'OWNER',
-    createdAt: '2026-11-01T12:00:00.000Z',
+    createdAt: CREATED_AT,
     ...overrides,
   };
 }
 
 /** Página de GET /trips com as viagens dadas. */
-function buildTripPage(trips: Trip[], meta: Partial<TripPage['meta']> = {}): TripPage {
-  return {
-    data: trips,
-    meta: {
-      page: 1,
-      limit: 20,
-      total: trips.length,
-      totalPages: 1,
-      hasNext: false,
-      hasPrevious: false,
-      ...meta,
-    },
-  };
+function buildTripPage(trips: Trip[], meta: Partial<ReturnType<typeof buildPage>['meta']> = {}) {
+  const page = buildPage(trips, 20);
+  return { ...page, meta: { ...page.meta, ...meta } };
 }
 
-function buildTripDestination(overrides: Partial<TripDestination> = {}): TripDestination {
+function buildTripDestination(overrides: Partial<ApiTripDestination> = {}): ApiTripDestination {
   return {
     id: 'stop-1',
     tripId: 'trip-1',
-    destinationId: 'dest-1',
+    destinationCatalogId: 'dest-1',
     arrival: '2026-12-10T00:00:00.000Z',
     departure: '2026-12-14T00:00:00.000Z',
     description: null,
@@ -120,18 +155,8 @@ function buildTripDestination(overrides: Partial<TripDestination> = {}): TripDes
 }
 
 /** Página de GET /trip-destinations com as paradas dadas. */
-function buildTripDestinationPage(stops: TripDestination[]): TripDestinationPage {
-  return {
-    data: stops,
-    meta: {
-      page: 1,
-      limit: 100,
-      total: stops.length,
-      totalPages: 1,
-      hasNext: false,
-      hasPrevious: false,
-    },
-  };
+function buildTripDestinationPage(stops: ApiTripDestination[]) {
+  return buildPage(stops);
 }
 
 function buildTripMember(overrides: Partial<TripMember> = {}): TripMember {
@@ -146,25 +171,15 @@ function buildTripMember(overrides: Partial<TripMember> = {}): TripMember {
 }
 
 /** Página de GET /trip-members com os convidados dados. */
-function buildTripMemberPage(members: TripMember[]): TripMemberPage {
-  return {
-    data: members,
-    meta: {
-      page: 1,
-      limit: 100,
-      total: members.length,
-      totalPages: 1,
-      hasNext: false,
-      hasPrevious: false,
-    },
-  };
+function buildTripMemberPage(members: TripMember[]) {
+  return buildPage(members);
 }
 
-function buildTripActivity(overrides: Partial<TripActivity> = {}): TripActivity {
+function buildTripActivity(overrides: Partial<ApiTripActivity> = {}): ApiTripActivity {
   return {
     id: 'activity-1',
     tripDestinationId: 'stop-1',
-    touristSpotId: 'spot-1',
+    activityCatalogId: 'spot-1',
     dateTime: null,
     durationMinutes: null,
     expectedCost: null,
@@ -174,21 +189,11 @@ function buildTripActivity(overrides: Partial<TripActivity> = {}): TripActivity 
 }
 
 /** Página de GET /trip-activities com as atividades dadas. */
-function buildTripActivityPage(activities: TripActivity[]): TripActivityPage {
-  return {
-    data: activities,
-    meta: {
-      page: 1,
-      limit: 100,
-      total: activities.length,
-      totalPages: 1,
-      hasNext: false,
-      hasPrevious: false,
-    },
-  };
+function buildTripActivityPage(activities: ApiTripActivity[]) {
+  return buildPage(activities);
 }
 
-function buildBudgetSummary(overrides: Partial<BudgetSummary> = {}): BudgetSummary {
+function buildBudgetSummary(overrides: Partial<ApiBudgetSummary> = {}): ApiBudgetSummary {
   return {
     currency: 'BRL',
     totalValue: null,
@@ -204,57 +209,56 @@ function buildBudgetSummary(overrides: Partial<BudgetSummary> = {}): BudgetSumma
   };
 }
 
-function buildTripExpense(overrides: Partial<TripExpense> = {}): TripExpense {
+/** Despesa de R$ 100,00 (10000 centavos), dividida igual entre quem pagou. */
+function buildTripExpense(overrides: Partial<ApiTripExpense> = {}): ApiTripExpense {
   return {
     id: 'expense-1',
     tripId: 'trip-1',
     payerId: 'user-1',
-    amount: 100,
+    amount: 10000,
+    currency: 'BRL',
+    exchangeRate: null,
     description: 'Jantar',
-    category: null,
     spentOn: null,
-    splitType: 'EQUAL',
-    shares: [{ userId: 'user-1', amount: 100 }],
+    split: { type: 'equal', participants: ['user-1'] },
     createdBy: 'user-1',
     createdAt: '2026-11-10T12:00:00.000Z',
     ...overrides,
   };
 }
 
-function buildExpenseBalance(overrides: Partial<ExpenseBalance> = {}): ExpenseBalance {
-  return { currency: 'BRL', total: 0, balances: [], settlements: [], ...overrides };
+function buildExpenseSummary(overrides: Partial<ApiExpenseSummary> = {}): ApiExpenseSummary {
+  return { currency: 'BRL', total: 0, balances: [], transfers: [], ...overrides };
 }
 
-/** Página paginada genérica (`{ data, meta }`) para os handlers. */
-function buildPage<Item>(data: Item[]) {
+function buildReview(overrides: Partial<ApiReview> = {}): ApiReview {
   return {
-    data,
-    meta: {
-      page: 1,
-      limit: 100,
-      total: data.length,
-      totalPages: 1,
-      hasNext: false,
-      hasPrevious: false,
-    },
+    id: 'review-1',
+    userId: 'user-1',
+    activityId: 'spot-1',
+    rating: 4,
+    comment: null,
+    createdAt: '2026-11-15T12:00:00.000Z',
+    ...overrides,
   };
 }
 
 export {
-  buildAccessToken,
   buildBudgetSummary,
-  buildExpenseBalance,
-  buildPage,
-  buildTripExpense,
   buildCurrentUser,
   buildDestination,
+  buildExpenseSummary,
+  buildPage,
+  buildReview,
   buildTouristSpot,
   buildTrip,
   buildTripActivity,
   buildTripActivityPage,
   buildTripDestination,
   buildTripDestinationPage,
+  buildTripExpense,
   buildTripMember,
   buildTripMemberPage,
   buildTripPage,
+  fromApi,
 };

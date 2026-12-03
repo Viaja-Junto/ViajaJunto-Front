@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw/http';
 import type { ReactElement } from 'react';
@@ -11,7 +11,6 @@ import AppLayout from '@/components/AppLayout';
 import RouteError from '@/pages/RouteError';
 import { routes } from '@/router';
 import {
-  buildAccessToken,
   buildCurrentUser,
   buildTrip,
   buildTripDestinationPage,
@@ -20,6 +19,7 @@ import {
 import { apiUrl, server } from '@/test/server';
 import { createTestQueryClient } from '@/test/render';
 import { startSession } from '@/test/session';
+import { rememberRedirect } from '@/utils/redirect';
 
 function renderWithQueryClient(ui: ReactElement) {
   return render(
@@ -65,27 +65,29 @@ describe('App', () => {
     await waitFor(() => expect(document.title).toBe('Página não encontrada · ViajaJunto'));
   });
 
-  it('carrega as telas de entrar e criar conta sob demanda', async () => {
+  it('carrega a tela de entrar sob demanda, só com o Google', async () => {
     renderRoute('/entrar');
 
     expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('link', { name: 'Criar conta' }));
-    expect(await screen.findByRole('heading', { name: 'Criar conta' })).toBeInTheDocument();
-    await waitFor(() => expect(document.title).toBe('Criar conta · ViajaJunto'));
+    expect(screen.queryByRole('link', { name: 'Criar conta' })).not.toBeInTheDocument();
+    await waitFor(() => expect(document.title).toBe('Entrar · ViajaJunto'));
   });
 
-  it('/viagens exige login e volta para ela depois de entrar', async () => {
+  it('/viagens exige login e volta para ela depois de entrar com o Google', async () => {
     server.use(
-      http.post(apiUrl('/auth/login'), () => HttpResponse.json(buildAccessToken())),
       http.get(apiUrl('/auth/me'), () => HttpResponse.json(buildCurrentUser())),
       http.get(apiUrl('/trips'), () => HttpResponse.json(buildTripPage([buildTrip()])))
     );
     renderRoute('/viagens');
 
-    expect(await screen.findByText('Entre para continuar de onde parou.')).toBeInTheDocument();
-    await userEvent.type(screen.getByRole('textbox', { name: 'E-mail' }), 'ana@viajajunto.local');
-    await userEvent.type(screen.getByLabelText('Senha'), 'viaja-junto-demo');
-    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+    expect(
+      await screen.findByText('Entre com a sua conta Google para continuar de onde parou.')
+    ).toBeInTheDocument();
+    cleanup();
+
+    // O Google volta para o callback com o token; a rota guardada antes de sair é /viagens.
+    rememberRedirect('/viagens');
+    renderRoute('/auth/callback#access_token=abc&token_type=Bearer&expires_in=3600');
 
     expect(await screen.findByRole('heading', { name: 'Suas viagens' })).toBeInTheDocument();
     expect(await screen.findByText('Férias no Sul')).toBeInTheDocument();
