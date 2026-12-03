@@ -8,8 +8,12 @@ import { useIsAuthenticated } from '@/stores/useSessionStore';
 import { cn } from '@/utils/cn';
 
 const PUBLIC_NAV = [{ to: ROUTES.home, label: 'Descobrir' }];
-/** Ordem do DS: Viagens, Descobrir. "Viagens" só aparece para quem entrou. */
-const SIGNED_IN_NAV = [{ to: ROUTES.trips, label: 'Viagens' }, ...PUBLIC_NAV];
+/** Ordem do DS: Viagens, Descobrir, Favoritos. "Viagens" e "Favoritos" só aparecem para quem entrou. */
+const SIGNED_IN_NAV = [
+  { to: ROUTES.trips, label: 'Viagens' },
+  ...PUBLIC_NAV,
+  { to: ROUTES.favorites, label: 'Favoritos' },
+];
 
 /** Telas em que o "Entrar" do topo seria repetido. */
 const AUTH_PATHS: string[] = [ROUTES.login, ROUTES.register];
@@ -32,7 +36,7 @@ function TopBar() {
               draggable={false}
               className={({ isActive }) =>
                 cn(
-                  'rounded-full px-3.5 py-2.5 text-on-surface-muted no-underline transition-colors duration-(--vj-duration-fast) type-label hover:bg-surface-sunken hover:text-on-surface',
+                  'rounded-full px-2.5 py-2.5 text-on-surface-muted no-underline transition-colors duration-(--vj-duration-fast) type-label hover:bg-surface-sunken hover:text-on-surface sm:px-3.5',
                   isActive &&
                     'bg-surface-raised text-on-surface shadow-card hover:bg-surface-raised'
                 )

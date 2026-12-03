@@ -2,8 +2,8 @@ import * as m from 'motion/react-m';
 import { fadeRise, staggerList } from '@/animations/presets';
 import EmptyState from '@/components/EmptyState';
 import ErrorState from '@/components/ErrorState';
-import DestinationCard from '@/pages/Home/components/DestinationCard';
-import DestinationCardSkeleton from '@/pages/Home/components/DestinationCardSkeleton';
+import DestinationCard from '@/components/DestinationCard';
+import DestinationCardSkeleton from '@/components/DestinationCardSkeleton';
 import type { Destination } from '@/services/destinations/types';
 
 /** No celular vira um carrossel com rolagem lateral; a partir do tablet, grade. */

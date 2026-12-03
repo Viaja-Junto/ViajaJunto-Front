@@ -1,6 +1,6 @@
 import Skeleton from '@/components/Skeleton';
 import SkeletonText from '@/components/SkeletonText';
-import { DESTINATION_CARD_CLASSES } from '@/pages/Home/components/DestinationCard/styles';
+import { DESTINATION_CARD_CLASSES } from '@/components/DestinationCard/styles';
 import { cn } from '@/utils/cn';
 
 /** Mesma forma do DestinationCard: foto 4:3 com a pílula da categoria, nome, país e nota. */

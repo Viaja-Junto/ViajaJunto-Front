@@ -1,18 +1,15 @@
-import { MemoryRouter } from 'react-router';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import DestinationCard from '@/pages/Home/components/DestinationCard';
-import DestinationCardSkeleton from '@/pages/Home/components/DestinationCardSkeleton';
+import DestinationCard from '@/components/DestinationCard';
+import DestinationCardSkeleton from '@/components/DestinationCardSkeleton';
 import { buildDestination } from '@/test/fixtures';
+import { renderWithProviders } from '@/test/render';
 
 describe('DestinationCardSkeleton', () => {
   it('usa o mesmo layout do cartão carregado', () => {
     const skeleton = render(<DestinationCardSkeleton />).container.firstElementChild;
-    const card = render(
-      <MemoryRouter>
-        <DestinationCard destination={buildDestination()} />
-      </MemoryRouter>
-    ).container.firstElementChild;
+    const card = renderWithProviders(<DestinationCard destination={buildDestination()} />).container
+      .firstElementChild;
 
     expect(skeleton?.className).toBe(card?.className);
     expect(skeleton?.children[0]?.className).toBe(card?.children[0]?.className);

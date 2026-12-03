@@ -1,19 +1,16 @@
-import { MemoryRouter } from 'react-router';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import SpotCard from '@/components/SpotCard';
 import { SPOT_CARD_CLASSES } from '@/components/SpotCard/styles';
 import SpotCardSkeleton from '@/components/SpotCardSkeleton';
 import { buildTouristSpot } from '@/test/fixtures';
+import { renderWithProviders } from '@/test/render';
 
 describe('SpotCardSkeleton', () => {
   it('usa o mesmo layout do cartão carregado', () => {
     const skeleton = render(<SpotCardSkeleton />).container.firstElementChild;
-    const card = render(
-      <MemoryRouter>
-        <SpotCard spot={buildTouristSpot()} />
-      </MemoryRouter>
-    ).container.firstElementChild;
+    const card = renderWithProviders(<SpotCard spot={buildTouristSpot()} />).container
+      .firstElementChild;
 
     for (const className of SPOT_CARD_CLASSES.root.split(' ')) {
       expect(skeleton).toHaveClass(className);

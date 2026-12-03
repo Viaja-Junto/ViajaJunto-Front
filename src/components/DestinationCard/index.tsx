@@ -1,9 +1,10 @@
 import { Link } from 'react-router';
+import FavoriteButton from '@/components/FavoriteButton';
 import PlacePhoto from '@/components/PlacePhoto';
 import Rating from '@/components/Rating';
 import { DESTINATION_CATEGORY_LABEL } from '@/constants/categories';
 import { destinationPath } from '@/constants/routes';
-import { DESTINATION_CARD_CLASSES } from '@/pages/Home/components/DestinationCard/styles';
+import { DESTINATION_CARD_CLASSES } from '@/components/DestinationCard/styles';
 import type { Destination } from '@/services/destinations/types';
 import { cn } from '@/utils/cn';
 
@@ -32,6 +33,12 @@ function DestinationCard({ destination }: DestinationCardProps) {
             {DESTINATION_CATEGORY_LABEL[category]}
           </figcaption>
         )}
+        <FavoriteButton
+          kind="destinations"
+          id={destination.id}
+          name={name}
+          className="absolute top-3 right-3"
+        />
       </figure>
       <div className={DESTINATION_CARD_CLASSES.footer}>
         <div className="min-w-0">

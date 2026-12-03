@@ -24,6 +24,8 @@ interface PlaceHeaderProps {
   description: string | null;
   /** O que vem embaixo da descrição (ex.: o destino do ponto). */
   children?: ReactNode;
+  /** Ação ao lado do nome (ex.: o coração dos favoritos). */
+  action?: ReactNode;
 }
 
 /** Topo da página de um lugar: a foto grande, o nome, os fatos, a nota e a descrição. */
@@ -35,6 +37,7 @@ function PlaceHeader({
   reviewCount,
   description,
   children,
+  action,
 }: PlaceHeaderProps) {
   return (
     <m.header
@@ -45,7 +48,10 @@ function PlaceHeader({
     >
       <PlacePhoto src={photoUrl} alt={`Foto de ${name}`} className={PLACE_HEADER_CLASSES.photo} />
       <div className={PLACE_HEADER_CLASSES.text}>
-        <h1 className={PLACE_HEADER_CLASSES.title}>{name}</h1>
+        <div className="flex items-start justify-between gap-md">
+          <h1 className={PLACE_HEADER_CLASSES.title}>{name}</h1>
+          {action}
+        </div>
         <p className="m-0 text-on-surface-muted type-body">{meta}</p>
         <Rating value={averageRating} reviewCount={reviewCount} />
         {description && <p className="m-0 mt-xs text-on-surface type-body-lg">{description}</p>}
