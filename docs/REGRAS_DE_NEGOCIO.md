@@ -10,6 +10,13 @@ Regras de produto que o front impõe ou exibe. O contrato da API (rotas, payload
 - A única conta feita no front é a distância entre paradas: haversine sobre `latitude`/`longitude`, arredondada em km e sempre rotulada "em linha reta".
 - Dinheiro é formatado em pt-BR na moeda da viagem (`trip.currency`). Datas em pt-BR, com intervalos no formato `12–18 dez 2026`.
 
+## Descobrir (Home)
+
+- A Home é pública: não exige login.
+- Mostra até 6 destinos (`GET /destinations/top`) e até 8 pontos turísticos (`GET /tourist-spots/top`) mais bem avaliados. A ordem e o filtro (só lugares com avaliação) vêm da API; o front não reordena nem filtra.
+- Nota exibida com uma casa decimal em pt-BR (`4,8`), seguida da contagem (`1 avaliação`, `12 avaliações`). Lugar sem nota mostra "Sem avaliações".
+- Lugar sem `photoUrl` mostra o ícone de local sobre fundo cinza, no mesmo tamanho da foto.
+
 ## Membros e papéis
 
 - Ações não permitidas pelo papel ficam **escondidas**, não desabilitadas sem explicação.

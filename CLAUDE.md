@@ -61,7 +61,10 @@ docs/REGRAS_DE_NEGOCIO.md
 - **Dados**: toda requisição passa pelo React Query, com funções e hooks em `services/<dominio>/`. Componente nunca chama `fetch` direto. Dado do servidor não é copiado para `useState`.
 - **Tipos**: sem `any` (use `unknown` e refine). Arrays como `T[]`, não `Array<T>`. Contratos do back em `services/<dominio>/types.ts`.
 - **Estilo**: só Tailwind, com as classes do tema do DS (`bg-surface`, `text-on-surface`, `rounded-md`, `p-lg`…). Nada de hex, `px` ou raio literal. Para classes condicionais, use `cn()` de `@/utils/cn`.
+- **Tipografia e sombras**: use `type-*` (`type-display`, `type-headline-lg`, `type-title`, `type-body`, `type-label`, `type-number`…) e `shadow-card`, `shadow-hover` e `shadow-float`. Eles vêm de `src/styles/utilities.css`, que só expõe as variáveis `--vj-*`. Não use `text-*`/`font-*` do tema para tipografia: eles não trazem altura de linha.
 - **Tokens do DS**: `src/styles/tokens.css` e `src/styles/theme.css` são cópias de `../viajajunto-design/tokens/`. Não edite. Quando o DS mudar, copie de novo.
+- **Ícones**: `lucide-react`, `strokeWidth={1.75}`, 18–20px, com `aria-hidden` quando houver texto ao lado. Botão só com ícone exige `aria-label`.
+- **Estados de tela**: toda seção que busca dados tem carregando (`Skeleton` com a forma final), vazio (`EmptyState`) e erro (`ErrorState`, que traduz o `ApiError`).
 - **Idioma**: código (nomes de variáveis, funções, arquivos) em inglês. Texto da interface em português do Brasil.
 - **Nomes**: pastas de componente e página em `PascalCase`, hooks `useAlgo.ts`, demais arquivos em `camelCase.ts`.
 
@@ -106,9 +109,9 @@ npm run build
 
 ## Próximos padrões (a definir quando chegarmos lá)
 
-- Camada HTTP em `services/api.ts`: token, `ApiError` com `status` e `message[]`, e tratamento de 401, 403, 404, 409, 422, 429 e 503 conforme o AGENTS.md do DS
-- Query keys por domínio (`tripKeys.detail(id)`) e invalidação após mutations
-- `react-router` com paths em `constants/routes.ts`, lazy por página e rota protegida
+- Camada HTTP: `services/api.ts` já tem `ApiError` (`status`, `messages`, `retryAfter`) e o `queryClient` não repete erro 4xx. Falta o token e o redirecionamento no 401
+- Query keys: já seguem o padrão `<dominio>Keys` em `services/<dominio>/queries.ts`. Falta definir a invalidação após mutations
+- Rotas: `react-router` com paths em `constants/routes.ts` e layout em `components/AppLayout`. Falta lazy por página e rota protegida
 - Formulários com `react-hook-form` + `zod`
 - Variáveis de ambiente validadas em `constants/env.ts`
 - Error Boundary global
