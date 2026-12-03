@@ -1,10 +1,7 @@
-import { Star } from 'lucide-react';
 import * as m from 'motion/react-m';
 import { fadeRise, staggerList } from '@/animations/presets';
+import Stars from '@/components/Stars';
 import type { LatestReview } from '@/services/catalog/types';
-import { cn } from '@/utils/cn';
-
-const STARS = [1, 2, 3, 4, 5];
 
 const DATE_FORMAT = new Intl.DateTimeFormat('pt-BR', {
   day: 'numeric',
@@ -33,22 +30,7 @@ function ReviewList({ reviews }: ReviewListProps) {
         <m.li key={review.id} variants={fadeRise} className="flex flex-col gap-1 py-md">
           <div className="flex flex-wrap items-center gap-x-sm gap-y-1">
             <span className="type-title">{review.authorName}</span>
-            <span className="sr-only">{`${review.rating} de 5 estrelas`}</span>
-            <span aria-hidden className="flex">
-              {STARS.map((star) => (
-                <Star
-                  key={star}
-                  size={14}
-                  strokeWidth={1.75}
-                  aria-hidden
-                  className={cn(
-                    star <= review.rating
-                      ? 'fill-on-surface text-on-surface'
-                      : 'text-outline-strong'
-                  )}
-                />
-              ))}
-            </span>
+            <Stars rating={review.rating} />
             <span className="text-on-surface-muted type-body-sm">
               {DATE_FORMAT.format(new Date(review.createdAt))
                 .replaceAll('.', '')

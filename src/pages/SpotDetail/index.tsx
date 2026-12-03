@@ -5,6 +5,7 @@ import { buttonClasses } from '@/components/Button/styles';
 import Container from '@/components/Container';
 import EmptyState from '@/components/EmptyState';
 import FavoriteButton from '@/components/FavoriteButton';
+import MyReview from '@/components/MyReview';
 import ErrorState from '@/components/ErrorState';
 import PlaceHeader, { PlaceHeaderSkeleton } from '@/components/PlaceHeader';
 import ReviewList from '@/components/ReviewList';
@@ -81,6 +82,17 @@ function SpotContent({ spotId }: SpotContentProps) {
           </Link>
         )}
       </PlaceHeader>
+      <section aria-labelledby="sua-avaliacao" className="flex max-w-[44rem] flex-col gap-sm">
+        <h2 id="sua-avaliacao" className="m-0 type-headline-md">
+          Sua avaliação
+        </h2>
+        <MyReview
+          target="spot"
+          placeId={spot.id}
+          placeName={spot.name}
+          createdBy={spot.createdBy}
+        />
+      </section>
       <section aria-labelledby="avaliacoes" className="flex max-w-[44rem] flex-col gap-sm">
         <h2 id="avaliacoes" className="m-0 type-headline-md">
           Avaliações recentes

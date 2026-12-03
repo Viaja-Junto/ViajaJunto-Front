@@ -26,6 +26,14 @@ Regras de produto que o front impõe ou exibe. O contrato da API (rotas, payload
 - Quem entrou vê "Sua próxima viagem": a viagem não concluída, com data de ida, que começa mais cedo a partir de hoje (inclui a que está acontecendo). Sem nenhuma assim, o cartão não aparece.
 - "Explore destinos" mostra os mais bem avaliados ou os destinos publicados de uma categoria (Cidade, Praia, Natureza, Cultural), em ordem alfabética, até 6.
 
+## Avaliações
+
+- As páginas de destino e de ponto turístico têm "Sua avaliação": nota de 1 a 5 estrelas (obrigatória) e comentário opcional (até 2000 caracteres). Depois de publicada, a pessoa edita ou apaga (com confirmação). A nota média e as recentes vêm da API e se atualizam na hora.
+- Ponto turístico: uma avaliação por pessoa (409 vira "Você já avaliou este ponto"). Quem cadastrou o ponto não pode avaliá-lo: o botão nem aparece.
+- Destino: só quem concluiu uma viagem que passou por ele pode avaliar. O front não sabe isso antes; o convite explica a regra e o 403 vira "Só quem concluiu uma viagem que passou por este destino pode avaliá-lo".
+- Visitante vê "Entrar para avaliar", que volta para o lugar depois do login.
+- Apagar o comentário na edição manda o texto vazio; a nota fica.
+
 ## Membros e papéis
 
 - Ações não permitidas pelo papel ficam **escondidas**, não desabilitadas sem explicação.
