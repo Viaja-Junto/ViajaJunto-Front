@@ -104,6 +104,8 @@ function SearchContent() {
         value={search.category ?? null}
         onChange={search.setCategory}
       />
+      {/* Os cartões são h3: o leitor de tela chega neles por uma seção "Resultados". */}
+      <h2 className="sr-only">Resultados</h2>
       {search.kind === 'pontos' ? (
         <SpotResults
           query={search.query}

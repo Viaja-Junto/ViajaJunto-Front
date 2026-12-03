@@ -12,7 +12,7 @@ const GRID_CLASSES =
   'grid h-72 grid-cols-[3fr_2fr] grid-rows-2 gap-sm overflow-hidden rounded-xl sm:h-96 lg:h-[28rem]';
 
 const CAPTION_CLASSES =
-  'absolute top-3 left-3 rounded-full bg-primary/55 px-3 py-1.5 text-on-primary backdrop-blur-md type-label-sm';
+  'absolute top-3 left-3 rounded-full bg-primary/65 px-3 py-1.5 text-on-primary backdrop-blur-md type-label-sm';
 
 interface HeroMosaicProps {
   /** O que flutua sobre a base do mosaico (ex.: a próxima viagem). */
@@ -53,6 +53,7 @@ function HeroMosaic({ children }: HeroMosaicProps) {
             <PlacePhoto
               src={spot.photoUrl}
               alt={`Foto de ${spot.name}`}
+              priority={index === 0}
               className="size-full [&_img]:transition-transform [&_img]:duration-700 [&_img]:ease-vj group-hover:[&_img]:scale-[1.03] motion-reduce:[&_img]:transition-none"
             />
             <figcaption className={CAPTION_CLASSES}>{spot.name}</figcaption>

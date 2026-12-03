@@ -27,7 +27,7 @@ function DestinationCard({ destination }: DestinationCardProps) {
           <figcaption
             className={cn(
               DESTINATION_CARD_CLASSES.caption,
-              'bg-primary/55 text-on-primary backdrop-blur-md'
+              'bg-primary/65 text-on-primary backdrop-blur-md'
             )}
           >
             {DESTINATION_CATEGORY_LABEL[category]}

@@ -13,7 +13,7 @@ interface TripGalleryProps {
 }
 
 const CAPTION_CLASSES =
-  'absolute top-3.5 left-3.5 rounded-full bg-primary/55 px-3 py-1.5 text-on-primary backdrop-blur-md type-label-sm';
+  'absolute top-3.5 left-3.5 rounded-full bg-primary/65 px-3 py-1.5 text-on-primary backdrop-blur-md type-label-sm';
 
 /** Galeria da viagem (DS): as fotos dos destinos do roteiro, cada uma com o nome do lugar. */
 function TripGallery({ photos }: TripGalleryProps) {

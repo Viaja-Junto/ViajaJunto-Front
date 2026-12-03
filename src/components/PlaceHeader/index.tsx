@@ -46,7 +46,12 @@ function PlaceHeader({
       animate="visible"
       className={PLACE_HEADER_CLASSES.root}
     >
-      <PlacePhoto src={photoUrl} alt={`Foto de ${name}`} className={PLACE_HEADER_CLASSES.photo} />
+      <PlacePhoto
+        src={photoUrl}
+        alt={`Foto de ${name}`}
+        className={PLACE_HEADER_CLASSES.photo}
+        priority
+      />
       <div className={PLACE_HEADER_CLASSES.text}>
         <div className="flex items-start justify-between gap-md">
           <h1 className={PLACE_HEADER_CLASSES.title}>{name}</h1>
