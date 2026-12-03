@@ -7,6 +7,7 @@ import type { MemberPermission } from '@/services/tripMembers/types';
 import { cn } from '@/utils/cn';
 import { PEOPLE_ROLE_LABELS } from '@/utils/tripLabels';
 import type { TripPerson } from '@/utils/tripPeople';
+import { toast, toastError } from '@/stores/useToastStore';
 
 interface MemberRoleMenuProps {
   tripId: string;
@@ -31,7 +32,14 @@ function MemberRoleMenu({ tripId, person, onRemove }: MemberRoleMenuProps) {
     triggerRef.current?.focus();
 
     if (person.member && permission !== person.member.permission) {
-      update.mutate({ memberId: person.member.id, permission });
+      update.mutate(
+        { memberId: person.member.id, permission },
+        {
+          onSuccess: () =>
+            toast(`${person.name} agora ${PEOPLE_ROLE_LABELS[permission].toLowerCase()}`),
+          onError: () => toastError('Não deu para mudar o papel. Tente de novo.'),
+        }
+      );
     }
   }
 

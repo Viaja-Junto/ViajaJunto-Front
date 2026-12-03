@@ -49,7 +49,7 @@ describe('Profile', () => {
     await userEvent.type(name, 'Ana Lima');
     await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
 
-    expect(await screen.findByRole('button', { name: 'Dados salvos' })).toBeInTheDocument();
+    expect(await screen.findByText('Dados salvos')).toBeInTheDocument();
     expect(body).toEqual({ name: 'Ana Lima', email: 'ana@viajajunto.local' });
   });
 

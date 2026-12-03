@@ -5,6 +5,7 @@ import Popover from '@/components/Popover';
 import { useDeleteTripActivity, useUpdateActivityStatus } from '@/services/tripActivities/queries';
 import type { TripActivity } from '@/services/tripActivities/types';
 import { cn } from '@/utils/cn';
+import { toast, toastError } from '@/stores/useToastStore';
 
 interface ActivityMenuProps {
   activity: TripActivity;
@@ -30,7 +31,14 @@ function ActivityMenu({ activity, name, onEdit }: ActivityMenuProps) {
 
   function toggleStatus() {
     close();
-    update.mutate({ activityId: activity.id, status: pending ? 'CONFIRMED' : 'PENDING' });
+    update.mutate(
+      { activityId: activity.id, status: pending ? 'CONFIRMED' : 'PENDING' },
+      {
+        onSuccess: () =>
+          toast(pending ? 'Atividade confirmada' : 'Atividade voltou para em aberto'),
+        onError: () => toastError('Não deu para mudar a atividade. Tente de novo.'),
+      }
+    );
   }
 
   function handleEdit() {
@@ -40,7 +48,10 @@ function ActivityMenu({ activity, name, onEdit }: ActivityMenuProps) {
 
   function handleRemove() {
     close();
-    remove.mutate(activity.id);
+    remove.mutate(activity.id, {
+      onSuccess: () => toast('Atividade removida'),
+      onError: () => toastError('Não deu para remover a atividade. Tente de novo.'),
+    });
   }
 
   return (

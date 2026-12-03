@@ -4,6 +4,7 @@ import { createTripBodySchema } from '@/services/trips/schemas';
 import { useCreateTrip } from '@/services/trips/queries';
 import type { Trip } from '@/services/trips/types';
 import { getErrorMessage } from '@/utils/errorMessage';
+import { toast } from '@/stores/useToastStore';
 
 /** Formulário de nova viagem. Ao criar, avisa quem abriu o diálogo. */
 function useCreateTripForm(onCreated: (trip: Trip) => void) {
@@ -13,7 +14,12 @@ function useCreateTripForm(onCreated: (trip: Trip) => void) {
   const createTrip = useCreateTrip();
 
   const onSubmit = form.handleSubmit((values) =>
-    createTrip.mutate(values, { onSuccess: onCreated })
+    createTrip.mutate(values, {
+      onSuccess: (trip) => {
+        toast('Viagem criada');
+        onCreated(trip);
+      },
+    })
   );
 
   return {

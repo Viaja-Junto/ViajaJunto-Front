@@ -5,6 +5,7 @@ import { useCreateTripExpense, useUpdateTripExpense } from '@/services/tripExpen
 import type { TripExpense, UpdateTripExpenseBody } from '@/services/tripExpenses/types';
 import { getErrorMessage } from '@/utils/errorMessage';
 import { toCents } from '@/utils/money';
+import { toast } from '@/stores/useToastStore';
 
 interface UseExpenseFormOptions {
   tripId: string;
@@ -82,11 +83,27 @@ function useExpenseForm(options: UseExpenseFormOptions) {
         : { ...fields, splitType: 'EQUAL', participantIds: values.participantIds };
 
     if (expense) {
-      update.mutate({ expenseId: expense.id, body }, { onSuccess: onSaved });
+      update.mutate(
+        { expenseId: expense.id, body },
+        {
+          onSuccess: () => {
+            toast('Despesa salva');
+            onSaved();
+          },
+        }
+      );
       return;
     }
 
-    create.mutate({ ...body, tripId }, { onSuccess: onSaved });
+    create.mutate(
+      { ...body, tripId },
+      {
+        onSuccess: () => {
+          toast('Despesa adicionada');
+          onSaved();
+        },
+      }
+    );
   });
 
   return {

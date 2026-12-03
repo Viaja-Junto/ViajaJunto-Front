@@ -9,6 +9,7 @@ Regras de produto que o front impõe ou exibe. O contrato da API (rotas, payload
 - Valores calculados vêm sempre da API e nunca são recalculados no front: `averageRating`, `reviewCount`, `planned`, `remaining` e saldos.
 - A única conta feita no front é a distância entre paradas: haversine sobre `latitude`/`longitude`, arredondada em km e sempre rotulada "em linha reta".
 - Dinheiro é formatado em pt-BR na moeda da viagem (`trip.currency`). Datas em pt-BR, com intervalos no formato `12–18 dez 2026`.
+- Toda ação que muda dados confirma com um toast embaixo, repetindo o verbo do botão ("Despesa adicionada", "Parada salva"); falha de ação de menu avisa no toast também ("Não deu para remover a despesa. Tente de novo."). O toast some em 4 segundos, e no máximo 3 aparecem juntos.
 
 ## Descobrir (Home)
 

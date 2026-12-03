@@ -4,6 +4,7 @@ import { useSaveBudget } from '@/services/budgets/queries';
 import type { Budget } from '@/services/budgets/types';
 import { getErrorMessage } from '@/utils/errorMessage';
 import { parseCost } from '@/utils/money';
+import { toast } from '@/stores/useToastStore';
 
 /** Define ou muda o total do orçamento. */
 function useBudgetForm(tripId: string, budget: Budget | null, onSaved: () => void) {
@@ -15,7 +16,12 @@ function useBudgetForm(tripId: string, budget: Budget | null, onSaved: () => voi
   const onSubmit = form.handleSubmit(({ totalValue }) =>
     save.mutate(
       { budgetId: budget?.id ?? null, totalValue: parseCost(totalValue) ?? 0 },
-      { onSuccess: onSaved }
+      {
+        onSuccess: () => {
+          toast('Orçamento salvo');
+          onSaved();
+        },
+      }
     )
   );
 

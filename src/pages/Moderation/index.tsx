@@ -21,6 +21,7 @@ import {
 import type { SubmissionKind } from '@/services/submissions/types';
 import { joinMeta } from '@/utils/format';
 import { pageTitle } from '@/utils/pageTitle';
+import { toast, toastError } from '@/stores/useToastStore';
 
 interface Item {
   id: string;
@@ -89,7 +90,15 @@ function Queue({ id, title, kind, query, onReject }: QueueProps) {
                   <>
                     <Button
                       loading={review.isPending && review.variables.id === item.id}
-                      onClick={() => review.mutate({ kind, id: item.id })}
+                      onClick={() =>
+                        review.mutate(
+                          { kind, id: item.id },
+                          {
+                            onSuccess: () => toast(`${item.name} publicado no Descobrir`),
+                            onError: () => toastError('Não deu para aprovar. Tente de novo.'),
+                          }
+                        )
+                      }
                     >
                       Aprovar
                     </Button>

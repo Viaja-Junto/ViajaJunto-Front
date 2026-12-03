@@ -6,6 +6,7 @@ import { ROUTES } from '@/constants/routes';
 import { useDeleteTrip } from '@/services/trips/queries';
 import type { Trip } from '@/services/trips/types';
 import { getErrorMessage } from '@/utils/errorMessage';
+import { toast } from '@/stores/useToastStore';
 
 interface DeleteTripDialogProps {
   trip: Trip;
@@ -24,7 +25,12 @@ function DeleteTripDialog({ trip, open, onClose }: DeleteTripDialogProps) {
   }
 
   function confirm() {
-    remove.mutate(undefined, { onSuccess: () => void navigate(ROUTES.trips, { replace: true }) });
+    remove.mutate(undefined, {
+      onSuccess: () => {
+        toast('Viagem apagada');
+        void navigate(ROUTES.trips, { replace: true });
+      },
+    });
   }
 
   return (

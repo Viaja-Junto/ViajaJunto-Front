@@ -9,6 +9,7 @@ import AddPersonForm from '@/pages/TripDetail/components/AddPersonForm';
 import { useCopy } from '@/pages/TripDetail/components/InviteDialog/hooks/useCopy';
 import { useInviteCode, useRegenerateInviteCode } from '@/services/trips/queries';
 import { getErrorMessage } from '@/utils/errorMessage';
+import { toast } from '@/stores/useToastStore';
 
 interface InviteDialogProps {
   tripId: string;
@@ -33,7 +34,12 @@ function InviteContent({ tripId }: InviteContentProps) {
   const error = invite.error ?? regenerate.error;
 
   function confirmRegenerate() {
-    regenerate.mutate(undefined, { onSuccess: () => setConfirming(false) });
+    regenerate.mutate(undefined, {
+      onSuccess: () => {
+        toast('Novo código gerado');
+        setConfirming(false);
+      },
+    });
   }
 
   return (

@@ -84,6 +84,7 @@ docs/REGRAS_DE_NEGOCIO.md
   - **Ação (mutation, envio de formulário, "Tentar de novo")**: `<Button loading={isPending}>`, que mostra o spinner, bloqueia novos cliques e marca `aria-busy`.
   - **Vazio**: `EmptyState`, com frase útil e a ação principal quando houver.
   - **Erro**: `ErrorState`, que traduz o `ApiError` e oferece "Tentar de novo" com `retrying={isFetching}`.
+- **Confirmação (toast)**: toda ação que muda dados e dá certo chama `toast('Despesa adicionada')` (`@/stores/useToastStore`) no `onSuccess`, repetindo o verbo do botão no particípio ("Parada salva", "Avaliação apagada"). Falha de ação sem formulário para mostrar o erro (item de menu, botão de linha) chama `toastError('Não deu para … Tente de novo.')`. Erro de formulário continua no `FormAlert`. O `Toaster` fica no `AppLayout`, na camada de cima (aparece sobre diálogo aberto), some em 4s e é lido pelo leitor de tela. Não precisa de toast quando a própria tela já mostra a mudança no lugar do clique (coração do favorito, "Marcar todas como lidas").
 - **Animações** (Motion: `import * as m from 'motion/react-m'` e use `m.div`, `m.ul`…, nunca `motion.*`, que traz a biblioteca inteira; o `MotionProvider` já está no app):
   - Use os presets de `@/animations/presets`, nunca durações e curvas soltas: `fadeRise` (aparece subindo 8px), `staggerList` (40ms entre itens), `EASE` e `DURATION*` (espelham `--vj-ease` e `--vj-duration*`).
   - **Onde**: entrada das listas de cartões toda vez que a tela abre ou troca de filtro (trocar de filtro é trocar de aba), mesmo com os dados no cache; fade da troca do skeleton pelo conteúdo; fade das fotos ao carregar (o `PlacePhoto` já faz); a linha da jornada "viajando" de parada em parada ao abrir a viagem (`routeDot`, `routeSegment`, `routeLabel`); reveal único do título da página; e transições de estado (abrir diálogo, toast, trocar aba, trocar de mês no calendário).
@@ -120,7 +121,7 @@ docs/REGRAS_DE_NEGOCIO.md
 
 ## Estado global (zustand)
 
-- Só **estado de cliente**: sessão (token e usuário logado), preferências e rascunhos que precisam sobreviver à troca de tela. **Dado do servidor fica no React Query**, nunca numa store.
+- Só **estado de cliente**: sessão (token e usuário logado), toasts, preferências e rascunhos que precisam sobreviver à troca de tela. **Dado do servidor fica no React Query**, nunca numa store.
 - Uma store por assunto em `src/stores/use<Nome>Store.ts`, declarada com `create` e ações dentro da própria store. Exemplo: `useSessionStore`.
 - Guarde o mínimo: nada que dê para derivar de outro estado ou buscar da API. Para persistir (`persist`), escolha os campos com `partialize`.
 - Componente lê com seletor (`useSessionStore((state) => state.user)`), nunca a store inteira, para só renderizar quando o campo muda.
@@ -226,7 +227,3 @@ npm run build
 - Vercel, com `vercel.json`: toda rota cai no `index.html` (SPA), os arquivos de `assets/` ficam em cache por 1 ano (o nome muda a cada build) e as respostas levam headers de segurança.
 - Configure `VITE_API_URL` no projeto da Vercel e adicione o domínio do front ao `CORS_ORIGINS` do back.
 - O build separa React, router, React Query e zod em arquivos próprios (`vite.config.ts`), que ficam em cache entre os deploys do app.
-
-## Próximos padrões (a definir quando chegarmos lá)
-
-- Toast de confirmação depois das ações ("Despesa adicionada"), como pede o DS

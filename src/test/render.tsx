@@ -3,6 +3,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import MotionProvider from '@/animations/MotionProvider';
+import Toaster from '@/components/Toaster';
 import { createQueryClient } from '@/services/queryClient';
 
 interface RenderOptions {
@@ -18,7 +19,10 @@ function createTestQueryClient() {
   return queryClient;
 }
 
-/** Renderiza como o app: React Query (sem retry, para o erro aparecer na hora), Motion e router em memória. */
+/**
+ * Renderiza como o app: React Query (sem retry, para o erro aparecer na hora), Motion, router em
+ * memória e os toasts.
+ */
 function renderWithProviders(ui: ReactElement, { route = '/' }: RenderOptions = {}) {
   const queryClient = createTestQueryClient();
 
@@ -26,6 +30,7 @@ function renderWithProviders(ui: ReactElement, { route = '/' }: RenderOptions = 
     <QueryClientProvider client={queryClient}>
       <MotionProvider>
         <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
+        <Toaster />
       </MotionProvider>
     </QueryClientProvider>
   );

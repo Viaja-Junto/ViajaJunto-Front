@@ -62,7 +62,7 @@ describe('AddPersonForm', () => {
     await userEvent.click(screen.getByRole('option', { name: 'Pode editar' }));
     await userEvent.click(screen.getByRole('button', { name: 'Adicionar à viagem' }));
 
-    expect(await screen.findByText('Bruno Lima já está na viagem.')).toBeInTheDocument();
+    expect(await screen.findByText('Bruno Lima entrou na viagem')).toBeInTheDocument();
     expect(body).toEqual({ tripId: 'trip-1', userId: 'bruno', permission: 'EDITOR' });
     await waitFor(() => expect(screen.getByRole('combobox', { name: 'Pessoa' })).toHaveValue(''));
   });

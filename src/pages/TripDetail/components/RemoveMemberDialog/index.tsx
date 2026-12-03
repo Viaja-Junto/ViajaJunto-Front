@@ -4,6 +4,7 @@ import FormAlert from '@/components/FormAlert';
 import { useRemoveMember } from '@/services/tripMembers/queries';
 import { getErrorMessage } from '@/utils/errorMessage';
 import type { TripPerson } from '@/utils/tripPeople';
+import { toast } from '@/stores/useToastStore';
 
 interface RemoveMemberDialogProps {
   tripId: string;
@@ -23,7 +24,12 @@ function RemoveMemberDialog({ tripId, person, onClose }: RemoveMemberDialogProps
 
   function confirm() {
     if (person?.member) {
-      remove.mutate(person.member.id, { onSuccess: handleClose });
+      remove.mutate(person.member.id, {
+        onSuccess: () => {
+          toast(`${person.name} saiu da viagem`);
+          handleClose();
+        },
+      });
     }
   }
 

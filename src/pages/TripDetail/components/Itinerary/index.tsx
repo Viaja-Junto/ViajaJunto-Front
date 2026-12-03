@@ -6,7 +6,6 @@ import { fade, listItem, staggerList } from '@/animations/presets';
 import Button from '@/components/Button';
 import EmptyState from '@/components/EmptyState';
 import ErrorState from '@/components/ErrorState';
-import FormAlert from '@/components/FormAlert';
 import AddStopDialog from '@/pages/TripDetail/components/AddStopDialog';
 import EditStopDialog from '@/pages/TripDetail/components/EditStopDialog';
 import RemoveStopDialog from '@/pages/TripDetail/components/RemoveStopDialog';
@@ -20,6 +19,7 @@ import type { Trip } from '@/services/trips/types';
 import { moveStop, type ItineraryStop } from '@/utils/itinerary';
 import { getErrorMessage } from '@/utils/errorMessage';
 import { canEditTrip } from '@/utils/tripPermissions';
+import { toastError } from '@/stores/useToastStore';
 
 const LIST_CLASSES = 'm-0 flex list-none flex-col gap-3.5 p-0';
 const SKELETON_STOPS = 2;
@@ -78,7 +78,10 @@ function Itinerary({ trip }: ItineraryProps) {
 
     const index = query.stops.findIndex((stop) => stop.id === item.stop.id);
     function move(direction: -1 | 1) {
-      return () => reorder.mutate(moveStop(query.stops, index, direction));
+      return () =>
+        reorder.mutate(moveStop(query.stops, index, direction), {
+          onError: (error) => toastError(`Não deu para mudar a ordem. ${getErrorMessage(error)}`),
+        });
     }
 
     return (
@@ -165,9 +168,6 @@ function Itinerary({ trip }: ItineraryProps) {
       )}
       {canEdit && <RemoveStopDialog item={removing} onClose={() => setRemoving(null)} />}
       {canEdit && <EditStopDialog trip={trip} item={editing} onClose={() => setEditing(null)} />}
-      {reorder.isError && (
-        <FormAlert>{`Não deu para mudar a ordem. ${getErrorMessage(reorder.error)}`}</FormAlert>
-      )}
     </section>
   );
 }

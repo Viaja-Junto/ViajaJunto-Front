@@ -7,6 +7,7 @@ import { rejectSubmissionSchema } from '@/services/submissions/schemas';
 import { useReviewSubmission } from '@/services/submissions/queries';
 import type { SubmissionKind } from '@/services/submissions/types';
 import { getErrorMessage } from '@/utils/errorMessage';
+import { toast } from '@/stores/useToastStore';
 
 interface Target {
   kind: SubmissionKind;
@@ -23,7 +24,15 @@ function RejectForm({ target, onClose }: RejectFormProps) {
   const form = useZodForm(rejectSubmissionSchema, { defaultValues: { reason: '' } });
   const review = useReviewSubmission();
   const onSubmit = form.handleSubmit(({ reason }) =>
-    review.mutate({ kind: target.kind, id: target.id, reason }, { onSuccess: onClose })
+    review.mutate(
+      { kind: target.kind, id: target.id, reason },
+      {
+        onSuccess: () => {
+          toast('Sugestão recusada');
+          onClose();
+        },
+      }
+    )
   );
 
   return (

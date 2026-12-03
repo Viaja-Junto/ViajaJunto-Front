@@ -4,6 +4,7 @@ import FormAlert from '@/components/FormAlert';
 import { useDeleteReview } from '@/services/reviews/queries';
 import type { ReviewTarget } from '@/services/reviews/types';
 import { getErrorMessage } from '@/utils/errorMessage';
+import { toast } from '@/stores/useToastStore';
 
 interface DeleteReviewDialogProps {
   target: ReviewTarget;
@@ -37,7 +38,14 @@ function DeleteReviewDialog({ target, reviewId, open, onClose }: DeleteReviewDia
           <Button
             variant="danger"
             loading={remove.isPending}
-            onClick={() => remove.mutate(reviewId, { onSuccess: onClose })}
+            onClick={() =>
+              remove.mutate(reviewId, {
+                onSuccess: () => {
+                  toast('Avaliação apagada');
+                  onClose();
+                },
+              })
+            }
           >
             Apagar avaliação
           </Button>

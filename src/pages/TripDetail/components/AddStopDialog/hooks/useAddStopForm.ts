@@ -7,6 +7,7 @@ import type { TripDestination } from '@/services/tripDestinations/types';
 import type { Trip } from '@/services/trips/types';
 import { getErrorMessage } from '@/utils/errorMessage';
 import { nextStopOrder } from '@/utils/itinerary';
+import { toast } from '@/stores/useToastStore';
 
 interface UseAddStopFormOptions {
   trip: Trip;
@@ -26,7 +27,12 @@ function useAddStopForm({ trip, stops, onAdded }: UseAddStopFormOptions) {
   const onSubmit = form.handleSubmit((values) =>
     create.mutate(
       { ...values, tripId: trip.id, order: nextStopOrder(stops) },
-      { onSuccess: onAdded }
+      {
+        onSuccess: () => {
+          toast('Parada adicionada');
+          onAdded();
+        },
+      }
     )
   );
 

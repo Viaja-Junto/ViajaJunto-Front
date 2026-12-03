@@ -5,6 +5,7 @@ import { useSaveReview } from '@/services/reviews/queries';
 import { reviewFormSchema } from '@/services/reviews/schemas';
 import type { ReviewTarget } from '@/services/reviews/types';
 import { getErrorMessage } from '@/utils/errorMessage';
+import { toast } from '@/stores/useToastStore';
 
 /** O que a API recusa em cada lugar, no texto da tela (a mensagem dela vem em inglês). */
 const REFUSED: Record<ReviewTarget, Record<number, string>> = {
@@ -43,7 +44,15 @@ function useReviewForm({ target, placeId, review, onSaved }: UseReviewFormOption
   const onSubmit = form.handleSubmit(({ rating, comment }) => {
     // Na edição, o comentário vazio é mandado para apagar o que havia; na criação, é omitido.
     const body = { rating, comment: comment || (review ? '' : undefined) };
-    save.mutate({ reviewId: review?.id ?? null, body }, { onSuccess: onSaved });
+    save.mutate(
+      { reviewId: review?.id ?? null, body },
+      {
+        onSuccess: () => {
+          toast(review ? 'Avaliação salva' : 'Avaliação publicada');
+          onSaved();
+        },
+      }
+    );
   });
 
   return {

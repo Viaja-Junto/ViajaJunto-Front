@@ -6,6 +6,7 @@ import type { CurrentUser } from '@/services/auth/types';
 import { memberPermissionSchema } from '@/services/tripMembers/schemas';
 import { useAddMember } from '@/services/tripMembers/queries';
 import { getErrorMessage } from '@/utils/errorMessage';
+import { toast } from '@/stores/useToastStore';
 
 /** Só da tela: a pessoa escolhida na busca e o papel dela. */
 const addPersonFormSchema = z.object({
@@ -28,13 +29,12 @@ function useAddPersonForm(tripId: string) {
   });
   // O formulário guarda só o id; o campo de busca precisa da pessoa para mostrar o nome.
   const [person, setPerson] = useState<CurrentUser | null>(null);
-  const [added, setAdded] = useState<string | null>(null);
   const add = useAddMember(tripId);
 
   const onSubmit = form.handleSubmit((values) =>
     add.mutate(values, {
       onSuccess: () => {
-        setAdded(person?.name ?? null);
+        toast(`${person?.name ?? 'A pessoa'} entrou na viagem`);
         setPerson(null);
         form.reset({ userId: '', permission: values.permission });
       },
@@ -43,7 +43,6 @@ function useAddPersonForm(tripId: string) {
 
   function choose(next: CurrentUser | null) {
     setPerson(next);
-    setAdded(null);
     add.reset();
     form.setValue('userId', next?.id ?? '', { shouldValidate: next !== null });
   }
@@ -52,7 +51,6 @@ function useAddPersonForm(tripId: string) {
     form,
     person,
     choose,
-    added,
     onSubmit,
     submitting: add.isPending,
     errorMessage: add.isError ? addPersonErrorMessage(add.error) : null,

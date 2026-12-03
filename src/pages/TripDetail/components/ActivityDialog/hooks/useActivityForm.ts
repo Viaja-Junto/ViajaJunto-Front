@@ -6,6 +6,7 @@ import type { TripActivity } from '@/services/tripActivities/types';
 import { fromActivityDateTime, toActivityDateTime } from '@/utils/activities';
 import { getErrorMessage } from '@/utils/errorMessage';
 import { parseCost } from '@/utils/money';
+import { toast } from '@/stores/useToastStore';
 
 /** O horário escolhido caiu fora da estadia (a API compara em UTC: perto da meia-noite). */
 const OUTSIDE_STAY_MESSAGE = 'Esse horário cai fora da estadia nessa parada. Escolha outro.';
@@ -49,6 +50,13 @@ function useActivityForm({ tripDestinationId, activity, onSaved }: UseActivityFo
   const update = useUpdateTripActivity(tripDestinationId);
   const mutation = activity ? update : create;
 
+  function confirm(message: string) {
+    return () => {
+      toast(message);
+      onSaved();
+    };
+  }
+
   const onSubmit = form.handleSubmit(({ touristSpotId, day, time, duration, cost }) => {
     const dateTime = toActivityDateTime(day, time);
     const durationMinutes = duration ? Number(duration) : undefined;
@@ -64,14 +72,14 @@ function useActivityForm({ tripDestinationId, activity, onSaved }: UseActivityFo
             expectedCost: expectedCost ?? null,
           },
         },
-        { onSuccess: onSaved }
+        { onSuccess: confirm('Atividade salva') }
       );
       return;
     }
 
     create.mutate(
       { tripDestinationId, touristSpotId, dateTime, durationMinutes, expectedCost },
-      { onSuccess: onSaved }
+      { onSuccess: confirm('Atividade adicionada') }
     );
   });
 

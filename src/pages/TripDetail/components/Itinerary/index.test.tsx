@@ -120,7 +120,7 @@ describe('Itinerary: editar e reordenar', () => {
     await openMenu('Porto Alegre');
     await userEvent.click(screen.getByRole('button', { name: 'Descer no roteiro' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(/Não deu para mudar a ordem/);
+    expect(await screen.findByText(/Não deu para mudar a ordem/)).toBeInTheDocument();
   });
 
   it('edita as datas e a anotação; anotação vazia vira null', async () => {

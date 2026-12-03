@@ -6,12 +6,15 @@ import type { Destination } from '@/services/destinations/types';
 import { suggestDestinationSchema, suggestSpotSchema } from '@/services/submissions/schemas';
 import { useSuggestPlace } from '@/services/submissions/queries';
 import { getErrorMessage } from '@/utils/errorMessage';
+import { toast } from '@/stores/useToastStore';
 
 /** Depois de sugerir, a pessoa vê a sugestão em "Minhas sugestões", com o status. */
 function useAfterSuggest() {
   const navigate = useNavigate();
-  return ({ photoFailed }: { photoFailed: boolean }) =>
+  return ({ photoFailed }: { photoFailed: boolean }) => {
+    toast('Sugestão enviada para análise');
     void navigate(ROUTES.mySubmissions, { state: { photoFailed } });
+  };
 }
 
 function useSuggestDestinationForm() {

@@ -18,6 +18,7 @@ import { useDeleteTripExpense } from '@/services/tripExpenses/queries';
 import type { TripExpense } from '@/services/tripExpenses/types';
 import { cn } from '@/utils/cn';
 import { formatMoney } from '@/utils/money';
+import { toast, toastError } from '@/stores/useToastStore';
 
 const CATEGORY_ICONS: Record<SpotCategory, LucideIcon> = {
   NATURE: Trees,
@@ -115,7 +116,10 @@ function ExpenseRow({ expense, currency, names, onEdit }: ExpenseRowProps) {
               type="button"
               onClick={() => {
                 setOpen(false);
-                remove.mutate(expense.id);
+                remove.mutate(expense.id, {
+                  onSuccess: () => toast('Despesa removida'),
+                  onError: () => toastError('Não deu para remover a despesa. Tente de novo.'),
+                });
               }}
               className={cn(ITEM_CLASSES, 'text-error')}
             >

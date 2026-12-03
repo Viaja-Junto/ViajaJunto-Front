@@ -54,6 +54,7 @@ describe('Moderation', () => {
     }
     await userEvent.click(within(bento).getByRole('button', { name: 'Aprovar' }));
     await waitFor(() => expect(screen.queryByText('Bento')).not.toBeInTheDocument());
+    expect(await screen.findByText('Bento publicado no Descobrir')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Recusar' }));
     const dialog = screen.getByRole('dialog', { name: 'Recusar sugestão' });
@@ -64,9 +65,8 @@ describe('Moderation', () => {
 
     await userEvent.type(within(dialog).getByRole('textbox', { name: 'Motivo' }), 'Já existe.');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Recusar' }));
-    expect(
-      await screen.findByText('Nada esperando por aqui.', {}, { timeout: 2000 })
-    ).toBeInTheDocument();
+    expect(await screen.findByText('Sugestão recusada')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getAllByText('Nada esperando por aqui.')).toHaveLength(2));
     expect(calls).toEqual([
       ['approve', 'd2'],
       ['reject', 'd1', { reason: 'Já existe.' }],

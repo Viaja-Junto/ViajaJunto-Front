@@ -4,6 +4,7 @@ import { useUpdateTrip } from '@/services/trips/queries';
 import type { Trip } from '@/services/trips/types';
 import { toDateValue } from '@/utils/date';
 import { getErrorMessage } from '@/utils/errorMessage';
+import { toast } from '@/stores/useToastStore';
 
 /** "Editar viagem": começa com os dados atuais e manda tudo de volta. */
 function useEditTripForm(trip: Trip, onSaved: () => void) {
@@ -19,7 +20,14 @@ function useEditTripForm(trip: Trip, onSaved: () => void) {
   });
   const update = useUpdateTrip(trip.id);
 
-  const onSubmit = form.handleSubmit((values) => update.mutate(values, { onSuccess: onSaved }));
+  const onSubmit = form.handleSubmit((values) =>
+    update.mutate(values, {
+      onSuccess: () => {
+        toast('Viagem salva');
+        onSaved();
+      },
+    })
+  );
 
   return {
     form,

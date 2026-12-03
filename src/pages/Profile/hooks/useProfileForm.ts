@@ -1,13 +1,10 @@
-import { useState } from 'react';
 import { useZodForm } from '@/hooks/useZodForm';
 import { ApiError } from '@/services/api';
 import type { CurrentUser } from '@/services/auth/types';
 import { updateUserBodySchema } from '@/services/users/schemas';
 import { useUpdateProfile } from '@/services/users/queries';
 import { getErrorMessage } from '@/utils/errorMessage';
-
-/** Quanto tempo o "Dados salvos" fica no botão. */
-const SAVED_FEEDBACK_MS = 2500;
+import { toast } from '@/stores/useToastStore';
 
 function profileErrorMessage(error: unknown) {
   if (error instanceof ApiError && error.status === 409) {
@@ -23,14 +20,12 @@ function useProfileForm(user: CurrentUser) {
     defaultValues: { name: user.name, email: user.email },
   });
   const update = useUpdateProfile(user.id);
-  const [saved, setSaved] = useState(false);
 
   const onSubmit = form.handleSubmit((values) =>
     update.mutate(values, {
       onSuccess: () => {
         form.reset(values);
-        setSaved(true);
-        setTimeout(() => setSaved(false), SAVED_FEEDBACK_MS);
+        toast('Dados salvos');
       },
     })
   );
@@ -39,7 +34,6 @@ function useProfileForm(user: CurrentUser) {
     form,
     onSubmit,
     saving: update.isPending,
-    saved,
     errorMessage: update.isError ? profileErrorMessage(update.error) : null,
   };
 }

@@ -5,6 +5,7 @@ import { ApiError } from '@/services/api';
 import { joinTripBodySchema } from '@/services/trips/schemas';
 import { useJoinTrip } from '@/services/trips/queries';
 import { getErrorMessage } from '@/utils/errorMessage';
+import { toast } from '@/stores/useToastStore';
 
 /** Textos do convite: a API responde em inglês, então cada status vira uma frase daqui. */
 const JOIN_ERRORS: Record<number, string> = {
@@ -27,7 +28,12 @@ function useJoinTripForm() {
   const join = useJoinTrip();
 
   const onSubmit = form.handleSubmit((values) =>
-    join.mutate(values, { onSuccess: (trip) => void navigate(tripPath(trip.id)) })
+    join.mutate(values, {
+      onSuccess: (trip) => {
+        toast(`Você entrou em ${trip.name}`);
+        void navigate(tripPath(trip.id));
+      },
+    })
   );
 
   return {

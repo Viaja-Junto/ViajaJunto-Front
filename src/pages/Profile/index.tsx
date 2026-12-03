@@ -19,7 +19,7 @@ interface ProfileFormProps {
 }
 
 function ProfileForm({ user }: ProfileFormProps) {
-  const { form, onSubmit, saving, saved, errorMessage } = useProfileForm(user);
+  const { form, onSubmit, saving, errorMessage } = useProfileForm(user);
   const { errors } = form.formState;
 
   return (
@@ -45,7 +45,7 @@ function ProfileForm({ user }: ProfileFormProps) {
           {...form.register('email')}
         />
         <Button type="submit" loading={saving} className="self-start">
-          {saved ? 'Dados salvos' : 'Salvar'}
+          Salvar
         </Button>
       </form>
     </section>

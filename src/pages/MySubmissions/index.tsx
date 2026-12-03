@@ -17,6 +17,7 @@ import { useDeleteSubmission, useMyDestinations, useMySpots } from '@/services/s
 import type { SubmissionKind } from '@/services/submissions/types';
 import { joinMeta } from '@/utils/format';
 import { pageTitle } from '@/utils/pageTitle';
+import { toast, toastError } from '@/stores/useToastStore';
 
 interface Item {
   id: string;
@@ -86,7 +87,16 @@ function SubmissionSection({ id, title, kind, query }: SectionProps) {
                       variant="ghost"
                       className="h-11 px-4 text-error"
                       loading={remove.isPending && remove.variables.id === item.id}
-                      onClick={() => remove.mutate({ kind, id: item.id })}
+                      onClick={() =>
+                        remove.mutate(
+                          { kind, id: item.id },
+                          {
+                            onSuccess: () => toast('Sugestão apagada'),
+                            onError: () =>
+                              toastError('Não deu para apagar a sugestão. Tente de novo.'),
+                          }
+                        )
+                      }
                     >
                       Apagar
                     </Button>

@@ -4,6 +4,7 @@ import FormAlert from '@/components/FormAlert';
 import { useDeleteTripDestination } from '@/services/tripDestinations/queries';
 import { getErrorMessage } from '@/utils/errorMessage';
 import type { ItineraryStop } from '@/utils/itinerary';
+import { toast } from '@/stores/useToastStore';
 
 interface RemoveStopDialogProps {
   /** Parada a remover; `null` fecha o diálogo. */
@@ -23,7 +24,12 @@ function RemoveStopDialog({ item, onClose }: RemoveStopDialogProps) {
 
   function confirm() {
     if (item) {
-      remove.mutate(item.stop.id, { onSuccess: handleClose });
+      remove.mutate(item.stop.id, {
+        onSuccess: () => {
+          toast('Parada removida');
+          handleClose();
+        },
+      });
     }
   }
 

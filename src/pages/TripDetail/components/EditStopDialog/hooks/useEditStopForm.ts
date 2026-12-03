@@ -4,6 +4,7 @@ import { useUpdateTripDestination } from '@/services/tripDestinations/queries';
 import type { TripDestination } from '@/services/tripDestinations/types';
 import { toDateValue } from '@/utils/date';
 import { getErrorMessage } from '@/utils/errorMessage';
+import { toast } from '@/stores/useToastStore';
 
 /** "Editar parada": começa com as datas e a anotação atuais. Campo vazio apaga o valor. */
 function useEditStopForm(stop: TripDestination, onSaved: () => void) {
@@ -26,7 +27,12 @@ function useEditStopForm(stop: TripDestination, onSaved: () => void) {
           description: values.description || null,
         },
       },
-      { onSuccess: onSaved }
+      {
+        onSuccess: () => {
+          toast('Parada salva');
+          onSaved();
+        },
+      }
     )
   );
 

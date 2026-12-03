@@ -3,6 +3,7 @@ import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { server } from '@/test/server';
 import { resetSession } from '@/test/session';
+import { useToastStore } from '@/stores/useToastStore';
 
 // O jsdom não implementa o <dialog> modal: simula abrir e fechar (com o evento "close").
 HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
@@ -41,6 +42,7 @@ afterEach(() => {
   cleanup();
   server.resetHandlers();
   resetSession();
+  useToastStore.setState({ toasts: [] });
 });
 
 afterAll(() => server.close());

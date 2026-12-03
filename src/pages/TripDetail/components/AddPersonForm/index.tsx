@@ -21,8 +21,7 @@ interface AddPersonFormProps {
 
 /** Adiciona alguém que já tem conta direto na viagem, buscando pelo nome ou e-mail. */
 function AddPersonForm({ tripId, peopleIds }: AddPersonFormProps) {
-  const { form, person, choose, added, onSubmit, submitting, errorMessage } =
-    useAddPersonForm(tripId);
+  const { form, person, choose, onSubmit, submitting, errorMessage } = useAddPersonForm(tripId);
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-md">
@@ -60,9 +59,6 @@ function AddPersonForm({ tripId, peopleIds }: AddPersonFormProps) {
         <UserPlus size={18} strokeWidth={1.75} aria-hidden />
         Adicionar à viagem
       </Button>
-      <p aria-live="polite" className="m-0 text-center text-on-surface-muted type-body-sm">
-        {added && `${added} já está na viagem.`}
-      </p>
     </form>
   );
 }
