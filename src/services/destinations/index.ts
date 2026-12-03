@@ -1,6 +1,11 @@
 import { api } from '@/services/api';
 import type { TopQuery } from '@/services/catalog/types';
-import { destinationListSchema } from '@/services/destinations/schemas';
+import {
+  destinationListSchema,
+  destinationPageSchema,
+  destinationSchema,
+} from '@/services/destinations/schemas';
+import type { SearchDestinationsQuery } from '@/services/destinations/types';
 
 function getTopDestinations(query: TopQuery = {}, signal?: AbortSignal) {
   return api.get('/destinations/top', {
@@ -10,4 +15,14 @@ function getTopDestinations(query: TopQuery = {}, signal?: AbortSignal) {
   });
 }
 
-export { getTopDestinations };
+/** Um destino publicado. */
+function getDestination(id: string, signal?: AbortSignal) {
+  return api.get(`/destinations/${encodeURIComponent(id)}`, { schema: destinationSchema, signal });
+}
+
+/** Destinos publicados cujo nome contém `q`, em ordem alfabética. */
+function searchDestinations(query: SearchDestinationsQuery, signal?: AbortSignal) {
+  return api.get('/destinations', { schema: destinationPageSchema, params: query, signal });
+}
+
+export { getDestination, getTopDestinations, searchDestinations };

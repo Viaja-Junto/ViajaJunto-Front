@@ -64,4 +64,9 @@ function daysUntil(iso: string, today = new Date()) {
   return Math.round((new Date(iso).getTime() - todayUtc) / DAY_MS);
 }
 
-export { daysUntil, formatDateRange };
+/** Data da API (`2026-12-10T00:00:00.000Z`) como valor de campo (`2026-12-10`). */
+function toDateValue(iso: string | null) {
+  return iso ? iso.slice(0, 10) : undefined;
+}
+
+export { daysUntil, formatDateRange, toDateValue };

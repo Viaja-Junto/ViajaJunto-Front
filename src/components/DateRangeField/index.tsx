@@ -15,6 +15,11 @@ interface DateRangeFieldProps {
   errors?: Partial<Record<RangeField, string>>;
   hint?: string;
   placeholder?: string;
+  /** Primeiro e último dia que podem ser escolhidos (ex.: as datas da viagem). */
+  min?: string;
+  max?: string;
+  /** Dia em que o calendário abre quando os dois campos estão vazios. Sem ele, hoje. */
+  defaultFocus?: string;
 }
 
 /**
@@ -29,6 +34,9 @@ function DateRangeField({
   errors,
   hint,
   placeholder = 'Escolher data',
+  min,
+  max,
+  defaultFocus,
 }: DateRangeFieldProps) {
   const popoverId = useId();
   const anchorRef = useRef<HTMLDivElement>(null);
@@ -38,7 +46,8 @@ function DateRangeField({
   const range = useDateRange({ value, onChange, onBlur, anchorRef, triggerRefs });
   const fields: RangeField[] = ['start', 'end'];
   // A ponta em aberto abre no seu dia; sem ele, no dia da outra (a volta abre no mês da ida).
-  const focusDate = range.active === 'end' ? value.end || value.start : value.start || value.end;
+  const focusDate =
+    (range.active === 'end' ? value.end || value.start : value.start || value.end) || defaultFocus;
 
   return (
     <div ref={anchorRef} className="grid gap-md sm:grid-cols-2">
@@ -82,6 +91,8 @@ function DateRangeField({
           onSelect={range.select}
           onHoverDay={range.setHovered}
           focusDate={focusDate}
+          min={min}
+          max={max}
         />
       </Popover>
     </div>

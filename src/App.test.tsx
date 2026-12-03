@@ -10,9 +10,16 @@ import App from '@/App';
 import AppLayout from '@/components/AppLayout';
 import RouteError from '@/pages/RouteError';
 import { routes } from '@/router';
-import { buildAccessToken, buildCurrentUser, buildTrip, buildTripPage } from '@/test/fixtures';
+import {
+  buildAccessToken,
+  buildCurrentUser,
+  buildTrip,
+  buildTripDestinationPage,
+  buildTripPage,
+} from '@/test/fixtures';
 import { apiUrl, server } from '@/test/server';
 import { createTestQueryClient } from '@/test/render';
+import { startSession } from '@/test/session';
 
 function renderWithQueryClient(ui: ReactElement) {
   return render(
@@ -82,6 +89,24 @@ describe('App', () => {
 
     expect(await screen.findByRole('heading', { name: 'Suas viagens' })).toBeInTheDocument();
     expect(await screen.findByText('Férias no Sul')).toBeInTheDocument();
+  });
+
+  it('abre a viagem ao clicar nela na lista', async () => {
+    startSession();
+    server.use(
+      http.get(apiUrl('/auth/me'), () => HttpResponse.json(buildCurrentUser())),
+      http.get(apiUrl('/trips'), () => HttpResponse.json(buildTripPage([buildTrip()]))),
+      http.get(apiUrl('/trips/:id'), () => HttpResponse.json(buildTrip())),
+      http.get(apiUrl('/trip-destinations'), () => HttpResponse.json(buildTripDestinationPage([])))
+    );
+    renderRoute('/viagens');
+
+    await userEvent.click(await screen.findByRole('link', { name: 'Férias no Sul' }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Férias no Sul' })
+    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Roteiro' })).toBeInTheDocument();
   });
 
   it('o primeiro Tab leva ao link de pular para o conteúdo', async () => {

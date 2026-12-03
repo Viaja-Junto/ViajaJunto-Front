@@ -21,6 +21,13 @@ const ROLE_LABELS: Record<TripRole, string | null> = {
   VIEWER: 'só leitura',
 };
 
+/** O mesmo, sozinho numa pílula (página da viagem). */
+const ROLE_PILL_LABELS: Record<TripRole, string | null> = {
+  OWNER: null,
+  EDITOR: 'Você pode editar',
+  VIEWER: 'Só leitura',
+};
+
 /** "Planejando, faltam N dias" enquanto a ida está no futuro (DS: pill-live). */
 function getPlanningLabel(startDate: string | null, today?: Date) {
   const days = startDate ? daysUntil(startDate, today) : null;
@@ -40,4 +47,4 @@ function getStatusLabel({ status, startDate }: Pick<Trip, 'status' | 'startDate'
   return status === 'PLANNING' ? getPlanningLabel(startDate, today) : STATUS_LABELS[status];
 }
 
-export { getStatusLabel, ROLE_LABELS, STATUS_FILTER_LABELS };
+export { getStatusLabel, ROLE_LABELS, ROLE_PILL_LABELS, STATUS_FILTER_LABELS };

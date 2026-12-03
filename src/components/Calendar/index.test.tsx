@@ -107,4 +107,14 @@ describe('Calendar', () => {
     await userEvent.hover(day('25 de dezembro'));
     expect(onHoverDay).toHaveBeenCalledWith('2026-12-25');
   });
+
+  it('não passa do último dia permitido', async () => {
+    render(<Calendar range={EMPTY} max="2026-12-20" focusDate="2026-12-20" onSelect={() => {}} />);
+
+    expect(day('21 de dezembro')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Próximo mês' })).toBeDisabled();
+
+    await userEvent.keyboard('{ArrowRight}');
+    expect(day('20 de dezembro')).toHaveFocus();
+  });
 });

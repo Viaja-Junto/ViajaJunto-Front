@@ -58,6 +58,7 @@ const createTripBodySchema = z
 
 export {
   createTripBodySchema,
+  optionalDateField,
   listTripsQuerySchema,
   tripPageSchema,
   tripRoleSchema,

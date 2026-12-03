@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { moderatedSchema, ratingSummarySchema } from '@/services/catalog/schemas';
+import { paginatedSchema } from '@/services/pagination/schemas';
 
 const destinationCategorySchema = z.enum(['CITY', 'BEACH', 'NATURE', 'CULTURAL']);
 
@@ -22,4 +23,18 @@ const destinationSchema = z.object({
 
 const destinationListSchema = z.array(destinationSchema);
 
-export { destinationCategorySchema, destinationListSchema, destinationSchema };
+const destinationPageSchema = paginatedSchema(destinationSchema);
+
+/** Query de GET /destinations (só os publicados, em ordem alfabética). */
+const searchDestinationsQuerySchema = z.object({
+  q: z.string().optional(),
+  limit: z.number().int().min(1).max(100).optional(),
+});
+
+export {
+  destinationCategorySchema,
+  destinationListSchema,
+  destinationPageSchema,
+  destinationSchema,
+  searchDestinationsQuerySchema,
+};

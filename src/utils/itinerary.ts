@@ -1,0 +1,58 @@
+import type { Destination } from '@/services/destinations/types';
+import type { TripDestination } from '@/services/tripDestinations/types';
+import { straightLineKm, type Coordinates } from '@/utils/distance';
+
+/** Parada pronta para a tela: com o destino e a distância desde a parada anterior. */
+interface ItineraryStop {
+  stop: TripDestination;
+  destination: Destination;
+  /** Número da parada no roteiro (1, 2, 3…). */
+  position: number;
+  /** Km em linha reta desde a parada anterior; `null` na primeira ou sem coordenadas. */
+  kmFromPrevious: number | null;
+  /** Sem chegada nem saída: o trecho até ela fica tracejado. */
+  undated: boolean;
+}
+
+function toCoordinates({ latitude, longitude }: Destination): Coordinates | null {
+  return latitude === null || longitude === null ? null : { latitude, longitude };
+}
+
+/**
+ * Junta as paradas (na ordem da API) com os destinos. Parada cujo destino ainda não chegou fica
+ * de fora até ele chegar.
+ */
+function buildItinerary(stops: TripDestination[], destinations: Map<string, Destination>) {
+  const items: ItineraryStop[] = [];
+
+  stops.forEach((stop) => {
+    const destination = destinations.get(stop.destinationId);
+
+    if (!destination) {
+      return;
+    }
+
+    const previous = items.at(-1);
+    const from = previous ? toCoordinates(previous.destination) : null;
+    const to = toCoordinates(destination);
+
+    items.push({
+      stop,
+      destination,
+      position: items.length + 1,
+      kmFromPrevious: from && to ? straightLineKm(from, to) : null,
+      undated: stop.arrival === null && stop.departure === null,
+    });
+  });
+
+  return items;
+}
+
+/** Ordem de uma parada nova: depois da última. */
+function nextStopOrder(stops: TripDestination[]) {
+  const orders = stops.map((stop) => stop.order ?? -1);
+  return Math.max(stops.length - 1, ...orders) + 1;
+}
+
+export { buildItinerary, nextStopOrder };
+export type { ItineraryStop };

@@ -1,5 +1,6 @@
 import type { AccessToken, CurrentUser } from '@/services/auth/types';
 import type { Destination } from '@/services/destinations/types';
+import type { TripDestination, TripDestinationPage } from '@/services/tripDestinations/types';
 import type { Trip, TripPage } from '@/services/trips/types';
 import type { TouristSpot } from '@/services/touristSpots/types';
 
@@ -101,11 +102,41 @@ function buildTripPage(trips: Trip[], meta: Partial<TripPage['meta']> = {}): Tri
   };
 }
 
+function buildTripDestination(overrides: Partial<TripDestination> = {}): TripDestination {
+  return {
+    id: 'stop-1',
+    tripId: 'trip-1',
+    destinationId: 'dest-1',
+    arrival: '2026-12-10T00:00:00.000Z',
+    departure: '2026-12-14T00:00:00.000Z',
+    description: null,
+    order: 0,
+    ...overrides,
+  };
+}
+
+/** Página de GET /trip-destinations com as paradas dadas. */
+function buildTripDestinationPage(stops: TripDestination[]): TripDestinationPage {
+  return {
+    data: stops,
+    meta: {
+      page: 1,
+      limit: 100,
+      total: stops.length,
+      totalPages: 1,
+      hasNext: false,
+      hasPrevious: false,
+    },
+  };
+}
+
 export {
   buildAccessToken,
   buildCurrentUser,
   buildDestination,
   buildTouristSpot,
   buildTrip,
+  buildTripDestination,
+  buildTripDestinationPage,
   buildTripPage,
 };

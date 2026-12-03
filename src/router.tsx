@@ -46,7 +46,10 @@ const routes: RouteObject[] = [
           {
             // Páginas que exigem login. Sem sessão, vão para o login com a rota de volta.
             Component: RequireAuth,
-            children: [{ path: ROUTES.trips, ...lazyPage(() => import('@/pages/Trips')) }],
+            children: [
+              { path: ROUTES.trips, ...lazyPage(() => import('@/pages/Trips')) },
+              { path: ROUTES.trip, ...lazyPage(() => import('@/pages/TripDetail')) },
+            ],
           },
           { path: '*', ...lazyPage(() => import('@/pages/NotFound')) },
         ],

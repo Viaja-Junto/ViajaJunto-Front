@@ -12,8 +12,9 @@ import {
 interface UseCalendarOptions {
   /** Dia com o foco ao abrir (`AAAA-MM-DD`). Sem ele, hoje. */
   focusDate?: string;
-  /** Primeiro dia que pode ser escolhido. */
+  /** Primeiro e último dia que podem ser escolhidos. */
   min?: string;
+  max?: string;
   /** Tabela dos dias: o foco do teclado vai para o botão do dia dentro dela. */
   gridRef: RefObject<HTMLTableElement | null>;
 }
@@ -30,18 +31,31 @@ const KEY_STEPS: Record<string, (date: Date) => Date> = {
   PageDown: (date) => addMonths(date, 1),
 };
 
-function latest(date: Date, min: Date | null) {
-  return min && date < min ? min : date;
+interface Bounds {
+  min: Date | null;
+  max: Date | null;
+}
+
+/** O dia, trazido para dentro dos limites. */
+function clamp(date: Date, { min, max }: Bounds) {
+  if (min && date < min) {
+    return min;
+  }
+
+  return max && date > max ? max : date;
 }
 
 /**
  * Mês à mostra e dia com foco (o único com `tabIndex=0`). O mês sempre é o do dia com foco:
  * trocar de mês leva o foco junto.
  */
-function useCalendar({ focusDate, min, gridRef }: UseCalendarOptions) {
-  const minDate = min ? parseIsoDate(min) : null;
+function useCalendar({ focusDate, min, max, gridRef }: UseCalendarOptions) {
+  const bounds: Bounds = {
+    min: min ? parseIsoDate(min) : null,
+    max: max ? parseIsoDate(max) : null,
+  };
   const [focused, setFocused] = useState(() =>
-    latest(parseIsoDate(focusDate || todayIsoDate()), minDate)
+    clamp(parseIsoDate(focusDate || todayIsoDate()), bounds)
   );
   // Ao abrir e ao andar pelo teclado, o foco vai para o dia; nos botões de mês, fica neles.
   const shouldFocusDay = useRef(true);
@@ -54,14 +68,15 @@ function useCalendar({ focusDate, min, gridRef }: UseCalendarOptions) {
   }, [focusedIso, gridRef]);
 
   function isDisabled(date: Date) {
-    return minDate !== null && date < minDate;
+    return (bounds.min !== null && date < bounds.min) || (bounds.max !== null && date > bounds.max);
   }
 
-  const canGoBack = !minDate || startOfMonth(focused) > startOfMonth(minDate);
+  const canGoBack = !bounds.min || startOfMonth(focused) > startOfMonth(bounds.min);
+  const canGoForward = !bounds.max || startOfMonth(focused) < startOfMonth(bounds.max);
 
   function goToMonth(delta: number) {
     shouldFocusDay.current = false;
-    setFocused(latest(addMonths(focused, delta), minDate));
+    setFocused(clamp(addMonths(focused, delta), bounds));
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -87,6 +102,7 @@ function useCalendar({ focusDate, min, gridRef }: UseCalendarOptions) {
     today: todayIsoDate(),
     isDisabled,
     canGoBack,
+    canGoForward,
     previousMonth: () => goToMonth(-1),
     nextMonth: () => goToMonth(1),
     onKeyDown,

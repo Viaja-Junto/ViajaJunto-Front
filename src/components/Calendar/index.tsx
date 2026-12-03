@@ -18,7 +18,9 @@ interface CalendarProps {
   onHoverDay?: (value: string) => void;
   /** Dia com o foco ao abrir. Sem ele, hoje. */
   focusDate?: string;
+  /** Primeiro e último dia que podem ser escolhidos (ex.: as datas da viagem). */
   min?: string;
+  max?: string;
 }
 
 const NAV_BUTTON_CLASSES =
@@ -52,10 +54,10 @@ function bandClasses(position: RangePosition | null, date: Date) {
  * Calendário de um mês, com setas, Page Up/Down, Home/End e Enter. A semana começa no domingo.
  * Marca um dia ou um intervalo (ida e volta), como nos sites de reserva.
  */
-function Calendar({ range, onSelect, onHoverDay, focusDate, min }: CalendarProps) {
+function Calendar({ range, onSelect, onHoverDay, focusDate, min, max }: CalendarProps) {
   const titleId = useId();
   const gridRef = useRef<HTMLTableElement>(null);
-  const calendar = useCalendar({ focusDate, min, gridRef });
+  const calendar = useCalendar({ focusDate, min, max, gridRef });
 
   return (
     <div className="flex flex-col">
@@ -75,6 +77,7 @@ function Calendar({ range, onSelect, onHoverDay, focusDate, min }: CalendarProps
         <button
           type="button"
           aria-label="Próximo mês"
+          disabled={!calendar.canGoForward}
           onClick={calendar.nextMonth}
           className={NAV_BUTTON_CLASSES}
         >

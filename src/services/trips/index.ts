@@ -7,8 +7,12 @@ function listTrips(query: ListTripsQuery = {}, signal?: AbortSignal) {
   return api.get('/trips', { schema: tripPageSchema, params: query, signal });
 }
 
+function getTrip(tripId: string, signal?: AbortSignal) {
+  return api.get(`/trips/${encodeURIComponent(tripId)}`, { schema: tripSchema, signal });
+}
+
 function createTrip(body: CreateTripBody) {
   return api.post('/trips', { schema: tripSchema, body });
 }
 
-export { createTrip, listTrips };
+export { createTrip, getTrip, listTrips };

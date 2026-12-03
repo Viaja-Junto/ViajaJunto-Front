@@ -37,9 +37,14 @@ Regras de produto que o front impõe ou exibe. O contrato da API (rotas, payload
 - Nova viagem: nome de 2 a 120 caracteres, ida e volta opcionais (a volta não pode ser antes da ida) e moeda padrão Real (BRL). Datas e moeda podem mudar depois.
 - Ao criar uma viagem, a lista volta para "Todas", para a nova aparecer.
 - Ida e volta são escolhidas num calendário só: escolhida a ida, ele segue para a volta e marca os dias entre as duas. Escolher a volta antes da ida faz desse dia a nova ida; escolher a ida depois da volta apaga a volta.
+- A página da viagem (`/viagens/:id`) só abre para quem é membro. Para os outros (ou se ela foi apagada), a API responde 404 e a tela diz que não encontrou a viagem.
 
 ## Roteiro e atividades
 
+- O roteiro aparece na ordem que a API devolve; o front não reordena. Parada nova entra no fim.
+- Cada parada mostra "Parada N" e, a partir da segunda, a distância em linha reta desde a anterior ("Parada 2, 80 km em linha reta"). Se um dos destinos não tem coordenadas, a distância não aparece.
+- Nova parada: o destino é buscado pelo nome (a partir de 2 letras, só destinos publicados). Chegada e saída são opcionais, ficam dentro das datas da viagem e a saída não pode ser antes da chegada.
+- Remover uma parada pede confirmação, porque as atividades planejadas para ela saem junto.
 - Só atividades `PENDING` recebem a tag "em aberto".
 
 ## Orçamento e despesas
