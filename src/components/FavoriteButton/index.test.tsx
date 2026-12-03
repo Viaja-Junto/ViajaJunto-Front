@@ -37,11 +37,34 @@ describe('FavoriteButton', () => {
     await userEvent.click(save);
     const remove = await screen.findByRole('button', { name: 'Tirar Gramado dos favoritos' });
     await waitFor(() => expect(remove).toBeEnabled());
+    expect(await screen.findByText('Gramado salvo nos favoritos')).toBeInTheDocument();
 
     await userEvent.click(remove);
     expect(
       await screen.findByRole('button', { name: 'Salvar Gramado nos favoritos' })
     ).toBeInTheDocument();
     await waitFor(() => expect(calls).toEqual(['PUT gramado', 'DELETE gramado']));
+    expect(await screen.findByText('Gramado saiu dos favoritos')).toBeInTheDocument();
+  });
+
+  it('avisa e volta o coração quando a API falha', async () => {
+    startSession();
+    server.use(
+      http.get(apiUrl('/favorites/ids'), () =>
+        HttpResponse.json({ destinationIds: [], touristSpotIds: [] })
+      ),
+      http.put(apiUrl('/favorites/destinations/:id'), () => new HttpResponse(null, { status: 500 }))
+    );
+    renderWithProviders(<FavoriteButton kind="destinations" id="gramado" name="Gramado" />);
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Salvar Gramado nos favoritos' })
+    );
+
+    expect(await screen.findByText(/Não deu para salvar nos favoritos/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Salvar Gramado nos favoritos' })).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    );
   });
 });

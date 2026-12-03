@@ -10,6 +10,7 @@ import type {
   CreateDestinationReviewBody,
   CreateSpotReviewBody,
   ReviewBody,
+  SpotReviewBody,
 } from '@/services/reviews/types';
 
 /** O máximo por página da API. */
@@ -28,7 +29,7 @@ function createSpotReview(body: CreateSpotReviewBody) {
   return api.post('/reviews', { schema: spotReviewSchema, body });
 }
 
-function updateSpotReview(id: string, body: ReviewBody) {
+function updateSpotReview(id: string, body: SpotReviewBody) {
   return api.patch(`/reviews/${encodeURIComponent(id)}`, { schema: spotReviewSchema, body });
 }
 

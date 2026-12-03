@@ -33,8 +33,11 @@ const reviewBodySchema = z.object({
   comment: z.string().max(2000).optional(),
 });
 
+/** No ponto, também o dia da visita (nunca no futuro). A API não apaga o dia depois de escolhido. */
+const spotReviewBodySchema = reviewBodySchema.extend({ visitedAt: z.iso.date().optional() });
+
 /** POST /reviews */
-const createSpotReviewBodySchema = reviewBodySchema.extend({ touristSpotId: z.string() });
+const createSpotReviewBodySchema = spotReviewBodySchema.extend({ touristSpotId: z.string() });
 
 /** POST /destination-reviews */
 const createDestinationReviewBodySchema = reviewBodySchema.extend({ destinationId: z.string() });
@@ -48,6 +51,8 @@ const reviewFormSchema = z.object({
     .string()
     .trim()
     .max(COMMENT_MAX, `O comentário pode ter até ${COMMENT_MAX} caracteres.`),
+  /** Só no ponto turístico; vazio é "não informado". */
+  visitedAt: z.string(),
 });
 
 export {
@@ -57,6 +62,7 @@ export {
   destinationReviewSchema,
   reviewBodySchema,
   reviewFormSchema,
+  spotReviewBodySchema,
   spotReviewPageSchema,
   spotReviewSchema,
 };
