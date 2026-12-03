@@ -81,7 +81,11 @@ function SearchField<Item>({
   function handleFocus(event: FocusEvent<HTMLInputElement>) {
     if (value) {
       event.target.select();
+      return;
     }
+
+    // Busca sem mínimo de letras: a lista já aparece ao entrar no campo.
+    combobox.openList();
   }
 
   function renderStatus() {

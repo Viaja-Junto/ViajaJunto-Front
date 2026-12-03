@@ -32,6 +32,7 @@ function TripFilters({ status }: TripFiltersProps) {
                 to={
                   filter.status ? `${ROUTES.trips}?${STATUS_PARAM}=${filter.status}` : ROUTES.trips
                 }
+                replace
                 aria-current={active ? 'page' : undefined}
                 draggable={false}
                 className={cn(

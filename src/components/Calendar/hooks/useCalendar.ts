@@ -15,6 +15,8 @@ interface UseCalendarOptions {
   /** Primeiro e último dia que podem ser escolhidos. */
   min?: string;
   max?: string;
+  /** Dia que não pode ser escolhido (ex.: já ocupado por outra parada). */
+  isBlocked?: (isoDate: string) => boolean;
   /** Tabela dos dias: o foco do teclado vai para o botão do dia dentro dela. */
   gridRef: RefObject<HTMLTableElement | null>;
 }
@@ -49,7 +51,7 @@ function clamp(date: Date, { min, max }: Bounds) {
  * Mês à mostra e dia com foco (o único com `tabIndex=0`). O mês sempre é o do dia com foco:
  * trocar de mês leva o foco junto.
  */
-function useCalendar({ focusDate, min, max, gridRef }: UseCalendarOptions) {
+function useCalendar({ focusDate, min, max, isBlocked, gridRef }: UseCalendarOptions) {
   const bounds: Bounds = {
     min: min ? parseIsoDate(min) : null,
     max: max ? parseIsoDate(max) : null,
@@ -68,7 +70,11 @@ function useCalendar({ focusDate, min, max, gridRef }: UseCalendarOptions) {
   }, [focusedIso, gridRef]);
 
   function isDisabled(date: Date) {
-    return (bounds.min !== null && date < bounds.min) || (bounds.max !== null && date > bounds.max);
+    return (
+      (bounds.min !== null && date < bounds.min) ||
+      (bounds.max !== null && date > bounds.max) ||
+      Boolean(isBlocked?.(toIsoDate(date)))
+    );
   }
 
   const canGoBack = !bounds.min || startOfMonth(focused) > startOfMonth(bounds.min);

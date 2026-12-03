@@ -1,5 +1,6 @@
 import type { Destination } from '@/services/destinations/types';
 import type { TripDestination } from '@/services/tripDestinations/types';
+import { addDays, parseIsoDate, toIsoDate } from '@/utils/calendar';
 import { straightLineKm, type Coordinates } from '@/utils/distance';
 
 /** Parada pronta para a tela: com o destino e a distância desde a parada anterior. */
@@ -87,5 +88,51 @@ function moveStop(stops: TripDestination[], index: number, direction: -1 | 1) {
   return ids;
 }
 
-export { buildItinerary, findCurrentStop, moveStop, nextStopOrder };
+/** Os dias (`AAAA-MM-DD`) de chegada até a saída, inclusive. Sem as duas datas, nenhum. */
+function stayDays(arrival: string | null | undefined, departure: string | null | undefined) {
+  if (!arrival || !departure) {
+    return [];
+  }
+
+  const days: string[] = [];
+  const last = parseIsoDate(departure.slice(0, 10));
+
+  for (let day = parseIsoDate(arrival.slice(0, 10)); day <= last; day = addDays(day, 1)) {
+    days.push(toIsoDate(day));
+  }
+
+  return days;
+}
+
+/** Dias já ocupados pelas outras paradas: duas paradas não dividem o mesmo dia. */
+function takenDays(stops: TripDestination[], exceptId?: string) {
+  return new Set(
+    stops
+      .filter((stop) => stop.id !== exceptId)
+      .flatMap((stop) => stayDays(stop.arrival, stop.departure))
+  );
+}
+
+/** A faixa escolhida passa por algum dia ocupado? */
+function overlapsTaken(
+  arrival: string | null | undefined,
+  departure: string | null | undefined,
+  taken: Set<string>
+) {
+  return stayDays(arrival, departure || arrival).some((day) => taken.has(day));
+}
+
+/** Mensagem do campo quando as datas batem com outra parada. */
+const STOP_OVERLAP_MESSAGE = 'Esses dias já são de outra parada. Escolha dias livres.';
+
+export {
+  buildItinerary,
+  findCurrentStop,
+  moveStop,
+  nextStopOrder,
+  overlapsTaken,
+  STOP_OVERLAP_MESSAGE,
+  stayDays,
+  takenDays,
+};
 export type { ItineraryStop };

@@ -23,6 +23,8 @@ interface CalendarProps {
   /** Primeiro e último dia que podem ser escolhidos (ex.: as datas da viagem). */
   min?: string;
   max?: string;
+  /** Dia que não pode ser escolhido (ex.: já ocupado por outra parada). */
+  isBlocked?: (isoDate: string) => boolean;
 }
 
 const NAV_BUTTON_CLASSES =
@@ -56,10 +58,10 @@ function bandClasses(position: RangePosition | null, date: Date) {
  * Calendário de um mês, com setas, Page Up/Down, Home/End e Enter. A semana começa no domingo.
  * Marca um dia ou um intervalo (ida e volta), como nos sites de reserva.
  */
-function Calendar({ range, onSelect, onHoverDay, focusDate, min, max }: CalendarProps) {
+function Calendar({ range, onSelect, onHoverDay, focusDate, min, max, isBlocked }: CalendarProps) {
   const titleId = useId();
   const gridRef = useRef<HTMLTableElement>(null);
-  const calendar = useCalendar({ focusDate, min, max, gridRef });
+  const calendar = useCalendar({ focusDate, min, max, isBlocked, gridRef });
 
   return (
     <div className="flex flex-col">

@@ -45,6 +45,10 @@ function useSearchCombobox<Item>({
   const typedEnough = term.trim().length >= minLength;
   const searching = term !== debouncedTerm || search.isFetching;
 
+  function openList() {
+    setOpen(true);
+  }
+
   function close() {
     setOpen(false);
   }
@@ -102,6 +106,7 @@ function useSearchCombobox<Item>({
     setActiveIndex,
     choose,
     close,
+    openList,
     onInputChange,
     onKeyDown,
   };
