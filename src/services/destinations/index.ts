@@ -1,6 +1,7 @@
 import { api } from '@/services/api';
 import type { TopQuery } from '@/services/catalog/types';
 import {
+  destinationDetailsSchema,
   destinationListSchema,
   destinationPageSchema,
   destinationSchema,
@@ -25,4 +26,12 @@ function searchDestinations(query: SearchDestinationsQuery, signal?: AbortSignal
   return api.get('/destinations', { schema: destinationPageSchema, params: query, signal });
 }
 
-export { getDestination, getTopDestinations, searchDestinations };
+/** Página do destino: os dados e as avaliações mais recentes. Público. */
+function getDestinationDetails(id: string, signal?: AbortSignal) {
+  return api.get(`/destinations/${encodeURIComponent(id)}/details`, {
+    schema: destinationDetailsSchema,
+    signal,
+  });
+}
+
+export { getDestination, getDestinationDetails, getTopDestinations, searchDestinations };

@@ -3,6 +3,8 @@ const ROUTES = {
   trips: '/viagens',
   trip: '/viagens/:tripId',
   joinTrip: '/viagens/entrar',
+  destination: '/destinos/:destinationId',
+  spot: '/pontos/:spotId',
   login: '/entrar',
   register: '/cadastro',
   /** Fixa no back (`AUTH_REDIRECT_URL`): volta do login com Google. */
@@ -20,9 +22,27 @@ function tripPath(tripId: string) {
   return ROUTES.trip.replace(':tripId', encodeURIComponent(tripId));
 }
 
+/** Página de um destino. */
+function destinationPath(destinationId: string) {
+  return ROUTES.destination.replace(':destinationId', encodeURIComponent(destinationId));
+}
+
+/** Página de um ponto turístico. */
+function spotPath(spotId: string) {
+  return ROUTES.spot.replace(':spotId', encodeURIComponent(spotId));
+}
+
 /** Link de convite completo, para mandar para a turma. */
 function inviteLink(code: string, origin: string) {
   return `${origin}${ROUTES.joinTrip}?${INVITE_CODE_PARAM}=${encodeURIComponent(code)}`;
 }
 
-export { INVITE_CODE_PARAM, inviteLink, REDIRECT_PARAM, ROUTES, tripPath };
+export {
+  destinationPath,
+  INVITE_CODE_PARAM,
+  inviteLink,
+  REDIRECT_PARAM,
+  ROUTES,
+  spotPath,
+  tripPath,
+};

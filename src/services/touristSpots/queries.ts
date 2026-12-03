@@ -1,5 +1,10 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
-import { getTopTouristSpots, getTouristSpot, listDestinationSpots } from '@/services/touristSpots';
+import {
+  getTopTouristSpots,
+  getTouristSpot,
+  getTouristSpotDetails,
+  listDestinationSpots,
+} from '@/services/touristSpots';
 import type { TouristSpot } from '@/services/touristSpots/types';
 import type { TopQuery } from '@/services/catalog/types';
 
@@ -7,6 +12,7 @@ const touristSpotKeys = {
   all: ['tourist-spots'] as const,
   top: (query: TopQuery) => [...touristSpotKeys.all, 'top', query] as const,
   detail: (id: string) => [...touristSpotKeys.all, 'detail', id] as const,
+  details: (id: string) => [...touristSpotKeys.all, 'details', id] as const,
   destination: (destinationId: string) =>
     [...touristSpotKeys.all, 'destination', destinationId] as const,
 };
@@ -35,6 +41,14 @@ function useTouristSpots(ids: string[]) {
   });
 }
 
+/** Página do ponto turístico. 404 se não existe ou não foi publicado. */
+function useTouristSpotDetails(id: string) {
+  return useQuery({
+    queryKey: touristSpotKeys.details(id),
+    queryFn: ({ signal }) => getTouristSpotDetails(id, signal),
+  });
+}
+
 /** Pontos de um destino. Só busca quando `enabled` (o diálogo de atividade aberto). */
 function useDestinationSpots(destinationId: string, enabled: boolean) {
   return useQuery({
@@ -45,4 +59,10 @@ function useDestinationSpots(destinationId: string, enabled: boolean) {
   });
 }
 
-export { touristSpotKeys, useDestinationSpots, useTopTouristSpots, useTouristSpots };
+export {
+  touristSpotKeys,
+  useDestinationSpots,
+  useTopTouristSpots,
+  useTouristSpotDetails,
+  useTouristSpots,
+};

@@ -3,8 +3,8 @@ import { fadeRise, staggerList } from '@/animations/presets';
 import EmptyState from '@/components/EmptyState';
 import ErrorState from '@/components/ErrorState';
 import SectionHeader from '@/pages/Home/components/SectionHeader';
-import SpotCard from '@/pages/Home/components/SpotCard';
-import SpotCardSkeleton from '@/pages/Home/components/SpotCardSkeleton';
+import SpotCard from '@/components/SpotCard';
+import SpotCardSkeleton from '@/components/SpotCardSkeleton';
 import { TOP_SPOTS_LIMIT } from '@/pages/Home/constants';
 import { useTopTouristSpots } from '@/services/touristSpots/queries';
 

@@ -16,6 +16,7 @@ Regras de produto que o front impõe ou exibe. O contrato da API (rotas, payload
 - Mostra até 6 destinos (`GET /destinations/top`) e até 8 pontos turísticos (`GET /tourist-spots/top`) mais bem avaliados. A ordem e o filtro (só lugares com avaliação) vêm da API; o front não reordena nem filtra.
 - Nota exibida com uma casa decimal em pt-BR (`4,8`), seguida da contagem (`1 avaliação`, `12 avaliações`). Lugar sem nota mostra "Sem avaliações".
 - Lugar sem `photoUrl` mostra o ícone de local sobre fundo cinza, no mesmo tamanho da foto.
+- Os cartões de destino e de ponto turístico abrem páginas públicas (`/destinos/:id` e `/pontos/:id`) com os dados, a nota da API e as avaliações mais recentes. A página do destino lista os pontos publicados dele, por nome.
 - Quem entrou vê "Sua próxima viagem": a viagem não concluída, com data de ida, que começa mais cedo a partir de hoje (inclui a que está acontecendo). Sem nenhuma assim, o cartão não aparece.
 - "Explore destinos" mostra os mais bem avaliados ou os destinos publicados de uma categoria (Cidade, Praia, Natureza, Cultural), em ordem alfabética, até 6.
 
@@ -45,6 +46,8 @@ Regras de produto que o front impõe ou exibe. O contrato da API (rotas, payload
 - Ao criar uma viagem, a lista volta para "Todas", para a nova aparecer.
 - Ida e volta são escolhidas num calendário só: escolhida a ida, ele segue para a volta e marca os dias entre as duas. Escolher a volta antes da ida faz desse dia a nova ida; escolher a ida depois da volta apaga a volta.
 - A página da viagem (`/viagens/:id`) só abre para quem é membro. Para os outros (ou se ela foi apagada), a API responde 404 e a tela diz que não encontrou a viagem.
+- A página da viagem tem as abas Roteiro, Despesas, Orçamento e Pessoas, guardadas na URL (`?aba=`).
+- Só o dono edita a viagem (nome, descrição, datas, status e moeda) e a apaga. Apagar pede confirmação, some com tudo da viagem para todo mundo e leva para "Suas viagens".
 - A página da viagem mostra uma galeria com as fotos dos destinos do roteiro (até 3, na ordem, sem repetir destino) e a rota com os km em linha reta entre as paradas. Sem paradas, nem a galeria nem a rota aparecem. Durante a viagem, a parada do dia (hoje entre a chegada e a saída) mostra "Você está aqui".
 
 ## Roteiro e atividades
@@ -60,7 +63,11 @@ Regras de produto que o front impõe ou exibe. O contrato da API (rotas, payload
 
 ## Orçamento e despesas
 
-<!-- a preencher -->
+- "Orçamento do grupo" mostra o total, o já gasto, o planejado (atividades) e o livre, todos calculados pela API. Avisa quando o planejado passa do total e quantas atividades ainda não têm custo previsto.
+- Dono e editor definem e mudam o total do orçamento; quem só acompanha só vê.
+- Despesa: descrição (até 200 caracteres), valor maior que zero, quem pagou (alguém da viagem), dia opcional (dentro das datas da viagem) e categoria opcional. É dividida em partes iguais entre as pessoas marcadas (pelo menos uma; todas vêm marcadas, e quem está logado vem como quem pagou).
+- Dono e editor adicionam e removem despesas; quem só acompanha só vê.
+- "Acerto de contas" mostra o saldo de cada um (recebe, deve ou quite) e quem paga quem, com o menor número de transferências. Os valores vêm da API.
 
 ## Conta e sessão
 

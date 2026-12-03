@@ -1,6 +1,7 @@
 import { api } from '@/services/api';
 import type { TopQuery } from '@/services/catalog/types';
 import {
+  touristSpotDetailsSchema,
   touristSpotListSchema,
   touristSpotPageSchema,
   touristSpotSchema,
@@ -31,4 +32,12 @@ function listDestinationSpots(destinationId: string, signal?: AbortSignal) {
   });
 }
 
-export { getTopTouristSpots, getTouristSpot, listDestinationSpots };
+/** Página do ponto: os dados e as avaliações mais recentes. Público. */
+function getTouristSpotDetails(id: string, signal?: AbortSignal) {
+  return api.get(`/tourist-spots/${encodeURIComponent(id)}/details`, {
+    schema: touristSpotDetailsSchema,
+    signal,
+  });
+}
+
+export { getTopTouristSpots, getTouristSpot, getTouristSpotDetails, listDestinationSpots };

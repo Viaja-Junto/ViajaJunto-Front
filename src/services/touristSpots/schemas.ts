@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { moderatedSchema, ratingSummarySchema } from '@/services/catalog/schemas';
+import {
+  latestReviewSchema,
+  moderatedSchema,
+  ratingSummarySchema,
+} from '@/services/catalog/schemas';
 import { paginatedSchema } from '@/services/pagination/schemas';
 
 const spotCategorySchema = z.enum([
@@ -38,4 +42,15 @@ const touristSpotListSchema = z.array(touristSpotSchema);
 
 const touristSpotPageSchema = paginatedSchema(touristSpotSchema);
 
-export { spotCategorySchema, touristSpotListSchema, touristSpotPageSchema, touristSpotSchema };
+/** GET /tourist-spots/:id/details: o ponto com as avaliações mais recentes. */
+const touristSpotDetailsSchema = touristSpotSchema.extend({
+  latestReviews: z.array(latestReviewSchema),
+});
+
+export {
+  spotCategorySchema,
+  touristSpotDetailsSchema,
+  touristSpotListSchema,
+  touristSpotPageSchema,
+  touristSpotSchema,
+};

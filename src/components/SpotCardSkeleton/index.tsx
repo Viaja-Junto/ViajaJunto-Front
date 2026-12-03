@@ -1,6 +1,6 @@
 import Skeleton from '@/components/Skeleton';
 import SkeletonText from '@/components/SkeletonText';
-import { SPOT_CARD_CLASSES } from '@/pages/Home/components/SpotCard/styles';
+import { SPOT_CARD_CLASSES } from '@/components/SpotCard/styles';
 
 /** Mesma forma do SpotCard: miniatura de 88px, nome, categoria com cidade e nota. */
 function SpotCardSkeleton() {

@@ -21,4 +21,19 @@ const topQuerySchema = z.object({
   limit: z.number().int().min(1).max(20).optional(),
 });
 
-export { catalogStatusSchema, moderatedSchema, ratingSummarySchema, topQuerySchema };
+/** Avaliação resumida que vem nos detalhes de um lugar (as mais recentes). */
+const latestReviewSchema = z.object({
+  id: z.string(),
+  rating: z.number().int().min(1).max(5),
+  comment: z.string().nullable(),
+  authorName: z.string(),
+  createdAt: z.iso.datetime(),
+});
+
+export {
+  latestReviewSchema,
+  catalogStatusSchema,
+  moderatedSchema,
+  ratingSummarySchema,
+  topQuerySchema,
+};

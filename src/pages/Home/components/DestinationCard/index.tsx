@@ -1,6 +1,8 @@
+import { Link } from 'react-router';
 import PlacePhoto from '@/components/PlacePhoto';
 import Rating from '@/components/Rating';
 import { DESTINATION_CATEGORY_LABEL } from '@/constants/categories';
+import { destinationPath } from '@/constants/routes';
 import { DESTINATION_CARD_CLASSES } from '@/pages/Home/components/DestinationCard/styles';
 import type { Destination } from '@/services/destinations/types';
 import { cn } from '@/utils/cn';
@@ -33,7 +35,15 @@ function DestinationCard({ destination }: DestinationCardProps) {
       </figure>
       <div className={DESTINATION_CARD_CLASSES.footer}>
         <div className="min-w-0">
-          <h3 className="m-0 truncate type-title">{name}</h3>
+          <h3 className="m-0 truncate type-title">
+            <Link
+              to={destinationPath(destination.id)}
+              draggable={false}
+              className="text-inherit no-underline after:absolute after:inset-0 hover:underline"
+            >
+              {name}
+            </Link>
+          </h3>
           <p className="m-0 text-on-surface-muted type-body-sm">{country}</p>
         </div>
         <Rating value={averageRating} reviewCount={reviewCount} className="shrink-0" />

@@ -1,5 +1,10 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
-import { getDestination, getTopDestinations, searchDestinations } from '@/services/destinations';
+import {
+  getDestination,
+  getDestinationDetails,
+  getTopDestinations,
+  searchDestinations,
+} from '@/services/destinations';
 import type { TopQuery } from '@/services/catalog/types';
 import type { Destination, DestinationCategory } from '@/services/destinations/types';
 
@@ -11,6 +16,7 @@ const destinationKeys = {
   all: ['destinations'] as const,
   top: (query: TopQuery) => [...destinationKeys.all, 'top', query] as const,
   detail: (id: string) => [...destinationKeys.all, 'detail', id] as const,
+  details: (id: string) => [...destinationKeys.all, 'details', id] as const,
   search: (term: string) => [...destinationKeys.all, 'search', term] as const,
   category: (category: DestinationCategory, limit: number) =>
     [...destinationKeys.all, 'category', { category, limit }] as const,
@@ -57,6 +63,14 @@ function useDestinationSearch(term: string) {
   });
 }
 
+/** Página do destino. 404 se não existe ou não foi publicado. */
+function useDestinationDetails(id: string) {
+  return useQuery({
+    queryKey: destinationKeys.details(id),
+    queryFn: ({ signal }) => getDestinationDetails(id, signal),
+  });
+}
+
 /** Destinos publicados de uma categoria (em ordem alfabética, como a API devolve). */
 function useDestinationsByCategory(category: DestinationCategory, limit: number) {
   return useQuery({
@@ -69,6 +83,7 @@ function useDestinationsByCategory(category: DestinationCategory, limit: number)
 export {
   DESTINATION_SEARCH_MIN,
   destinationKeys,
+  useDestinationDetails,
   useDestinations,
   useDestinationsByCategory,
   useDestinationSearch,
