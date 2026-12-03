@@ -27,4 +27,38 @@ describe('Dialog', () => {
     expect(screen.queryByText('Formulário')).not.toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
+
+  it('fecha no clique no fundo, mas não ao soltar fora um clique que começou dentro', async () => {
+    const onClose = vi.fn();
+    render(
+      <Dialog open onClose={onClose} title="Nova viagem">
+        <p>Formulário</p>
+      </Dialog>
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Nova viagem' });
+
+    await userEvent.click(screen.getByText('Formulário'));
+    expect(onClose).not.toHaveBeenCalled();
+
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target: screen.getByText('Formulário') },
+      { keys: '[/MouseLeft]', target: dialog },
+    ]);
+    expect(onClose).not.toHaveBeenCalled();
+
+    await userEvent.click(dialog);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('com uma lista ou calendário aberto, o clique no fundo não fecha o diálogo', async () => {
+    const onClose = vi.fn();
+    render(
+      <Dialog open onClose={onClose} title="Nova viagem">
+        <div popover="manual">Calendário</div>
+      </Dialog>
+    );
+
+    await userEvent.click(screen.getByRole('dialog', { name: 'Nova viagem' }));
+    expect(onClose).not.toHaveBeenCalled();
+  });
 });

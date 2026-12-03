@@ -15,9 +15,12 @@ const tripDestinationSchema = z.object({
 
 const tripDestinationPageSchema = paginatedSchema(tripDestinationSchema);
 
-/** Query de GET /trip-destinations: o roteiro de uma viagem, já na ordem. */
+/**
+ * Query de GET /trip-destinations: com `tripId`, o roteiro de uma viagem; sem ele, as paradas de
+ * todas as viagens que a pessoa vê. Sempre na ordem do roteiro.
+ */
 const listTripDestinationsQuerySchema = z.object({
-  tripId: z.string(),
+  tripId: z.string().optional(),
   page: z.number().int().positive().optional(),
   limit: z.number().int().min(1).max(100).optional(),
 });

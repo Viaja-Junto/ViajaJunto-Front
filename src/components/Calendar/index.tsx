@@ -1,5 +1,7 @@
 import { useId, useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import * as m from 'motion/react-m';
+import { fade } from '@/animations/presets';
 import { useCalendar } from '@/components/Calendar/hooks/useCalendar';
 import { cn } from '@/utils/cn';
 import { formatDayLabel, formatMonthTitle, toIsoDate, WEEKDAYS } from '@/utils/calendar';
@@ -99,7 +101,8 @@ function Calendar({ range, onSelect, onHoverDay, focusDate, min, max }: Calendar
             ))}
           </tr>
         </thead>
-        <tbody>
+        {/* Trocar de mês: os dias aparecem com um fade curto, em vez de pular. */}
+        <m.tbody key={calendar.weeks[0]?.key} variants={fade} initial="hidden" animate="visible">
           {calendar.weeks.map((week) => (
             <tr key={week.key}>
               {week.cells.map(({ key, date }) => {
@@ -142,7 +145,7 @@ function Calendar({ range, onSelect, onHoverDay, focusDate, min, max }: Calendar
               })}
             </tr>
           ))}
-        </tbody>
+        </m.tbody>
       </table>
     </div>
   );

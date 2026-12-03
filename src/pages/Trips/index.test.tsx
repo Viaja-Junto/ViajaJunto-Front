@@ -4,7 +4,13 @@ import { http, HttpResponse } from 'msw/http';
 import { Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Trips from '@/pages/Trips';
-import { buildTrip, buildTripPage } from '@/test/fixtures';
+import {
+  buildDestination,
+  buildTrip,
+  buildTripDestination,
+  buildTripDestinationPage,
+  buildTripPage,
+} from '@/test/fixtures';
 import { renderWithProviders } from '@/test/render';
 import { apiUrl, server } from '@/test/server';
 import { startSession } from '@/test/session';
@@ -243,5 +249,56 @@ describe('Trips: nova viagem', () => {
     expect(within(dialog).getByRole('textbox', { name: 'Nome da viagem' })).toHaveValue('');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Fechar' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+});
+
+describe('Trips: capas', () => {
+  it('mostra as fotos das paradas empilhadas e a rota, e abre a viagem pelo cartão', async () => {
+    useTripsHandler(
+      buildTripPage([
+        buildTrip(),
+        buildTrip({ id: 'trip-2', name: 'Fim de semana no Rio', status: 'COMPLETED' }),
+        buildTrip({ id: 'trip-3', name: 'Mochilão', startDate: null, endDate: null }),
+      ])
+    );
+    const destinations = [
+      buildDestination({ id: 'poa', name: 'Porto Alegre', photoUrl: 'https://fotos/poa.jpg' }),
+      buildDestination({ id: 'gramado', name: 'Gramado', photoUrl: 'https://fotos/gramado.jpg' }),
+      buildDestination({ id: 'rio', name: 'Rio de Janeiro', photoUrl: null }),
+    ];
+    server.use(
+      http.get(apiUrl('/trip-destinations'), () =>
+        HttpResponse.json(
+          buildTripDestinationPage([
+            buildTripDestination({ id: 's1', tripId: 'trip-1', destinationId: 'poa' }),
+            buildTripDestination({ id: 's2', tripId: 'trip-1', destinationId: 'gramado' }),
+            buildTripDestination({ id: 's3', tripId: 'trip-2', destinationId: 'rio' }),
+          ])
+        )
+      ),
+      http.get(apiUrl('/destinations/:id'), ({ params }) =>
+        HttpResponse.json(destinations.find((destination) => destination.id === params.id))
+      )
+    );
+    const { container } = renderTrips();
+
+    const sul = await findRow('Férias no Sul');
+    expect(await within(sul).findByText('Porto Alegre → Gramado')).toBeInTheDocument();
+    expect(within(sul).getByRole('link', { name: 'Férias no Sul' })).toHaveAttribute(
+      'href',
+      '/viagens/trip-1'
+    );
+    // Duas fotos, a primeira parada por cima (desenhada por último).
+    const photos = [...sul.querySelectorAll('img')].map((img) => img.getAttribute('src'));
+    expect(photos).toEqual(['https://fotos/gramado.jpg', 'https://fotos/poa.jpg']);
+
+    const rio = await findRow('Fim de semana no Rio');
+    expect(within(rio).getByText('Rio de Janeiro')).toBeInTheDocument();
+    expect(rio.querySelector('img')).toBeNull();
+
+    const empty = await findRow('Mochilão');
+    expect(within(empty).getByText('Roteiro em aberto')).toBeInTheDocument();
+    expect(within(empty).getByText('Sem paradas ainda')).toBeInTheDocument();
+    expect(container.querySelectorAll('img')).toHaveLength(2);
   });
 });

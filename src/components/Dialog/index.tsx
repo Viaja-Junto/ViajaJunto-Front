@@ -14,7 +14,7 @@ interface DialogProps {
 
 /**
  * Diálogo do DS sobre o `<dialog>` nativo: o navegador prende o foco dentro, fecha no Esc e
- * escurece o fundo. Também fecha no botão "Fechar".
+ * escurece o fundo. Também fecha no botão "Fechar" e no clique no fundo.
  */
 function Dialog({ open, onClose, title, description, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -32,6 +32,41 @@ function Dialog({ open, onClose, title, description, children }: DialogProps) {
       dialog.close();
     }
   }, [open]);
+
+  // Clique no fundo escurecido fecha. Só conta se o clique começou e terminou no fundo (arrastar
+  // para selecionar texto e soltar fora não fecha) e se não havia lista ou calendário aberto:
+  // nesse caso, o clique fora fecha só eles.
+  useEffect(() => {
+    const element = ref.current;
+
+    if (!element) {
+      return undefined;
+    }
+
+    // Constante já sem `null`, para as funções abaixo.
+    const dialog: HTMLDialogElement = element;
+    let pressedOnBackdrop = false;
+
+    function handlePointerDown(event: PointerEvent) {
+      pressedOnBackdrop = event.target === dialog && dialog.querySelector('[popover]') === null;
+    }
+
+    function handleClick(event: MouseEvent) {
+      if (pressedOnBackdrop && event.target === dialog) {
+        onClose();
+      }
+
+      pressedOnBackdrop = false;
+    }
+
+    dialog.addEventListener('pointerdown', handlePointerDown);
+    dialog.addEventListener('click', handleClick);
+
+    return () => {
+      dialog.removeEventListener('pointerdown', handlePointerDown);
+      dialog.removeEventListener('click', handleClick);
+    };
+  }, [onClose]);
 
   return (
     <m.dialog

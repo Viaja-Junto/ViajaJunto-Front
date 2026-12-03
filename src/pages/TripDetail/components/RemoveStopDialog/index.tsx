@@ -6,15 +6,14 @@ import { getErrorMessage } from '@/utils/errorMessage';
 import type { ItineraryStop } from '@/utils/itinerary';
 
 interface RemoveStopDialogProps {
-  tripId: string;
   /** Parada a remover; `null` fecha o diálogo. */
   item: ItineraryStop | null;
   onClose: () => void;
 }
 
 /** Confirma antes de remover: as atividades da parada saem junto. */
-function RemoveStopDialog({ tripId, item, onClose }: RemoveStopDialogProps) {
-  const remove = useDeleteTripDestination(tripId);
+function RemoveStopDialog({ item, onClose }: RemoveStopDialogProps) {
+  const remove = useDeleteTripDestination();
   const name = item?.destination.name ?? '';
 
   function handleClose() {

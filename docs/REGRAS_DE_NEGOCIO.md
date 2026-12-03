@@ -32,6 +32,7 @@ Regras de produto que o front impõe ou exibe. O contrato da API (rotas, payload
 - O filtro por status (Todas, Planejando, Confirmadas, Concluídas) fica na URL (`?status=`). Status inválido na URL mostra todas.
 - Viagem em planejamento com data de ida mostra a contagem: "Planejando, faltam N dias", "falta 1 dia" ou "começa hoje". É contada em dias a partir de hoje (fuso da pessoa); sem data, ou com a ida já passada, mostra só "Planejando".
 - Na lista, o papel aparece ao lado das datas: "você pode editar" (`EDITOR`) e "só leitura" (`VIEWER`). O dono não leva rótulo.
+- Na lista, cada viagem mostra as fotos das primeiras paradas (até 3) e a rota pelos nomes das paradas, na ordem do roteiro. Viagem sem paradas mostra "Roteiro em aberto".
 - Viagem sem datas mostra "Sem data"; com uma só, "A partir de …" ou "Até …".
 - As datas da viagem vêm da API à meia-noite UTC e são mostradas em UTC, para não mudarem de dia por causa do fuso.
 - Nova viagem: nome de 2 a 120 caracteres, ida e volta opcionais (a volta não pode ser antes da ida) e moeda padrão Real (BRL). Datas e moeda podem mudar depois.

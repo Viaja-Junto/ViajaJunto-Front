@@ -1,5 +1,8 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { ChevronLeft } from 'lucide-react';
+import * as m from 'motion/react-m';
+import { fade } from '@/animations/presets';
 import { buttonClasses } from '@/components/Button/styles';
 import Container from '@/components/Container';
 import EmptyState from '@/components/EmptyState';
@@ -22,6 +25,8 @@ interface TripDetailContentProps {
 
 function TripDetailContent({ tripId }: TripDetailContentProps) {
   const trip = useTrip(tripId);
+  // Depois do skeleton, o topo aparece com fade; vindo do cache, direto.
+  const [animateEntrance] = useState(trip.isPending);
 
   if (trip.isPending) {
     return (
@@ -51,7 +56,9 @@ function TripDetailContent({ tripId }: TripDetailContentProps) {
   return (
     <>
       <title>{pageTitle(trip.data.name)}</title>
-      <TripHeader trip={trip.data} />
+      <m.div variants={fade} initial={animateEntrance ? 'hidden' : false} animate="visible">
+        <TripHeader trip={trip.data} />
+      </m.div>
       <Itinerary trip={trip.data} />
     </>
   );

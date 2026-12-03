@@ -85,7 +85,7 @@ docs/REGRAS_DE_NEGOCIO.md
   - **Erro**: `ErrorState`, que traduz o `ApiError` e oferece "Tentar de novo" com `retrying={isFetching}`.
 - **Animações** (Motion: `import * as m from 'motion/react-m'` e use `m.div`, `m.ul`…, nunca `motion.*`, que traz a biblioteca inteira; o `MotionProvider` já está no app):
   - Use os presets de `@/animations/presets`, nunca durações e curvas soltas: `fadeRise` (aparece subindo 8px), `staggerList` (40ms entre itens), `EASE` e `DURATION*` (espelham `--vj-ease` e `--vj-duration*`).
-  - **Onde**: entrada de listas que acabaram de carregar (só se passaram pelo skeleton; vindas do cache, aparecem direto), fade das fotos ao carregar (o `PlacePhoto` já faz), reveal único do título da página e transições de estado (abrir diálogo, toast, trocar aba).
+  - **Onde**: entrada de listas que acabaram de carregar (só se passaram pelo skeleton; vindas do cache, aparecem direto) ou que trocaram de filtro (trocar de filtro é trocar de aba: os cartões entram de novo), fade das fotos ao carregar (o `PlacePhoto` já faz), reveal único do título da página e transições de estado (abrir diálogo, toast, trocar aba).
   - **Como**: curto (140–240ms) e com pouco deslocamento. Movimento serve para orientar, não para enfeitar.
   - **Não faça**: mola que quica, parallax, scroll-jacking, entrada em cada elemento da tela, contadores girando, brilho ou degradê animado decorativo. É o que dá cara de IA.
   - `prefers-reduced-motion` é respeitado pelo `MotionProvider` (`reducedMotion="user"`). Em CSS, use `motion-reduce:`.

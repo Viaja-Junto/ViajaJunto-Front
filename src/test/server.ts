@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw/http';
 import { setupServer } from 'msw/node';
 import { API_URL } from '@/services/api';
-import { buildDestination, buildTouristSpot } from '@/test/fixtures';
+import { buildDestination, buildTouristSpot, buildTripDestinationPage } from '@/test/fixtures';
 
 /** Caminho completo da API, para usar nos handlers: apiUrl('/destinations/top'). */
 function apiUrl(path: string) {
@@ -28,6 +28,8 @@ const handlers = [
       buildTouristSpot({ id: 'spot-2', name: 'Usina do Gasômetro', category: 'HISTORICAL' }),
     ])
   ),
+  // Capas da lista de viagens: sem paradas, a não ser que o teste diga outra coisa.
+  http.get(apiUrl('/trip-destinations'), () => HttpResponse.json(buildTripDestinationPage([]))),
 ];
 
 const server = setupServer(...handlers);

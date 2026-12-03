@@ -7,13 +7,16 @@ import { buttonClasses } from '@/components/Button/styles';
 import EmptyState from '@/components/EmptyState';
 import ErrorState from '@/components/ErrorState';
 import { ROUTES } from '@/constants/routes';
-import TripRow from '@/pages/Trips/components/TripRow';
-import TripRowSkeleton from '@/pages/Trips/components/TripRowSkeleton';
+import TripCard from '@/pages/Trips/components/TripCard';
+import TripCardSkeleton from '@/pages/Trips/components/TripCardSkeleton';
+import { useTripCovers } from '@/pages/Trips/hooks/useTripCovers';
 import { useTrips } from '@/services/trips/queries';
 import type { TripStatus } from '@/services/trips/types';
 import { STATUS_FILTER_LABELS } from '@/utils/tripLabels';
 
-const LIST_CLASSES = 'm-0 flex list-none flex-col divide-y divide-outline p-0';
+/** Uma coluna no celular, duas no tablet e três no desktop (como os cartões do Descobrir). */
+const LIST_CLASSES =
+  'm-0 grid list-none grid-cols-1 gap-x-gutter gap-y-xl p-0 sm:grid-cols-2 lg:grid-cols-3';
 const SKELETON_ROWS = 3;
 
 interface TripListProps {
@@ -21,12 +24,17 @@ interface TripListProps {
   onCreate: () => void;
 }
 
+interface TripListRootProps extends TripListProps {
+  /** Anima a entrada mesmo vindo do cache (a pessoa trocou de filtro). */
+  animate?: boolean;
+}
+
 function TripListSkeleton() {
   return (
     <ul className={LIST_CLASSES} aria-busy="true" aria-label="Carregando viagens">
       {Array.from({ length: SKELETON_ROWS }, (_, index) => (
         <li key={index}>
-          <TripRowSkeleton />
+          <TripCardSkeleton />
         </li>
       ))}
     </ul>
@@ -48,6 +56,7 @@ function TripListContent({ status, onCreate, query }: TripListContentProps) {
     fetchNextPage,
     isFetchingNextPage,
   } = query;
+  const covers = useTripCovers();
 
   if (isError) {
     return <ErrorState error={error} onRetry={() => refetch()} retrying={isFetching} />;
@@ -78,7 +87,11 @@ function TripListContent({ status, onCreate, query }: TripListContentProps) {
       <m.ul className={`${LIST_CLASSES} w-full`} variants={staggerList}>
         {trips.map((trip) => (
           <m.li key={trip.id} variants={fadeRise}>
-            <TripRow trip={trip} />
+            <TripCard
+              trip={trip}
+              cover={covers.covers.get(trip.id)}
+              coverPending={covers.isPending}
+            />
           </m.li>
         ))}
       </m.ul>
@@ -92,14 +105,14 @@ function TripListContent({ status, onCreate, query }: TripListContentProps) {
 }
 
 /**
- * Lista com os estados de carregando, erro e vazio. O que vem depois do skeleton aparece com um
- * fade (e a lista assenta item a item); vindo do cache, aparece direto. A página troca o `key`
- * a cada filtro, então cada filtro decide isso de novo.
+ * Lista com os estados de carregando, erro e vazio. O que vem depois do skeleton, ou de uma troca
+ * de filtro, aparece com um fade e os cartões entram um a um; na primeira visita vinda do cache,
+ * aparece direto. A página troca o `key` a cada filtro, então cada filtro decide isso de novo.
  */
-function TripList({ status, onCreate }: TripListProps) {
+function TripList({ status, onCreate, animate = false }: TripListRootProps) {
   // Um só observador da query: um segundo, montado depois do erro, refaria a busca na montagem.
   const query = useTrips(status);
-  const [animateEntrance] = useState(query.isPending);
+  const [animateEntrance] = useState(query.isPending || animate);
 
   if (query.isPending) {
     return <TripListSkeleton />;

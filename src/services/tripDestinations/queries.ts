@@ -12,6 +12,8 @@ const ITINERARY_LIMIT = 100;
 const tripDestinationKeys = {
   all: ['trip-destinations'] as const,
   list: (tripId: string) => [...tripDestinationKeys.all, 'list', tripId] as const,
+  /** Paradas de todas as viagens (capas da lista de viagens). */
+  mine: () => [...tripDestinationKeys.all, 'mine'] as const,
 };
 
 /** Roteiro da viagem: as paradas, na ordem que a API devolve. */
@@ -23,22 +25,34 @@ function useTripDestinations(tripId: string) {
   });
 }
 
+/**
+ * Paradas de todas as viagens de quem está logado, numa chamada só (para as capas da lista).
+ * Pega até `ITINERARY_LIMIT`: a capa só usa as primeiras paradas de cada viagem.
+ */
+function useMyTripDestinations() {
+  return useQuery({
+    queryKey: tripDestinationKeys.mine(),
+    queryFn: ({ signal }) => listTripDestinations({ limit: ITINERARY_LIMIT }, signal),
+    select: (page) => page.data,
+  });
+}
+
 function useCreateTripDestination() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (body: CreateTripDestinationBody) => createTripDestination(body),
-    onSuccess: (_stop, body) =>
-      queryClient.invalidateQueries({ queryKey: tripDestinationKeys.list(body.tripId) }),
+    // O roteiro da viagem e as capas da lista.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: tripDestinationKeys.all }),
   });
 }
 
-function useDeleteTripDestination(tripId: string) {
+function useDeleteTripDestination() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: deleteTripDestination,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: tripDestinationKeys.list(tripId) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: tripDestinationKeys.all }),
   });
 }
 
@@ -47,5 +61,6 @@ export {
   tripDestinationKeys,
   useCreateTripDestination,
   useDeleteTripDestination,
+  useMyTripDestinations,
   useTripDestinations,
 };
