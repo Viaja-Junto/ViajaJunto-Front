@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router';
+import googleIcon from '@/assets/google.svg';
 import Button from '@/components/Button';
 import { env } from '@/constants/env';
 import { REDIRECT_PARAM } from '@/constants/routes';
@@ -20,7 +21,9 @@ function GoogleSignInButton() {
   }
 
   return (
-    <Button variant="soft" onClick={handleClick}>
+    <Button variant="soft" onClick={handleClick} className="w-full">
+      {/* Logo oficial do Google, com as cores da marca (exceção às cores do DS). */}
+      <img src={googleIcon} alt="" aria-hidden width={18} height={18} className="size-4.5" />
       Continuar com Google
     </Button>
   );
