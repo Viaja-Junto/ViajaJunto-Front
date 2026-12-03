@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router';
 import { Search as SearchIcon } from 'lucide-react';
 import BackLink from '@/components/BackLink';
 import Container from '@/components/Container';
@@ -10,6 +11,7 @@ import { destinationCategorySchema } from '@/services/destinations/schemas';
 import { spotCategorySchema } from '@/services/touristSpots/schemas';
 import { cn } from '@/utils/cn';
 import { pageTitle } from '@/utils/pageTitle';
+import { searchNonce } from '@/utils/search';
 
 const KINDS: { value: SearchKind; label: string }[] = [
   { value: 'destinos', label: 'Destinos' },
@@ -52,7 +54,7 @@ function PillGroup({ legend, options, value, onChange }: PillGroupProps) {
 }
 
 /** Busca de destinos e pontos turísticos pelo nome, com filtro de categoria. Tudo fica na URL. */
-function Search() {
+function SearchContent() {
   const search = useSearchParamsState();
   const categories =
     search.kind === 'pontos'
@@ -115,6 +117,12 @@ function Search() {
       )}
     </Container>
   );
+}
+
+/** A busca da barra do topo recomeça a tela com o termo novo, mesmo com ela já aberta. */
+function Search() {
+  const { state } = useLocation();
+  return <SearchContent key={searchNonce(state)} />;
 }
 
 export default Search;
