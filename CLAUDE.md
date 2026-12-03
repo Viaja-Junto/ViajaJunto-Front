@@ -92,10 +92,16 @@ npm run build
 
 ## Git
 
-- Nunca commite direto na `main`.
+- **Fluxo**: `<tipo>/<descricao>` → PR para `staging` (squash) → PR `staging` → `main` (merge commit).
+  - `staging` é a branch default e de integração. Toda branch sai dela e volta para ela.
+  - `main` é a versão estável e só recebe PR vindo da `staging`.
+  - Nunca commite direto na `main` nem na `staging`. As duas são protegidas: exigem PR, 1 aprovação e os checks verdes.
 - **Branch**: `<tipo>/<descricao-em-portugues>`, ex.: `feat/tela-viagens`, `fix/redirect-login`.
 - **Commit**: Conventional Commits em português, no imperativo e em minúsculas, ex.: `feat: adiciona listagem de viagens`. Tipos: `feat`, `fix`, `refactor`, `style`, `chore`, `docs`, `test`, `perf`, `ci`, `build`.
-- **PR**: draft, título `feat: Tela de viagens`, corpo pelo `.github/pull_request_template.md`. O CI (`.github/workflows/ci.yml`) roda typecheck, lint, format:check e build.
+- **PR**: draft, base `staging`, título `feat: Tela de viagens`, corpo pelo `.github/pull_request_template.md`. O título vira a mensagem do commit no squash, por isso o CI valida o formato.
+- **Checks** (obrigatórios para o merge):
+  - `.github/workflows/ci.yml`: lint e formatação, typecheck, build, `npm audit` (falha em vulnerabilidade alta ou crítica) e SonarQube (quality gate do SonarCloud, configurado em `sonar-project.properties`)
+  - `.github/workflows/pr-rules.yml`: título do PR em Conventional Commits e, na `main`, origem `staging`
 - **Comandos do Claude**: `/commit` e `/pr` (em `.claude/commands/`).
 
 ## Próximos padrões (a definir quando chegarmos lá)
