@@ -36,6 +36,7 @@ Regras de produto que o front impõe ou exibe. O contrato da API (rotas, payload
 - As datas da viagem vêm da API à meia-noite UTC e são mostradas em UTC, para não mudarem de dia por causa do fuso.
 - Nova viagem: nome de 2 a 120 caracteres, ida e volta opcionais (a volta não pode ser antes da ida) e moeda padrão Real (BRL). Datas e moeda podem mudar depois.
 - Ao criar uma viagem, a lista volta para "Todas", para a nova aparecer.
+- Ida e volta são escolhidas num calendário só: escolhida a ida, ele segue para a volta e marca os dias entre as duas. Escolher a volta antes da ida faz desse dia a nova ida; escolher a ida depois da volta apaga a volta.
 
 ## Roteiro e atividades
 

@@ -16,10 +16,22 @@ const RISE = 8;
 
 const BASE_TRANSITION: Transition = { duration: DURATION, ease: EASE };
 
+/**
+ * Curva simétrica para o que só muda de opacidade. A `EASE` chega a 75% em 50ms: boa para
+ * movimento, mas num fade sozinho o conteúdo parece "brotar".
+ */
+const EASE_FADE = [0.4, 0, 0.2, 1] as const;
+
 /** Entrada única de um bloco: aparece e sobe poucos pixels. */
 const fadeRise: Variants = {
   hidden: { opacity: 0, y: RISE },
   visible: { opacity: 1, y: 0, transition: BASE_TRANSITION },
+};
+
+/** Só aparece, sem se mexer: troca do skeleton pelo conteúdo e o que abre de um campo. */
+const fade: Variants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: DURATION, ease: EASE_FADE } },
 };
 
 /** Container de lista: só escalona os filhos. */
@@ -28,4 +40,15 @@ const staggerList: Variants = {
   visible: { transition: { staggerChildren: STAGGER } },
 };
 
-export { BASE_TRANSITION, DURATION, DURATION_FAST, EASE, fadeRise, RISE, STAGGER, staggerList };
+export {
+  BASE_TRANSITION,
+  DURATION,
+  DURATION_FAST,
+  EASE,
+  EASE_FADE,
+  fade,
+  fadeRise,
+  RISE,
+  STAGGER,
+  staggerList,
+};

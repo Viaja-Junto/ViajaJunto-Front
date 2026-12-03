@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import * as m from 'motion/react-m';
-import { fadeRise, staggerList } from '@/animations/presets';
+import { fade, fadeRise, staggerList } from '@/animations/presets';
 import Button from '@/components/Button';
 import { buttonClasses } from '@/components/Button/styles';
 import EmptyState from '@/components/EmptyState';
@@ -21,10 +21,25 @@ interface TripListProps {
   onCreate: () => void;
 }
 
-function TripList({ status, onCreate }: TripListProps) {
+function TripListSkeleton() {
+  return (
+    <ul className={LIST_CLASSES} aria-busy="true" aria-label="Carregando viagens">
+      {Array.from({ length: SKELETON_ROWS }, (_, index) => (
+        <li key={index}>
+          <TripRowSkeleton />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+interface TripListContentProps extends TripListProps {
+  query: ReturnType<typeof useTrips>;
+}
+
+function TripListContent({ status, onCreate, query }: TripListContentProps) {
   const {
     data,
-    isPending,
     isError,
     error,
     refetch,
@@ -32,27 +47,15 @@ function TripList({ status, onCreate }: TripListProps) {
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
-  } = useTrips(status);
-  // Só anima a entrada se a lista passou pelo carregamento; vinda do cache, aparece direto.
-  const [animateEntrance] = useState(isPending);
-
-  if (isPending) {
-    return (
-      <ul className={LIST_CLASSES} aria-busy="true" aria-label="Carregando viagens">
-        {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-          <li key={index}>
-            <TripRowSkeleton />
-          </li>
-        ))}
-      </ul>
-    );
-  }
+  } = query;
 
   if (isError) {
     return <ErrorState error={error} onRetry={() => refetch()} retrying={isFetching} />;
   }
 
-  if (data.trips.length === 0) {
+  const trips = data?.trips ?? [];
+
+  if (trips.length === 0) {
     return status ? (
       <EmptyState
         message={`Nenhuma viagem em "${STATUS_FILTER_LABELS[status]}".`}
@@ -72,13 +75,8 @@ function TripList({ status, onCreate }: TripListProps) {
 
   return (
     <div className="flex flex-col items-start gap-lg">
-      <m.ul
-        className={`${LIST_CLASSES} w-full`}
-        variants={staggerList}
-        initial={animateEntrance ? 'hidden' : false}
-        animate="visible"
-      >
-        {data.trips.map((trip) => (
+      <m.ul className={`${LIST_CLASSES} w-full`} variants={staggerList}>
+        {trips.map((trip) => (
           <m.li key={trip.id} variants={fadeRise}>
             <TripRow trip={trip} />
           </m.li>
@@ -90,6 +88,27 @@ function TripList({ status, onCreate }: TripListProps) {
         </Button>
       )}
     </div>
+  );
+}
+
+/**
+ * Lista com os estados de carregando, erro e vazio. O que vem depois do skeleton aparece com um
+ * fade (e a lista assenta item a item); vindo do cache, aparece direto. A página troca o `key`
+ * a cada filtro, então cada filtro decide isso de novo.
+ */
+function TripList({ status, onCreate }: TripListProps) {
+  // Um só observador da query: um segundo, montado depois do erro, refaria a busca na montagem.
+  const query = useTrips(status);
+  const [animateEntrance] = useState(query.isPending);
+
+  if (query.isPending) {
+    return <TripListSkeleton />;
+  }
+
+  return (
+    <m.div variants={fade} initial={animateEntrance ? 'hidden' : false} animate="visible">
+      <TripListContent status={status} onCreate={onCreate} query={query} />
+    </m.div>
   );
 }
 

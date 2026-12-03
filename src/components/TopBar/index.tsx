@@ -29,6 +29,7 @@ function TopBar() {
               key={to}
               to={to}
               end
+              draggable={false}
               className={({ isActive }) =>
                 cn(
                   'rounded-full px-3.5 py-2.5 text-on-surface-muted no-underline transition-colors duration-(--vj-duration-fast) type-label hover:bg-surface-sunken hover:text-on-surface',

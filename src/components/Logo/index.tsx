@@ -5,6 +5,7 @@ function Logo() {
   return (
     <Link
       to={ROUTES.home}
+      draggable={false}
       aria-label="ViajaJunto, página inicial"
       className="inline-flex items-center gap-2 rounded-full text-lg leading-none font-semibold tracking-headline-md text-on-surface no-underline"
     >

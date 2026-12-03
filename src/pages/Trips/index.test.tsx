@@ -158,21 +158,16 @@ describe('Trips: nova viagem', () => {
     return screen.getByRole('dialog', { name: 'Nova viagem' });
   }
 
-  it('valida o nome e as datas antes de enviar', async () => {
+  it('valida o nome antes de enviar', async () => {
     useTripsHandler(buildTripPage([buildTrip()]));
     renderTrips();
     const dialog = await openDialog();
 
-    await userEvent.type(within(dialog).getByLabelText('Ida'), '2026-12-20');
-    await userEvent.type(within(dialog).getByLabelText('Volta'), '2026-12-10');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Criar viagem' }));
 
     expect(
       within(dialog).getByRole('textbox', { name: 'Nome da viagem' })
     ).toHaveAccessibleDescription(/pelo menos 2 letras/);
-    expect(within(dialog).getByLabelText('Volta')).toHaveAccessibleDescription(
-      'A volta não pode ser antes da ida.'
-    );
   });
 
   it('cria a viagem, fecha o diálogo e atualiza a lista', async () => {
@@ -197,14 +192,20 @@ describe('Trips: nova viagem', () => {
       within(dialog).getByRole('textbox', { name: 'Nome da viagem' }),
       'Carnaval em Salvador'
     );
-    await userEvent.type(within(dialog).getByLabelText('Ida'), '2027-02-12');
-    await userEvent.selectOptions(within(dialog).getByRole('combobox', { name: 'Moeda' }), 'USD');
+    await userEvent.click(within(dialog).getByRole('button', { name: /^Ida/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Próximo mês' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Próximo mês' }));
+    await userEvent.click(screen.getByRole('button', { name: /12 de fevereiro de 2027/ }));
+    await userEvent.click(screen.getByRole('button', { name: /17 de fevereiro de 2027/ }));
+    await userEvent.click(within(dialog).getByRole('combobox', { name: 'Moeda' }));
+    await userEvent.click(screen.getByRole('option', { name: /Dólar/ }));
     await userEvent.click(within(dialog).getByRole('button', { name: 'Criar viagem' }));
 
     expect(await screen.findByText('Carnaval em Salvador')).toBeInTheDocument();
     expect(body).toEqual({
       name: 'Carnaval em Salvador',
       startDate: '2027-02-12',
+      endDate: '2027-02-17',
       currency: 'USD',
     });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

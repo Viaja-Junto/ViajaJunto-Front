@@ -13,6 +13,15 @@ HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
   this.dispatchEvent(new Event('close'));
 };
 
+// O jsdom esconde o [popover] mas não implementa a Popover API: mostrar e esconder pelo estilo.
+HTMLElement.prototype.showPopover = function showPopover(this: HTMLElement) {
+  this.style.display = 'block';
+};
+HTMLElement.prototype.hidePopover = function hidePopover(this: HTMLElement) {
+  this.style.display = 'none';
+};
+Element.prototype.scrollIntoView = function scrollIntoView() {};
+
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 
 afterEach(() => {

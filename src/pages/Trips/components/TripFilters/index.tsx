@@ -33,6 +33,7 @@ function TripFilters({ status }: TripFiltersProps) {
                   filter.status ? `${ROUTES.trips}?${STATUS_PARAM}=${filter.status}` : ROUTES.trips
                 }
                 aria-current={active ? 'page' : undefined}
+                draggable={false}
                 className={cn(
                   'flex h-9.5 items-center rounded-full px-4 whitespace-nowrap text-on-surface-muted no-underline transition-colors duration-(--vj-duration-fast) type-label hover:text-on-surface',
                   active && 'bg-surface-raised text-on-surface'

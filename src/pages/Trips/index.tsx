@@ -32,7 +32,7 @@ function Trips() {
         </Button>
       </header>
       <TripFilters status={status} />
-      <TripList status={status} onCreate={() => setCreating(true)} />
+      <TripList key={status ?? 'all'} status={status} onCreate={() => setCreating(true)} />
       <CreateTripDialog
         open={creating}
         onClose={() => setCreating(false)}

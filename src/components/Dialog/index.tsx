@@ -34,20 +34,19 @@ function Dialog({ open, onClose, title, description, children }: DialogProps) {
   }, [open]);
 
   return (
-    <dialog
+    <m.dialog
       ref={ref}
+      variants={fadeRise}
+      initial="hidden"
+      animate={open ? 'visible' : 'hidden'}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onClose={onClose}
       className="m-auto w-[calc(100%-2rem)] max-w-[28rem] rounded-xl bg-surface-raised p-0 text-on-surface shadow-float backdrop:bg-primary/40 backdrop:backdrop-blur-sm"
     >
+      {/* A animação fica no <dialog>: subir o conteúdo por dentro dele criava rolagem interna. */}
       {open && (
-        <m.div
-          variants={fadeRise}
-          initial="hidden"
-          animate="visible"
-          className="flex flex-col gap-lg p-lg sm:p-7"
-        >
+        <div className="flex flex-col gap-lg p-lg sm:p-7">
           <header className="flex items-start justify-between gap-md">
             <div className="flex flex-col gap-xs">
               <h2 id={titleId} className="m-0 type-headline-md">
@@ -69,9 +68,9 @@ function Dialog({ open, onClose, title, description, children }: DialogProps) {
             </button>
           </header>
           {children}
-        </m.div>
+        </div>
       )}
-    </dialog>
+    </m.dialog>
   );
 }
 
