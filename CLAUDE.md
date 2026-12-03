@@ -141,6 +141,9 @@ docs/REGRAS_DE_NEGOCIO.md
 
 ## Rotas e páginas
 
+- **Navegação do topo**: Descobrir, Viagens e Favoritos, nessa ordem. O Descobrir vem primeiro por ser a porta de entrada (decisão nossa; o `DESIGN.md` dizia Viagens primeiro). No celular, Favoritos fica no menu da conta.
+- **Abas na URL**: tela com abas guarda a aba na URL (`?aba=`). Abrindo já numa aba (F5 ou link), a página rola suave até as abas quando os dados chegam (`useScrollToTabs`).
+
 - Paths em `constants/routes.ts`. Rotas em `src/router.tsx`.
 - **Lazy**: toda página nova entra com `lazyPage(() => import('@/pages/<Tela>'))` e vira um arquivo no build. A Home é a exceção, porque é a porta de entrada. Enquanto a próxima página baixa, a atual fica na tela com a barra `NavigationProgress` no topo.
 - **Erro**: o `RouteError` é o Error Boundary das rotas. Erro de uma página mantém o topo na tela; erro ao baixar o código de uma página (deploy novo com a aba aberta) pede para recarregar.

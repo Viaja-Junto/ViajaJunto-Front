@@ -30,5 +30,5 @@ function tabSearch(tab: TripTab) {
   return tab === 'roteiro' ? '' : `?${TAB_PARAM}=${tab}`;
 }
 
-export { TAB_LABELS, TABS, tabSearch, useTripTab };
+export { TAB_LABELS, TAB_PARAM, TABS, tabSearch, useTripTab };
 export type { TripTab };

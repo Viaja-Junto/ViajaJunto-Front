@@ -260,6 +260,23 @@ describe('TripDetail: galeria, jornada e abas', () => {
   });
 });
 
+describe('TripDetail: aberta numa aba', () => {
+  it('rola até as abas quando abre com ?aba=', async () => {
+    useApi();
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    renderWithProviders(
+      <Routes>
+        <Route path="/viagens/:tripId" element={<TripDetail />} />
+      </Routes>,
+      { route: '/viagens/trip-1?aba=orcamento' }
+    );
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Orçamento' })).toBeInTheDocument();
+    await waitFor(() => expect(scrollTo).toHaveBeenCalled());
+    scrollTo.mockRestore();
+  });
+});
+
 describe('TripDetail: nova parada', () => {
   async function openDialog() {
     await userEvent.click(await screen.findByRole('button', { name: 'Nova parada' }));

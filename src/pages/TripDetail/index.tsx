@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Link, useParams } from 'react-router';
 import * as m from 'motion/react-m';
 import { fade } from '@/animations/presets';
@@ -17,6 +18,7 @@ import ExpensesTab from '@/pages/TripDetail/components/ExpensesTab';
 import TripPeople from '@/pages/TripDetail/components/TripPeople';
 import TripTabs from '@/pages/TripDetail/components/TripTabs';
 import { ApiError } from '@/services/api';
+import { useScrollToTabs } from '@/pages/TripDetail/hooks/useScrollToTabs';
 import { useTripTab, type TripTab } from '@/pages/TripDetail/hooks/useTripTab';
 import { useTrip } from '@/services/trips/queries';
 import type { Trip } from '@/services/trips/types';
@@ -62,6 +64,8 @@ function TripSidebar({ trip, tab }: TabContentProps) {
 function TripDetailContent({ tripId }: TripDetailContentProps) {
   const trip = useTrip(tripId);
   const tab = useTripTab();
+  const sectionsRef = useRef<HTMLDivElement>(null);
+  useScrollToTabs(trip.isSuccess, sectionsRef);
 
   if (trip.isError) {
     // 404: a viagem não existe, foi apagada ou a pessoa não participa dela.
@@ -91,7 +95,8 @@ function TripDetailContent({ tripId }: TripDetailContentProps) {
       )}
       {/* O roteiro é buscado junto com a viagem: a galeria não espera por ela. */}
       <TripHero tripId={tripId} />
-      <div className="flex flex-col">
+      {/* A margem de cima deixa as abas abaixo da barra fixa do topo ao rolar até aqui. */}
+      <div ref={sectionsRef} className="flex scroll-mt-17 flex-col">
         <TripTabs active={tab} />
         {/* Conteúdo e lateral (DS): o roteiro e "Quem vai", que desce para baixo no celular. */}
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-2xl lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:gap-xl">

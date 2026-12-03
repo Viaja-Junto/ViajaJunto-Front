@@ -16,10 +16,13 @@ interface NavItem {
 }
 
 const PUBLIC_NAV: NavItem[] = [{ to: ROUTES.home, label: 'Descobrir' }];
-/** Ordem do DS: Viagens, Descobrir, Favoritos. "Viagens" e "Favoritos" só aparecem para quem entrou. */
+/**
+ * Descobrir, Viagens, Favoritos: o Descobrir é a porta de entrada (decisão nossa; o DS dizia
+ * Viagens primeiro). "Viagens" e "Favoritos" só aparecem para quem entrou.
+ */
 const SIGNED_IN_NAV: NavItem[] = [
-  { to: ROUTES.trips, label: 'Viagens' },
   ...PUBLIC_NAV,
+  { to: ROUTES.trips, label: 'Viagens' },
   // No celular fica no menu da conta, para caber o sino.
   { to: ROUTES.favorites, label: 'Favoritos', className: 'hidden sm:inline-flex' },
 ];
