@@ -15,6 +15,7 @@ import {
   useUnreadCount,
 } from '@/services/notifications/queries';
 import type { AppNotification } from '@/services/notifications/types';
+import StateNote from '@/components/StateNote';
 
 /** Acima disso, o número do sino vira "9+". */
 const BADGE_MAX = 9;
@@ -41,16 +42,14 @@ function NotificationList({ onOpen }: NotificationListProps) {
 
   if (isError) {
     return (
-      <p className="m-0 p-sm text-on-surface-muted type-body-sm">
+      <StateNote className="p-sm type-body-sm">
         Não foi possível carregar as notificações.
-      </p>
+      </StateNote>
     );
   }
 
   if (data.length === 0) {
-    return (
-      <p className="m-0 p-sm text-on-surface-muted type-body-sm">Nenhuma notificação por aqui.</p>
-    );
+    return <StateNote className="p-sm type-body-sm">Nenhuma notificação por aqui.</StateNote>;
   }
 
   return (

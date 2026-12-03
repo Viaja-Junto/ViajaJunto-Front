@@ -77,6 +77,20 @@
   }
 }
 
+/*
+ * Skeleton entra com um fade depois de um instante: se os dados chegam rápido, ele nem pisca, e a
+ * troca para o conteúdo (ou para o vazio) não dá um tranco.
+ */
+@theme {
+  --animate-skeleton-in: skeleton-in var(--vj-duration) ease-out 120ms backwards;
+
+  @keyframes skeleton-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
 /* Barra de navegação (NavigationProgress): um terço da largura cruzando a tela. */
 @theme {
   --animate-progress: progress 1.2s var(--vj-ease) infinite;

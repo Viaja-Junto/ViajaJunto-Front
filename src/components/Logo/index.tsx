@@ -9,16 +9,18 @@ function Logo() {
       aria-label="ViajaJunto, página inicial"
       className="inline-flex items-center gap-2 rounded-full text-lg leading-none font-semibold tracking-headline-md text-on-surface no-underline"
     >
-      <svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true">
+      {/* O mesmo desenho do ícone da aba (public/favicon.svg). */}
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" className="shrink-0">
+        <rect width="32" height="32" rx="9" fill="var(--vj-accent)" />
         <path
-          d="M3 14 C 8 2, 15 16, 23 4"
+          d="M8.5 22.5 C 11 12, 21 20, 23.5 9.5"
           fill="none"
-          stroke="var(--vj-ink)"
-          strokeWidth="2.4"
+          stroke="var(--vj-surface-raised)"
+          strokeWidth="3.4"
           strokeLinecap="round"
         />
-        <circle cx="3" cy="14" r="2.6" fill="var(--vj-accent)" />
-        <circle cx="23" cy="4" r="2.6" fill="var(--vj-accent)" />
+        <circle cx="8.5" cy="22.5" r="3.6" fill="var(--vj-ink)" />
+        <circle cx="23.5" cy="9.5" r="3.6" fill="var(--vj-ink)" />
       </svg>
       {/* No celular só o símbolo, para caber a navegação; o nome fica no aria-label. */}
       <span className="hidden sm:inline">viajajunto</span>
