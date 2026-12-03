@@ -2,16 +2,26 @@ import { z } from 'zod';
 import { paginatedSchema } from '@/services/pagination/schemas';
 
 /** Uma avaliação de ponto turístico (`/reviews`). Uma por pessoa em cada ponto. */
-const spotReviewSchema = z.object({
-  id: z.string(),
-  userId: z.string(),
-  touristSpotId: z.string(),
-  rating: z.number().int().min(1).max(5),
-  comment: z.string().nullable(),
-  visitedAt: z.iso.date().nullable(),
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime(),
-});
+/**
+ * Avaliação de uma atividade do catálogo (`/reviews`), no formato das telas: o back chama a
+ * atividade de `activityId` e não guarda o dia da visita.
+ */
+const spotReviewSchema = z
+  .object({
+    id: z.string(),
+    userId: z.string(),
+    activityId: z.string(),
+    rating: z.number().int().min(1).max(5),
+    comment: z.string().nullable(),
+    createdAt: z.iso.datetime(),
+  })
+  .transform(({ activityId, createdAt, ...review }) => ({
+    ...review,
+    touristSpotId: activityId,
+    visitedAt: null as string | null,
+    createdAt,
+    updatedAt: createdAt,
+  }));
 
 const spotReviewPageSchema = paginatedSchema(spotReviewSchema);
 

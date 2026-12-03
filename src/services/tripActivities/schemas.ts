@@ -4,16 +4,24 @@ import { paginatedSchema } from '@/services/pagination/schemas';
 /** `PENDING` ainda está "em aberto"; `CONFIRMED` foi reservada ou combinada; `COMPLETED` aconteceu. */
 const activityStatusSchema = z.enum(['PENDING', 'CONFIRMED', 'COMPLETED']);
 
-/** Atividade de uma parada: a visita a um ponto turístico. GET/POST/PATCH /trip-activities */
-const tripActivitySchema = z.object({
-  id: z.string(),
-  tripDestinationId: z.string(),
-  touristSpotId: z.string(),
-  dateTime: z.iso.datetime().nullable(),
-  durationMinutes: z.number().int().nullable(),
-  expectedCost: z.number().nullable(),
-  status: activityStatusSchema,
-});
+/**
+ * Atividade de uma parada: uma atividade do catálogo agendada. GET/POST/PATCH /trip-activities.
+ * O back chama a atividade de `activityCatalogId`; as telas usam `touristSpotId`.
+ */
+const tripActivitySchema = z
+  .object({
+    id: z.string(),
+    tripDestinationId: z.string(),
+    activityCatalogId: z.string(),
+    dateTime: z.iso.datetime().nullable(),
+    durationMinutes: z.number().int().nullable(),
+    expectedCost: z.number().nullable(),
+    status: activityStatusSchema,
+  })
+  .transform(({ activityCatalogId, ...activity }) => ({
+    ...activity,
+    touristSpotId: activityCatalogId,
+  }));
 
 const tripActivityPageSchema = paginatedSchema(tripActivitySchema);
 

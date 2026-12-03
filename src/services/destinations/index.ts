@@ -9,7 +9,7 @@ import {
 import type { SearchDestinationsQuery } from '@/services/destinations/types';
 
 function getTopDestinations(query: TopQuery = {}, signal?: AbortSignal) {
-  return api.get('/destinations/top', {
+  return api.get('/destination-catalog/top', {
     schema: destinationListSchema,
     params: { limit: query.limit },
     signal,
@@ -18,17 +18,20 @@ function getTopDestinations(query: TopQuery = {}, signal?: AbortSignal) {
 
 /** Um destino publicado. */
 function getDestination(id: string, signal?: AbortSignal) {
-  return api.get(`/destinations/${encodeURIComponent(id)}`, { schema: destinationSchema, signal });
+  return api.get(`/destination-catalog/${encodeURIComponent(id)}`, {
+    schema: destinationSchema,
+    signal,
+  });
 }
 
 /** Destinos publicados cujo nome contém `q`, em ordem alfabética. */
 function searchDestinations(query: SearchDestinationsQuery, signal?: AbortSignal) {
-  return api.get('/destinations', { schema: destinationPageSchema, params: query, signal });
+  return api.get('/destination-catalog', { schema: destinationPageSchema, params: query, signal });
 }
 
 /** Página do destino: os dados e as avaliações mais recentes. Público. */
 function getDestinationDetails(id: string, signal?: AbortSignal) {
-  return api.get(`/destinations/${encodeURIComponent(id)}/details`, {
+  return api.get(`/destination-catalog/${encodeURIComponent(id)}/details`, {
     schema: destinationDetailsSchema,
     signal,
   });

@@ -1,13 +1,11 @@
 import { useRef, useState } from 'react';
 import {
-  Castle,
-  Landmark,
+  BedDouble,
+  Bus,
+  Compass,
   MoreHorizontal,
   Receipt,
-  Ticket,
-  TreePine,
-  Trees,
-  Waves,
+  UtensilsCrossed,
   type LucideIcon,
 } from 'lucide-react';
 import Button from '@/components/Button';
@@ -21,13 +19,10 @@ import { formatMoney } from '@/utils/money';
 import { toast, toastError } from '@/stores/useToastStore';
 
 const CATEGORY_ICONS: Record<SpotCategory, LucideIcon> = {
-  NATURE: Trees,
-  BEACH: Waves,
-  PARK: TreePine,
-  MUSEUM: Landmark,
-  MONUMENT: Landmark,
-  HISTORICAL: Castle,
-  ENTERTAINMENT: Ticket,
+  TOUR: Compass,
+  FOOD: UtensilsCrossed,
+  LODGING: BedDouble,
+  TRANSPORT: Bus,
   OTHER: Receipt,
 };
 

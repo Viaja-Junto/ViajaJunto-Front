@@ -8,14 +8,12 @@ const DESTINATION_CATEGORY_LABEL: Record<DestinationCategory, string> = {
   CULTURAL: 'Cultural',
 };
 
+/** Tipos de atividade do catálogo do back. */
 const SPOT_CATEGORY_LABEL: Record<SpotCategory, string> = {
-  NATURE: 'Natureza',
-  BEACH: 'Praia',
-  PARK: 'Parque',
-  MUSEUM: 'Museu',
-  MONUMENT: 'Monumento',
-  HISTORICAL: 'Histórico',
-  ENTERTAINMENT: 'Entretenimento',
+  TOUR: 'Passeio',
+  FOOD: 'Comida',
+  LODGING: 'Hospedagem',
+  TRANSPORT: 'Transporte',
   OTHER: 'Outros',
 };
 

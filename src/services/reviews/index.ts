@@ -16,20 +16,28 @@ import type {
 /** O máximo por página da API. */
 const REVIEWS_LIMIT = 100;
 
-/** A avaliação de uma pessoa num ponto (no máximo uma, pela regra da API). */
-function getUserSpotReview(touristSpotId: string, userId: string, signal?: AbortSignal) {
-  return api.get('/reviews', {
+/**
+ * A avaliação de uma pessoa numa atividade (no máximo uma). O back só filtra por atividade, então
+ * a avaliação da pessoa é procurada na lista.
+ */
+async function getUserSpotReview(touristSpotId: string, userId: string, signal?: AbortSignal) {
+  const page = await api.get('/reviews', {
     schema: spotReviewPageSchema,
-    params: { touristSpotId, userId, limit: 1 },
+    params: { activityId: touristSpotId, limit: REVIEWS_LIMIT },
     signal,
+  });
+  return { ...page, data: page.data.filter((review) => review.userId === userId) };
+}
+
+/** O back não guarda o dia da visita: ele não vai no corpo. */
+function createSpotReview({ touristSpotId, visitedAt: _visitedAt, ...body }: CreateSpotReviewBody) {
+  return api.post('/reviews', {
+    schema: spotReviewSchema,
+    body: { ...body, activityId: touristSpotId },
   });
 }
 
-function createSpotReview(body: CreateSpotReviewBody) {
-  return api.post('/reviews', { schema: spotReviewSchema, body });
-}
-
-function updateSpotReview(id: string, body: SpotReviewBody) {
+function updateSpotReview(id: string, { visitedAt: _visitedAt, ...body }: SpotReviewBody) {
   return api.patch(`/reviews/${encodeURIComponent(id)}`, { schema: spotReviewSchema, body });
 }
 

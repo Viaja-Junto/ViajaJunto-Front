@@ -4,21 +4,14 @@ import Dialog from '@/components/Dialog';
 import FormAlert from '@/components/FormAlert';
 import SelectField from '@/components/SelectField';
 import TextField from '@/components/TextField';
-import { SPOT_CATEGORY_LABEL } from '@/constants/categories';
 import ExactSplitFields from '@/pages/TripDetail/components/ExpenseDialog/components/ExactSplitFields';
 import SplitTypeField from '@/pages/TripDetail/components/ExpenseDialog/components/SplitTypeField';
 import { useExpenseForm } from '@/pages/TripDetail/components/ExpenseDialog/hooks/useExpenseForm';
 import PeoplePicker from '@/pages/TripDetail/components/PeoplePicker';
-import { spotCategorySchema } from '@/services/touristSpots/schemas';
 import type { TripExpense } from '@/services/tripExpenses/types';
 import type { Trip } from '@/services/trips/types';
 import { stayDayOptions, withCurrentOption } from '@/utils/activities';
 import type { TripPerson } from '@/utils/tripPeople';
-
-const CATEGORIES = spotCategorySchema.options.map((category) => ({
-  value: category,
-  label: SPOT_CATEGORY_LABEL[category],
-}));
 
 interface ExpenseFormProps {
   trip: Trip;
@@ -37,10 +30,7 @@ function ExpenseForm({ trip, people, expense, onClose }: ExpenseFormProps) {
     expense,
     onSaved: onClose,
   });
-  // A API não apaga a categoria nem o dia de uma despesa: na edição, "sem" só aparece se já era.
-  const categoryOptions = expense?.category
-    ? CATEGORIES
-    : [{ value: '', label: 'Sem categoria' }, ...CATEGORIES];
+  // A API não apaga o dia de uma despesa: na edição, "sem dia" só aparece se já era.
   const noDay = expense?.spentOn ? [] : [{ value: '', label: 'Sem dia' }];
   const { errors } = form.formState;
   const splitType = useWatch({ control: form.control, name: 'splitType' });
@@ -103,21 +93,6 @@ function ExpenseForm({ trip, people, expense, onClose }: ExpenseFormProps) {
             )}
           />
         )}
-        <Controller
-          control={form.control}
-          name="category"
-          render={({ field }) => (
-            <SelectField
-              label="Categoria"
-              hint="Opcional; compara com o orçamento."
-              options={categoryOptions}
-              placeholder="Sem categoria"
-              value={field.value}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-            />
-          )}
-        />
       </div>
       <Controller
         control={form.control}

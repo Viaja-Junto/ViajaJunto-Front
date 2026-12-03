@@ -30,7 +30,19 @@ const latestReviewSchema = z.object({
   createdAt: z.iso.datetime(),
 });
 
+/**
+ * O back dos colegas (viaja-junto.server) não modera o catálogo: só admin cadastra, e tudo que
+ * existe está publicado. Estes valores preenchem os campos de moderação que as telas esperam.
+ */
+const PUBLISHED = {
+  status: 'APPROVED' as const,
+  rejectionReason: null,
+  createdBy: null,
+  reviewedAt: null,
+};
+
 export {
+  PUBLISHED,
   latestReviewSchema,
   catalogStatusSchema,
   moderatedSchema,

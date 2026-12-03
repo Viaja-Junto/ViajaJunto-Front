@@ -3,7 +3,6 @@ import type { TopQuery } from '@/services/catalog/types';
 import type { SearchSpotsQuery } from '@/services/touristSpots/types';
 import {
   touristSpotDetailsSchema,
-  touristSpotListSchema,
   touristSpotPageSchema,
   touristSpotSchema,
 } from '@/services/touristSpots/schemas';
@@ -11,39 +10,48 @@ import {
 /** O máximo por página da API. */
 const SPOTS_LIMIT = 100;
 
-function getTopTouristSpots(query: TopQuery = {}, signal?: AbortSignal) {
-  return api.get('/tourist-spots/top', {
-    schema: touristSpotListSchema,
-    params: { limit: query.limit },
+/** Catálogo de atividades do back (o front chama de "pontos turísticos"). */
+const CATALOG = '/activity-catalog';
+
+/** As mais bem avaliadas: o back não tem `/top`, então ordena o catálogo pela nota. */
+async function getTopTouristSpots(query: TopQuery = {}, signal?: AbortSignal) {
+  const page = await api.get(CATALOG, {
+    schema: touristSpotPageSchema,
+    params: { sort: 'rating', limit: query.limit },
     signal,
   });
+  return page.data;
 }
 
-/** Um ponto turístico publicado. */
+/** Uma atividade do catálogo. */
 function getTouristSpot(id: string, signal?: AbortSignal) {
-  return api.get(`/tourist-spots/${encodeURIComponent(id)}`, { schema: touristSpotSchema, signal });
+  return api.get(`${CATALOG}/${encodeURIComponent(id)}`, { schema: touristSpotSchema, signal });
 }
 
-/** Pontos publicados de um destino, por nome (para escolher a atividade de uma parada). */
+/** Atividades de um destino, por nome (para escolher a atividade de uma parada). */
 function listDestinationSpots(destinationId: string, signal?: AbortSignal) {
-  return api.get('/tourist-spots', {
+  return api.get(CATALOG, {
     schema: touristSpotPageSchema,
     params: { destinationId, sort: 'name', limit: SPOTS_LIMIT },
     signal,
   });
 }
 
-/** Página do ponto: os dados e as avaliações mais recentes. Público. */
+/** Página da atividade: os dados e as avaliações mais recentes. Público. */
 function getTouristSpotDetails(id: string, signal?: AbortSignal) {
-  return api.get(`/tourist-spots/${encodeURIComponent(id)}/details`, {
+  return api.get(`${CATALOG}/${encodeURIComponent(id)}/details`, {
     schema: touristSpotDetailsSchema,
     signal,
   });
 }
 
-/** Busca de pontos publicados (nome, categoria e ordem). */
-function searchTouristSpots(query: SearchSpotsQuery, signal?: AbortSignal) {
-  return api.get('/tourist-spots', { schema: touristSpotPageSchema, params: query, signal });
+/** Busca no catálogo de atividades (nome, tipo e ordem). O filtro de tipo se chama `type`. */
+function searchTouristSpots({ category, ...query }: SearchSpotsQuery, signal?: AbortSignal) {
+  return api.get(CATALOG, {
+    schema: touristSpotPageSchema,
+    params: { ...query, type: category },
+    signal,
+  });
 }
 
 export {

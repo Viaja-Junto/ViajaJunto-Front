@@ -1,4 +1,4 @@
-import { ROUTES, tripPath } from '@/constants/routes';
+import { tripPath } from '@/constants/routes';
 import type { AppNotification } from '@/services/notifications/types';
 import { formatMoney } from '@/utils/money';
 
@@ -113,12 +113,9 @@ function formatRelativeTime(iso: string, now = new Date()) {
  * Para onde a notificação leva: a viagem, ou "Minhas sugestões" nas de moderação. `null` quando
  * não há para onde ir.
  */
-function notificationTarget({ tripId, type }: AppNotification) {
-  if (tripId) {
-    return tripPath(tripId);
-  }
-
-  return type.startsWith('SUBMISSION_') ? ROUTES.mySubmissions : null;
+function notificationTarget({ tripId }: AppNotification) {
+  // O back dos colegas não tem sugestões de lugar: notificação sem viagem não leva a lugar nenhum.
+  return tripId ? tripPath(tripId) : null;
 }
 
 export { formatRelativeTime, notificationMessage, notificationTarget };

@@ -19,8 +19,11 @@ function listTripDestinations(query: ListTripDestinationsQuery, signal?: AbortSi
   });
 }
 
-function createTripDestination(body: CreateTripDestinationBody) {
-  return api.post('/trip-destinations', { schema: tripDestinationSchema, body });
+function createTripDestination({ destinationId, ...body }: CreateTripDestinationBody) {
+  return api.post('/trip-destinations', {
+    schema: tripDestinationSchema,
+    body: { ...body, destinationCatalogId: destinationId },
+  });
 }
 
 /** Muda as datas ou a anotação da parada. */

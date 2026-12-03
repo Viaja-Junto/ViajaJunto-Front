@@ -37,10 +37,7 @@ const routes: RouteObject[] = [
           {
             // Só para quem não entrou. Quem já entrou vai para a rota de volta.
             Component: GuestOnly,
-            children: [
-              { path: ROUTES.login, ...lazyPage(() => import('@/pages/Login')) },
-              { path: ROUTES.register, ...lazyPage(() => import('@/pages/Register')) },
-            ],
+            children: [{ path: ROUTES.login, ...lazyPage(() => import('@/pages/Login')) }],
           },
           { path: ROUTES.search, ...lazyPage(() => import('@/pages/Search')) },
           { path: ROUTES.destination, ...lazyPage(() => import('@/pages/DestinationDetail')) },
@@ -51,11 +48,7 @@ const routes: RouteObject[] = [
             Component: RequireAuth,
             children: [
               { path: ROUTES.trips, ...lazyPage(() => import('@/pages/Trips')) },
-              { path: ROUTES.suggest, ...lazyPage(() => import('@/pages/Suggest')) },
-              { path: ROUTES.mySubmissions, ...lazyPage(() => import('@/pages/MySubmissions')) },
-              { path: ROUTES.moderation, ...lazyPage(() => import('@/pages/Moderation')) },
               { path: ROUTES.profile, ...lazyPage(() => import('@/pages/Profile')) },
-              { path: ROUTES.favorites, ...lazyPage(() => import('@/pages/Favorites')) },
               { path: ROUTES.notifications, ...lazyPage(() => import('@/pages/Notifications')) },
               { path: ROUTES.joinTrip, ...lazyPage(() => import('@/pages/JoinTrip')) },
               { path: ROUTES.trip, ...lazyPage(() => import('@/pages/TripDetail')) },

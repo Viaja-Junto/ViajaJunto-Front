@@ -2,16 +2,25 @@ import { z } from 'zod';
 import { paginatedSchema } from '@/services/pagination/schemas';
 import { optionalDateField } from '@/services/trips/schemas';
 
-/** Parada do roteiro. GET /trip-destinations, POST /trip-destinations */
-const tripDestinationSchema = z.object({
-  id: z.string(),
-  tripId: z.string(),
-  destinationId: z.string(),
-  arrival: z.iso.datetime().nullable(),
-  departure: z.iso.datetime().nullable(),
-  description: z.string().nullable(),
-  order: z.number().int().nullable(),
-});
+/**
+ * Parada do roteiro. GET /trip-destinations, POST /trip-destinations. O back chama o destino de
+ * `destinationCatalogId`; as telas usam `destinationId`.
+ */
+const tripDestinationSchema = z
+  .object({
+    id: z.string(),
+    tripId: z.string(),
+    destinationCatalogId: z.string(),
+    arrival: z.iso.datetime().nullable(),
+    departure: z.iso.datetime().nullable(),
+    description: z.string().nullable().optional(),
+    order: z.number().int().nullable(),
+  })
+  .transform(({ destinationCatalogId, description, ...stop }) => ({
+    ...stop,
+    destinationId: destinationCatalogId,
+    description: description ?? null,
+  }));
 
 const tripDestinationPageSchema = paginatedSchema(tripDestinationSchema);
 

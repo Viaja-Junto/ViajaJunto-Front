@@ -12,9 +12,32 @@ function getUser(id: string, signal?: AbortSignal) {
 
 const userPageSchema = paginatedSchema(currentUserSchema);
 
-/** Busca contas pelo nome ou e-mail (para convidar alguém para a viagem). */
-function searchUsers(q: string, limit: number, signal?: AbortSignal) {
-  return api.get('/users', { schema: userPageSchema, params: { q, limit }, signal });
+/** O máximo por página da API. */
+const USERS_LIMIT = 100;
+
+/**
+ * Busca contas pelo nome ou e-mail (para convidar alguém para a viagem). O back dos colegas lista
+ * as contas sem filtro, então a busca é feita aqui, sem diferenciar maiúsculas e acentos.
+ */
+async function searchUsers(q: string, limit: number, signal?: AbortSignal) {
+  const page = await api.get('/users', {
+    schema: userPageSchema,
+    params: { limit: USERS_LIMIT },
+    signal,
+  });
+  const term = normalize(q);
+  const data = page.data
+    .filter((user) => normalize(`${user.name} ${user.email}`).includes(term))
+    .slice(0, limit);
+  return { ...page, data };
+}
+
+function normalize(text: string) {
+  return text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .trim();
 }
 
 /** Muda o nome ou o e-mail da própria conta. */
