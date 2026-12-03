@@ -52,6 +52,7 @@ Regras de produto que o front impõe ou exibe. O contrato da API (rotas, payload
 - Ao criar uma viagem, a lista volta para "Todas", para a nova aparecer.
 - Ida e volta são escolhidas num calendário só: escolhida a ida, ele segue para a volta e marca os dias entre as duas. Escolher a volta antes da ida faz desse dia a nova ida; escolher a ida depois da volta apaga a volta.
 - A página da viagem (`/viagens/:id`) só abre para quem é membro. Para os outros (ou se ela foi apagada), a API responde 404 e a tela diz que não encontrou a viagem.
+- Qualquer membro baixa a viagem para a agenda ("Adicionar à agenda", arquivo `.ics` com as paradas e as atividades com data). Baixar de novo atualiza os eventos, sem duplicar.
 - A página da viagem tem as abas Roteiro, Despesas, Orçamento e Pessoas, guardadas na URL (`?aba=`).
 - Só o dono edita a viagem (nome, descrição, datas, status e moeda) e a apaga. Apagar pede confirmação, some com tudo da viagem para todo mundo e leva para "Suas viagens".
 - A página da viagem mostra uma galeria com as fotos dos destinos do roteiro (até 3, na ordem, sem repetir destino) e a rota com os km em linha reta entre as paradas. Sem paradas, nem a galeria nem a rota aparecem. Durante a viagem, a parada do dia (hoje entre a chegada e a saída) mostra "Você está aqui".

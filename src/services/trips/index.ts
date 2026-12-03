@@ -31,6 +31,15 @@ function deleteTrip(tripId: string) {
   return api.delete(`/trips/${encodeURIComponent(tripId)}`, { schema: z.undefined() });
 }
 
+/** A viagem como agenda (`.ics`): paradas e atividades com data. Qualquer membro baixa. */
+function getTripCalendar(tripId: string) {
+  return api.get(`/trips/${encodeURIComponent(tripId)}/calendar.ics`, {
+    schema: z.string(),
+    raw: true,
+    headers: { Accept: 'text/calendar' },
+  });
+}
+
 /** Código de convite da viagem (só o dono). */
 function getInviteCode(tripId: string, signal?: AbortSignal) {
   return api.get(`/trips/${encodeURIComponent(tripId)}/invite-code`, {
@@ -56,6 +65,7 @@ export {
   deleteTrip,
   getInviteCode,
   getTrip,
+  getTripCalendar,
   joinTrip,
   listTrips,
   regenerateInviteCode,

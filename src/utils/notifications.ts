@@ -19,6 +19,12 @@ const STATUS_TEXT: Record<string, string> = {
   COMPLETED: 'Concluída',
 };
 
+/** Nome do lugar sugerido, entre aspas e com espaço no fim (ou nada, se não veio). */
+function quotedPlace(payload: Payload) {
+  const name = text(payload, 'subjectName') ?? text(payload, 'name');
+  return name ? `“${name}” ` : '';
+}
+
 type Builder = (who: string, trip: string, payload: Payload) => string;
 
 /** Frase de cada tipo. A API manda os dados (nomes, valores), e o texto é montado aqui, em pt-BR. */
@@ -56,11 +62,10 @@ const MESSAGES: Record<string, Builder> = {
     return `${who} registrou ${what}${value} em ${trip}.`;
   },
   SUBMISSION_APPROVED: (_who, _trip, payload) =>
-    `Sua sugestão ${text(payload, 'name') ? `“${text(payload, 'name')}” ` : ''}foi aprovada e já está no Descobrir.`,
+    `Sua sugestão ${quotedPlace(payload)}foi aprovada e já está no Descobrir.`,
   SUBMISSION_REJECTED: (_who, _trip, payload) => {
     const reason = text(payload, 'reason') ?? text(payload, 'rejectionReason');
-    const name = text(payload, 'name');
-    return `Sua sugestão ${name ? `“${name}” ` : ''}foi recusada${reason ? `: ${reason}` : '.'}`;
+    return `Sua sugestão ${quotedPlace(payload)}foi recusada${reason ? `: ${reason}` : '.'}`;
   },
 };
 
