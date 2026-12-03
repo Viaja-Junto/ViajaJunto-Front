@@ -1,0 +1,115 @@
+import { useRef, useState } from 'react';
+import {
+  Castle,
+  Landmark,
+  MoreHorizontal,
+  Receipt,
+  Ticket,
+  TreePine,
+  Trees,
+  Waves,
+  type LucideIcon,
+} from 'lucide-react';
+import Button from '@/components/Button';
+import Popover from '@/components/Popover';
+import { SPOT_CATEGORY_LABEL } from '@/constants/categories';
+import type { SpotCategory } from '@/services/touristSpots/types';
+import { useDeleteTripExpense } from '@/services/tripExpenses/queries';
+import type { TripExpense } from '@/services/tripExpenses/types';
+import { formatMoney } from '@/utils/money';
+
+const CATEGORY_ICONS: Record<SpotCategory, LucideIcon> = {
+  NATURE: Trees,
+  BEACH: Waves,
+  PARK: TreePine,
+  MUSEUM: Landmark,
+  MONUMENT: Landmark,
+  HISTORICAL: Castle,
+  ENTERTAINMENT: Ticket,
+  OTHER: Receipt,
+};
+
+interface ExpenseRowProps {
+  expense: TripExpense;
+  currency: string;
+  /** Nome de cada pessoa da viagem, por id. */
+  names: Map<string, string>;
+  canEdit: boolean;
+}
+
+/** "Dividido entre 3 pessoas", "Só para Ana" ou "Valores diferentes por pessoa". */
+function splitLabel(expense: TripExpense, names: Map<string, string>) {
+  if (expense.splitType === 'EXACT') {
+    return 'valores diferentes por pessoa';
+  }
+
+  if (expense.shares.length === 1) {
+    return `só para ${names.get(expense.shares[0]?.userId ?? '') ?? 'uma pessoa'}`;
+  }
+
+  return `dividido entre ${expense.shares.length} pessoas`;
+}
+
+/** Despesa (DS `row`): categoria, descrição, quem pagou e como dividiu, e o valor à direita. */
+function ExpenseRow({ expense, currency, names, canEdit }: ExpenseRowProps) {
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const remove = useDeleteTripExpense();
+  const Icon = expense.category ? CATEGORY_ICONS[expense.category] : Receipt;
+  const payer = names.get(expense.payerId) ?? 'Alguém';
+
+  return (
+    <div className="flex items-center gap-md px-sm py-3">
+      <span
+        aria-hidden
+        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface text-on-surface-muted"
+      >
+        <Icon size={18} strokeWidth={1.75} />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <h4 className="m-0 truncate type-title">{expense.description}</h4>
+        <p className="m-0 text-on-surface-muted type-body-sm">
+          {`${payer} pagou, ${splitLabel(expense, names)}`}
+          {expense.category && (
+            <span className="sr-only">{`, ${SPOT_CATEGORY_LABEL[expense.category]}`}</span>
+          )}
+        </p>
+      </div>
+      <span className="shrink-0 type-number">{formatMoney(expense.amount, currency)}</span>
+      {canEdit && (
+        <>
+          <Button
+            ref={triggerRef}
+            variant="ghost"
+            loading={remove.isPending}
+            aria-label={`Ações de ${expense.description}`}
+            aria-expanded={open}
+            onClick={() => setOpen((current) => !current)}
+            className="-mr-1 size-10 shrink-0 p-0 text-on-surface-muted"
+          >
+            <MoreHorizontal size={18} strokeWidth={1.75} aria-hidden />
+          </Button>
+          <Popover
+            open={open}
+            onClose={() => setOpen(false)}
+            anchorRef={triggerRef}
+            className="w-56"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                remove.mutate(expense.id);
+              }}
+              className="flex h-11 w-full cursor-pointer items-center rounded-sm px-sm text-left text-error type-body hover:bg-surface-sunken"
+            >
+              Remover despesa
+            </button>
+          </Popover>
+        </>
+      )}
+    </div>
+  );
+}
+
+export default ExpenseRow;

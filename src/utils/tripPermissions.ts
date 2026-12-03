@@ -1,8 +1,8 @@
 import type { TripRole } from '@/services/trips/types';
 
-/** Dono e editor mexem no roteiro, nas atividades e no orçamento. Quem só lê (`VIEWER`) não. */
-function canEditItinerary(role: TripRole) {
+/** Dono e editor mexem no roteiro, nas atividades, no orçamento e nas despesas. Quem só lê (`VIEWER`) não. */
+function canEditTrip(role: TripRole) {
   return role !== 'VIEWER';
 }
 
-export { canEditItinerary };
+export { canEditTrip };

@@ -3,6 +3,8 @@ import type { Destination } from '@/services/destinations/types';
 import type { TripDestination, TripDestinationPage } from '@/services/tripDestinations/types';
 import type { TripMember, TripMemberPage } from '@/services/tripMembers/types';
 import type { TripActivity, TripActivityPage } from '@/services/tripActivities/types';
+import type { BudgetSummary } from '@/services/budgets/types';
+import type { ExpenseBalance, TripExpense } from '@/services/tripExpenses/types';
 import type { Trip, TripPage } from '@/services/trips/types';
 import type { TouristSpot } from '@/services/touristSpots/types';
 
@@ -186,8 +188,64 @@ function buildTripActivityPage(activities: TripActivity[]): TripActivityPage {
   };
 }
 
+function buildBudgetSummary(overrides: Partial<BudgetSummary> = {}): BudgetSummary {
+  return {
+    currency: 'BRL',
+    totalValue: null,
+    planned: 0,
+    remaining: null,
+    overBudget: false,
+    spent: 0,
+    remainingAfterSpent: null,
+    activityCount: 0,
+    unpricedActivities: 0,
+    byCategory: [],
+    ...overrides,
+  };
+}
+
+function buildTripExpense(overrides: Partial<TripExpense> = {}): TripExpense {
+  return {
+    id: 'expense-1',
+    tripId: 'trip-1',
+    payerId: 'user-1',
+    amount: 100,
+    description: 'Jantar',
+    category: null,
+    spentOn: null,
+    splitType: 'EQUAL',
+    shares: [{ userId: 'user-1', amount: 100 }],
+    createdBy: 'user-1',
+    createdAt: '2026-11-10T12:00:00.000Z',
+    ...overrides,
+  };
+}
+
+function buildExpenseBalance(overrides: Partial<ExpenseBalance> = {}): ExpenseBalance {
+  return { currency: 'BRL', total: 0, balances: [], settlements: [], ...overrides };
+}
+
+/** Página paginada genérica (`{ data, meta }`) para os handlers. */
+function buildPage<Item>(data: Item[]) {
+  return {
+    data,
+    meta: {
+      page: 1,
+      limit: 100,
+      total: data.length,
+      totalPages: 1,
+      hasNext: false,
+      hasPrevious: false,
+    },
+  };
+}
+
 export {
   buildAccessToken,
+  buildBudgetSummary,
+  buildExpenseBalance,
+  buildPage,
+  buildTripExpense,
   buildCurrentUser,
   buildDestination,
   buildTouristSpot,

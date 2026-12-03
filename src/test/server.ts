@@ -2,7 +2,10 @@ import { http, HttpResponse } from 'msw/http';
 import { setupServer } from 'msw/node';
 import { API_URL } from '@/services/api';
 import {
+  buildBudgetSummary,
   buildCurrentUser,
+  buildExpenseBalance,
+  buildPage,
   buildDestination,
   buildTouristSpot,
   buildTripActivityPage,
@@ -39,6 +42,11 @@ const handlers = [
   http.get(apiUrl('/trip-destinations'), () => HttpResponse.json(buildTripDestinationPage([]))),
   // Viagem sem convidados; cada conta responde com o próprio id.
   http.get(apiUrl('/trip-members'), () => HttpResponse.json(buildTripMemberPage([]))),
+  // Viagem sem orçamento e sem despesas.
+  http.get(apiUrl('/trips/:id/budget/summary'), () => HttpResponse.json(buildBudgetSummary())),
+  http.get(apiUrl('/budgets'), () => HttpResponse.json(buildPage([]))),
+  http.get(apiUrl('/trip-expenses'), () => HttpResponse.json(buildPage([]))),
+  http.get(apiUrl('/trips/:id/expenses/balance'), () => HttpResponse.json(buildExpenseBalance())),
   // Paradas sem atividades.
   http.get(apiUrl('/trip-activities'), () => HttpResponse.json(buildTripActivityPage([]))),
   http.get(apiUrl('/users/:id'), ({ params }) =>

@@ -13,7 +13,7 @@ import StopCardSkeleton from '@/pages/TripDetail/components/StopCardSkeleton';
 import { useItinerary } from '@/hooks/useItinerary';
 import type { Trip } from '@/services/trips/types';
 import type { ItineraryStop } from '@/utils/itinerary';
-import { canEditItinerary } from '@/utils/tripPermissions';
+import { canEditTrip } from '@/utils/tripPermissions';
 
 const LIST_CLASSES = 'm-0 flex list-none flex-col gap-3.5 p-0';
 const SKELETON_STOPS = 2;
@@ -37,7 +37,7 @@ interface ItineraryHeadingProps {
 
 function ItineraryHeading({ onAdd }: ItineraryHeadingProps) {
   return (
-    <div className="flex min-h-11 items-center justify-between gap-md">
+    <div className="flex min-h-11 flex-wrap items-center justify-between gap-md">
       <h2 id="roteiro" className="m-0 type-headline-lg">
         Roteiro
       </h2>
@@ -60,7 +60,7 @@ function Itinerary({ trip }: ItineraryProps) {
   const query = useItinerary(trip.id);
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<ItineraryStop | null>(null);
-  const canEdit = canEditItinerary(trip.role);
+  const canEdit = canEditTrip(trip.role);
   const openAdd = canEdit ? () => setAdding(true) : undefined;
 
   function renderContent() {

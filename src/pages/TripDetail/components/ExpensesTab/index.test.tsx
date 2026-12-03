@@ -1,0 +1,205 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw/http';
+import { describe, expect, it } from 'vitest';
+import ExpensesTab from '@/pages/TripDetail/components/ExpensesTab';
+import type { TripExpense } from '@/services/tripExpenses/types';
+import {
+  buildCurrentUser,
+  buildExpenseBalance,
+  buildPage,
+  buildTrip,
+  buildTripExpense,
+  buildTripMember,
+  buildTripMemberPage,
+} from '@/test/fixtures';
+import { renderWithProviders } from '@/test/render';
+import { apiUrl, server } from '@/test/server';
+import { startSession } from '@/test/session';
+
+const NAMES: Record<string, string> = { dono: 'Viajante Demo', ana: 'Ana Souza' };
+const TRIP = buildTrip({ createdBy: 'dono' });
+
+const HOTEL = buildTripExpense({
+  id: 'hotel',
+  description: 'Hotel',
+  payerId: 'dono',
+  amount: 1200,
+  category: 'OTHER',
+  shares: [
+    { userId: 'dono', amount: 600 },
+    { userId: 'ana', amount: 600 },
+  ],
+});
+const JANTAR = buildTripExpense({
+  id: 'jantar',
+  description: 'Jantar',
+  payerId: 'ana',
+  amount: 240,
+  splitType: 'EXACT',
+  shares: [{ userId: 'dono', amount: 240 }],
+});
+
+const BALANCE = buildExpenseBalance({
+  total: 1440,
+  balances: [
+    { userId: 'dono', name: 'Viajante Demo', paid: 1200, owed: 840, net: 360 },
+    { userId: 'ana', name: 'Ana Souza', paid: 240, owed: 600, net: -360 },
+  ],
+  settlements: [
+    { from: 'ana', fromName: 'Ana Souza', to: 'dono', toName: 'Viajante Demo', amount: 360 },
+  ],
+});
+
+function useApi(expenses: TripExpense[] = [HOTEL, JANTAR], balance = BALANCE) {
+  const state = { expenses, balance };
+  server.use(
+    http.get(apiUrl('/auth/me'), () => HttpResponse.json(buildCurrentUser({ id: 'dono' }))),
+    http.get(apiUrl('/trip-members'), () =>
+      HttpResponse.json(buildTripMemberPage([buildTripMember({ userId: 'ana' })]))
+    ),
+    http.get(apiUrl('/users/:id'), ({ params }) =>
+      HttpResponse.json(buildCurrentUser({ id: String(params.id), name: NAMES[String(params.id)] }))
+    ),
+    http.get(apiUrl('/trip-expenses'), () => HttpResponse.json(buildPage(state.expenses))),
+    http.get(apiUrl('/trips/:id/expenses/balance'), () => HttpResponse.json(state.balance))
+  );
+  return state;
+}
+
+function renderTab(trip = TRIP) {
+  startSession();
+  return renderWithProviders(<ExpensesTab trip={trip} />);
+}
+
+describe('ExpensesTab', () => {
+  it('mostra o total, o seu saldo, as despesas e o acerto de contas', async () => {
+    useApi();
+    renderTab();
+
+    expect(await screen.findByText('Hotel')).toBeInTheDocument();
+    expect(screen.getByText('Total gasto pelo grupo')).toBeInTheDocument();
+    expect(screen.getByText(/R\$\s1\.440,00/)).toBeInTheDocument();
+    expect(screen.getByText('Você tem a receber')).toBeInTheDocument();
+    expect(screen.getByText('Viajante Demo pagou, dividido entre 2 pessoas')).toBeInTheDocument();
+    expect(screen.getByText('Ana Souza pagou, valores diferentes por pessoa')).toBeInTheDocument();
+
+    const settlements = screen.getByRole('region', { name: 'Acerto de contas' });
+    expect(within(settlements).getByText(/recebe R\$\s360,00/)).toBeInTheDocument();
+    expect(within(settlements).getByText(/deve R\$\s360,00/)).toBeInTheDocument();
+  });
+
+  it('mostra quando você deve, está quite ou ninguém deve nada', async () => {
+    useApi(
+      [],
+      buildExpenseBalance({
+        balances: [{ userId: 'dono', name: 'Viajante Demo', paid: 0, owed: 50, net: -50 }],
+      })
+    );
+    const { unmount } = renderTab();
+    expect(await screen.findByText('Você deve')).toBeInTheDocument();
+    expect(screen.getByText('Ninguém deve nada por enquanto.')).toBeInTheDocument();
+    unmount();
+
+    useApi(
+      [],
+      buildExpenseBalance({
+        balances: [{ userId: 'dono', name: 'Viajante Demo', paid: 0, owed: 0, net: 0 }],
+      })
+    );
+    renderTab();
+    expect(await screen.findByText('Você está quite')).toBeInTheDocument();
+    expect(screen.getByText('quite')).toBeInTheDocument();
+  });
+
+  it('adiciona uma despesa dividida entre as pessoas marcadas', async () => {
+    const api = useApi([]);
+    let body: unknown = null;
+    server.use(
+      http.post(apiUrl('/trip-expenses'), async ({ request }) => {
+        body = await request.json();
+        api.expenses = [buildTripExpense({ id: 'nova', description: 'Pedágio', payerId: 'dono' })];
+        return HttpResponse.json(api.expenses[0], { status: 201 });
+      })
+    );
+    renderTab();
+    await userEvent.click(await screen.findByRole('button', { name: 'Adicionar despesa' }));
+    const dialog = screen.getByRole('dialog', { name: 'Adicionar despesa' });
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Adicionar despesa' }));
+    expect(within(dialog).getByRole('textbox', { name: 'Descrição' })).toHaveAccessibleDescription(
+      /Diga para que foi/
+    );
+
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Descrição' }), 'Pedágio');
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Valor' }), '30,50');
+    await userEvent.click(within(dialog).getByRole('combobox', { name: 'Categoria' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Outros' }));
+    await userEvent.click(within(dialog).getByRole('combobox', { name: 'Dia' }));
+    await userEvent.click(screen.getByRole('option', { name: 'qui, 10 de dez' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Ana Souza' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Adicionar despesa' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(body).toEqual({
+      tripId: 'trip-1',
+      payerId: 'dono',
+      amount: 30.5,
+      description: 'Pedágio',
+      category: 'OTHER',
+      spentOn: '2026-12-10',
+      splitType: 'EQUAL',
+      participantIds: ['dono'],
+    });
+    expect(await screen.findByText('Pedágio')).toBeInTheDocument();
+  });
+
+  it('pede pelo menos uma pessoa para dividir', async () => {
+    useApi([]);
+    renderTab();
+    await userEvent.click(await screen.findByRole('button', { name: 'Adicionar despesa' }));
+    const dialog = screen.getByRole('dialog', { name: 'Adicionar despesa' });
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Viajante Demo (você)' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Ana Souza' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Adicionar despesa' }));
+    expect(
+      await within(dialog).findByText('Escolha pelo menos uma pessoa para dividir.')
+    ).toBeInTheDocument();
+  });
+
+  it('remove uma despesa pelo menu', async () => {
+    const api = useApi();
+    server.use(
+      http.delete(apiUrl('/trip-expenses/:id'), ({ params }) => {
+        api.expenses = api.expenses.filter((expense) => expense.id !== params.id);
+        return new HttpResponse(null, { status: 204 });
+      })
+    );
+    renderTab();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ações de Jantar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Remover despesa' }));
+    await waitFor(() => expect(screen.queryByText('Jantar')).not.toBeInTheDocument());
+  });
+
+  it('quem só acompanha não adiciona nem remove', async () => {
+    useApi();
+    renderTab(buildTrip({ createdBy: 'dono', role: 'VIEWER' }));
+
+    await screen.findByText('Hotel');
+    expect(screen.queryByRole('button', { name: 'Adicionar despesa' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Ações de/ })).not.toBeInTheDocument();
+  });
+
+  it('mostra o erro e tenta de novo', async () => {
+    useApi();
+    server.use(http.get(apiUrl('/trip-expenses'), () => new HttpResponse(null, { status: 500 })));
+    renderTab();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/servidor teve um problema/);
+    useApi();
+    await userEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+    expect(await screen.findByText('Hotel')).toBeInTheDocument();
+  });
+});

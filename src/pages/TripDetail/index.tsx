@@ -11,10 +11,16 @@ import Itinerary, { ItineraryLoading } from '@/pages/TripDetail/components/Itine
 import TripHeader from '@/pages/TripDetail/components/TripHeader';
 import TripHero from '@/pages/TripDetail/components/TripHero';
 import TripHeaderSkeleton from '@/pages/TripDetail/components/TripHeaderSkeleton';
+import BudgetSnapshot from '@/pages/TripDetail/components/BudgetSnapshot';
+import BudgetTab from '@/pages/TripDetail/components/BudgetTab';
+import ExpensesTab from '@/pages/TripDetail/components/ExpensesTab';
 import TripPeople from '@/pages/TripDetail/components/TripPeople';
 import TripTabs from '@/pages/TripDetail/components/TripTabs';
 import { ApiError } from '@/services/api';
+import { useTripTab, type TripTab } from '@/pages/TripDetail/hooks/useTripTab';
 import { useTrip } from '@/services/trips/queries';
+import type { Trip } from '@/services/trips/types';
+import { canEditTrip } from '@/utils/tripPermissions';
 import { pageTitle } from '@/utils/pageTitle';
 
 function isNotFound(error: unknown) {
@@ -25,8 +31,37 @@ interface TripDetailContentProps {
   tripId: string;
 }
 
+interface TabContentProps {
+  trip: Trip;
+  tab: TripTab;
+}
+
+/** O que cada aba mostra na coluna principal. */
+function TabContent({ trip, tab }: TabContentProps) {
+  if (tab === 'despesas') {
+    return <ExpensesTab trip={trip} />;
+  }
+
+  if (tab === 'orcamento') {
+    return <BudgetTab trip={trip} />;
+  }
+
+  return tab === 'pessoas' ? <TripPeople trip={trip} /> : <Itinerary trip={trip} />;
+}
+
+/** Lateral (DS): o orçamento e quem vai. A aba que já mostra uma delas não repete aqui. */
+function TripSidebar({ trip, tab }: TabContentProps) {
+  return (
+    <aside className="flex flex-col gap-xl lg:sticky lg:top-37">
+      {tab !== 'orcamento' && <BudgetSnapshot tripId={trip.id} canEdit={canEditTrip(trip.role)} />}
+      {tab !== 'pessoas' && <TripPeople trip={trip} />}
+    </aside>
+  );
+}
+
 function TripDetailContent({ tripId }: TripDetailContentProps) {
   const trip = useTrip(tripId);
+  const tab = useTripTab();
 
   if (trip.isError) {
     // 404: a viagem não existe, foi apagada ou a pessoa não participa dela.
@@ -57,15 +92,11 @@ function TripDetailContent({ tripId }: TripDetailContentProps) {
       {/* O roteiro é buscado junto com a viagem: a galeria não espera por ela. */}
       <TripHero tripId={tripId} />
       <div className="flex flex-col">
-        <TripTabs />
+        <TripTabs active={tab} />
         {/* Conteúdo e lateral (DS): o roteiro e "Quem vai", que desce para baixo no celular. */}
-        <div className="grid items-start gap-2xl lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:gap-xl">
-          {trip.isPending ? <ItineraryLoading /> : <Itinerary trip={trip.data} />}
-          {!trip.isPending && (
-            <aside className="lg:sticky lg:top-37">
-              <TripPeople trip={trip.data} />
-            </aside>
-          )}
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-2xl lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:gap-xl">
+          {trip.isPending ? <ItineraryLoading /> : <TabContent trip={trip.data} tab={tab} />}
+          {!trip.isPending && <TripSidebar trip={trip.data} tab={tab} />}
         </div>
       </div>
     </>

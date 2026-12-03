@@ -195,7 +195,24 @@ describe('TripDetail: galeria, jornada e abas', () => {
       'aria-current',
       'page'
     );
-    expect(within(tabs).getByText('Despesas')).toHaveAttribute('aria-disabled', 'true');
+
+    await userEvent.click(within(tabs).getByRole('link', { name: 'Despesas' }));
+    expect(within(tabs).getByRole('link', { name: 'Despesas' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    expect(await screen.findByRole('heading', { level: 2, name: 'Despesas' })).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        'Nenhuma despesa ainda. Quem pagar algo registra aqui, e a divisão sai sozinha.'
+      )
+    ).toBeInTheDocument();
+
+    await userEvent.click(within(tabs).getByRole('link', { name: 'Orçamento' }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Orçamento' })).toBeInTheDocument();
+
+    await userEvent.click(within(tabs).getByRole('link', { name: 'Pessoas' }));
+    expect(await screen.findByRole('heading', { level: 2, name: 'Quem vai' })).toBeInTheDocument();
   });
 
   it('sem fotos, a rota fica sem galeria; sem paradas, nem a rota aparece', async () => {
