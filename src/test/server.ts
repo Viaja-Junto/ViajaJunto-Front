@@ -47,6 +47,8 @@ const handlers = [
   http.get(apiUrl('/budgets'), () => HttpResponse.json(buildPage([]))),
   http.get(apiUrl('/trip-expenses'), () => HttpResponse.json(buildPage([]))),
   http.get(apiUrl('/trips/:id/expenses/balance'), () => HttpResponse.json(buildExpenseBalance())),
+  // Nenhuma notificação.
+  http.get(apiUrl('/notifications/unread-count'), () => HttpResponse.json({ unread: 0 })),
   // Nenhum favorito salvo.
   http.get(apiUrl('/favorites/ids'), () =>
     HttpResponse.json({ destinationIds: [], touristSpotIds: [] })

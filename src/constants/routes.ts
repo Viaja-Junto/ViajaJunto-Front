@@ -6,6 +6,7 @@ const ROUTES = {
   destination: '/destinos/:destinationId',
   spot: '/pontos/:spotId',
   favorites: '/favoritos',
+  profile: '/perfil',
   login: '/entrar',
   register: '/cadastro',
   /** Fixa no back (`AUTH_REDIRECT_URL`): volta do login com Google. */

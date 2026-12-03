@@ -1,13 +1,18 @@
 import { useId } from 'react';
-import { LogOut } from 'lucide-react';
+import { Link } from 'react-router';
+import { Heart, LogOut, UserRound } from 'lucide-react';
 import * as m from 'motion/react-m';
 import { fadeRise } from '@/animations/presets';
 import Avatar from '@/components/Avatar';
 import Button from '@/components/Button';
+import { buttonClasses } from '@/components/Button/styles';
+import { ROUTES } from '@/constants/routes';
 import Skeleton from '@/components/Skeleton';
 import { useUserMenu } from '@/components/TopBar/components/UserMenu/hooks/useUserMenu';
 
 const FALLBACK_NAME = 'Sua conta';
+
+const MENU_LINK_CLASSES = buttonClasses('ghost', 'w-full justify-start rounded-sm px-sm');
 
 /** Avatar no topo que abre os dados da conta e o "Sair". */
 function UserMenu() {
@@ -48,6 +53,15 @@ function UserMenu() {
             )}
           </div>
           <div aria-hidden className="mx-sm my-xs h-px bg-outline" />
+          <Link to={ROUTES.profile} onClick={toggle} className={MENU_LINK_CLASSES}>
+            <UserRound size={18} strokeWidth={1.75} aria-hidden />
+            Seu perfil
+          </Link>
+          {/* No celular, "Favoritos" sai da barra do topo para caber o sino. */}
+          <Link to={ROUTES.favorites} onClick={toggle} className={`${MENU_LINK_CLASSES} sm:hidden`}>
+            <Heart size={18} strokeWidth={1.75} aria-hidden />
+            Favoritos
+          </Link>
           <Button
             variant="ghost"
             loading={signingOut}

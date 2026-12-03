@@ -2,17 +2,25 @@ import { Link, NavLink, useLocation } from 'react-router';
 import { buttonClasses } from '@/components/Button/styles';
 import Container from '@/components/Container';
 import Logo from '@/components/Logo';
+import NotificationBell from '@/components/TopBar/components/NotificationBell';
 import UserMenu from '@/components/TopBar/components/UserMenu';
 import { ROUTES } from '@/constants/routes';
 import { useIsAuthenticated } from '@/stores/useSessionStore';
 import { cn } from '@/utils/cn';
 
-const PUBLIC_NAV = [{ to: ROUTES.home, label: 'Descobrir' }];
+interface NavItem {
+  to: string;
+  label: string;
+  className?: string;
+}
+
+const PUBLIC_NAV: NavItem[] = [{ to: ROUTES.home, label: 'Descobrir' }];
 /** Ordem do DS: Viagens, Descobrir, Favoritos. "Viagens" e "Favoritos" só aparecem para quem entrou. */
-const SIGNED_IN_NAV = [
+const SIGNED_IN_NAV: NavItem[] = [
   { to: ROUTES.trips, label: 'Viagens' },
   ...PUBLIC_NAV,
-  { to: ROUTES.favorites, label: 'Favoritos' },
+  // No celular fica no menu da conta, para caber o sino.
+  { to: ROUTES.favorites, label: 'Favoritos', className: 'hidden sm:inline-flex' },
 ];
 
 /** Telas em que o "Entrar" do topo seria repetido. */
@@ -28,7 +36,7 @@ function TopBar() {
       <Container className="flex h-17 items-center gap-md sm:gap-lg">
         <Logo />
         <nav aria-label="Principal" className="flex gap-1 sm:ml-md">
-          {(isAuthenticated ? SIGNED_IN_NAV : PUBLIC_NAV).map(({ to, label }) => (
+          {(isAuthenticated ? SIGNED_IN_NAV : PUBLIC_NAV).map(({ to, label, className }) => (
             <NavLink
               key={to}
               to={to}
@@ -36,6 +44,7 @@ function TopBar() {
               draggable={false}
               className={({ isActive }) =>
                 cn(
+                  className,
                   'rounded-full px-2.5 py-2.5 text-on-surface-muted no-underline transition-colors duration-(--vj-duration-fast) type-label hover:bg-surface-sunken hover:text-on-surface sm:px-3.5',
                   isActive &&
                     'bg-surface-raised text-on-surface shadow-card hover:bg-surface-raised'
@@ -46,7 +55,8 @@ function TopBar() {
             </NavLink>
           ))}
         </nav>
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-xs">
+          {isAuthenticated && <NotificationBell />}
           {isAuthenticated && <UserMenu />}
           {showSignIn && (
             <Link to={ROUTES.login} className={buttonClasses('soft', 'h-10 px-4')}>
