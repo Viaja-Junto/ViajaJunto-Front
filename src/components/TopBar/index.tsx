@@ -1,4 +1,5 @@
 import { Link, NavLink, useLocation } from 'react-router';
+import { Search } from 'lucide-react';
 import { buttonClasses } from '@/components/Button/styles';
 import Container from '@/components/Container';
 import Logo from '@/components/Logo';
@@ -56,6 +57,14 @@ function TopBar() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-xs">
+          <Link
+            to={ROUTES.search}
+            aria-label="Buscar lugares"
+            draggable={false}
+            className="flex size-10 items-center justify-center rounded-full text-on-surface-muted transition-colors duration-(--vj-duration-fast) hover:bg-surface-sunken hover:text-on-surface"
+          >
+            <Search size={20} strokeWidth={1.75} aria-hidden />
+          </Link>
           {isAuthenticated && <NotificationBell />}
           {isAuthenticated && <UserMenu />}
           {showSignIn && (

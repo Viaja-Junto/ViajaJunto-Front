@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import type {
+  searchSpotsQuerySchema,
   spotCategorySchema,
   touristSpotDetailsSchema,
   touristSpotSchema,
@@ -7,6 +8,7 @@ import type {
 
 type SpotCategory = z.infer<typeof spotCategorySchema>;
 type TouristSpot = z.infer<typeof touristSpotSchema>;
+type SearchSpotsQuery = z.infer<typeof searchSpotsQuerySchema>;
 type TouristSpotDetails = z.infer<typeof touristSpotDetailsSchema>;
 
-export type { SpotCategory, TouristSpot, TouristSpotDetails };
+export type { SearchSpotsQuery, SpotCategory, TouristSpot, TouristSpotDetails };

@@ -4,8 +4,9 @@ import {
   getTouristSpot,
   getTouristSpotDetails,
   listDestinationSpots,
+  searchTouristSpots,
 } from '@/services/touristSpots';
-import type { TouristSpot } from '@/services/touristSpots/types';
+import type { SearchSpotsQuery, TouristSpot } from '@/services/touristSpots/types';
 import type { TopQuery } from '@/services/catalog/types';
 
 const touristSpotKeys = {
@@ -13,6 +14,7 @@ const touristSpotKeys = {
   top: (query: TopQuery) => [...touristSpotKeys.all, 'top', query] as const,
   detail: (id: string) => [...touristSpotKeys.all, 'detail', id] as const,
   details: (id: string) => [...touristSpotKeys.all, 'details', id] as const,
+  search: (query: SearchSpotsQuery) => [...touristSpotKeys.all, 'search', query] as const,
   destination: (destinationId: string) =>
     [...touristSpotKeys.all, 'destination', destinationId] as const,
 };
@@ -41,6 +43,15 @@ function useTouristSpots(ids: string[]) {
   });
 }
 
+/** Busca de pontos turísticos. */
+function useSearchTouristSpots(query: SearchSpotsQuery) {
+  return useQuery({
+    queryKey: touristSpotKeys.search(query),
+    queryFn: ({ signal }) => searchTouristSpots(query, signal),
+    select: (page) => ({ spots: page.data, total: page.meta.total }),
+  });
+}
+
 /** Página do ponto turístico. 404 se não existe ou não foi publicado. */
 function useTouristSpotDetails(id: string) {
   return useQuery({
@@ -62,6 +73,7 @@ function useDestinationSpots(destinationId: string, enabled: boolean) {
 export {
   touristSpotKeys,
   useDestinationSpots,
+  useSearchTouristSpots,
   useTopTouristSpots,
   useTouristSpotDetails,
   useTouristSpots,

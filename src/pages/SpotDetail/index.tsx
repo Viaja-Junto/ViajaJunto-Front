@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router';
-import { ChevronLeft, MapPin } from 'lucide-react';
+import { MapPin } from 'lucide-react';
+import BackLink from '@/components/BackLink';
 import { buttonClasses } from '@/components/Button/styles';
 import Container from '@/components/Container';
 import EmptyState from '@/components/EmptyState';
@@ -97,14 +98,9 @@ function SpotDetail() {
   return (
     <Container className="flex flex-col gap-2xl pt-md pb-3xl">
       <title>{pageTitle('Ponto turístico')}</title>
-      <Link
-        to={ROUTES.home}
-        draggable={false}
-        className="-mb-xl -ml-1 inline-flex h-11 items-center gap-1 self-start rounded-full pr-2 text-on-surface-muted no-underline type-label hover:text-on-surface"
-      >
-        <ChevronLeft size={20} strokeWidth={1.75} aria-hidden />
-        Descobrir
-      </Link>
+      <div className="-mb-xl">
+        <BackLink fallback={ROUTES.home} label="Voltar" />
+      </div>
       <SpotContent key={spotId} spotId={spotId} />
     </Container>
   );

@@ -102,7 +102,7 @@ describe('TripDetail', () => {
     expect(screen.getByText('Planejando, faltam 7 dias')).toBeInTheDocument();
     expect(await screen.findByText('1 pessoa')).toBeInTheDocument();
     expect(screen.getByText('Capital e serra.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Suas viagens' })).toHaveAttribute('href', '/viagens');
+    expect(screen.getByRole('link', { name: 'Voltar' })).toHaveAttribute('href', '/viagens');
 
     expect(await screen.findByRole('heading', { name: 'Gramado' })).toBeInTheDocument();
     expect(screen.getByText('Parada 1')).toBeInTheDocument();

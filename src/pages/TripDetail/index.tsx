@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router';
-import { ChevronLeft } from 'lucide-react';
 import * as m from 'motion/react-m';
 import { fade } from '@/animations/presets';
+import BackLink from '@/components/BackLink';
 import { buttonClasses } from '@/components/Button/styles';
 import Container from '@/components/Container';
 import EmptyState from '@/components/EmptyState';
@@ -110,14 +110,7 @@ function TripDetail() {
   return (
     <Container className="flex flex-col gap-xl pt-md pb-3xl">
       <title>{pageTitle('Viagem')}</title>
-      <Link
-        to={ROUTES.trips}
-        draggable={false}
-        className="-ml-1 inline-flex h-11 items-center gap-1 self-start rounded-full pr-2 text-on-surface-muted no-underline transition-colors duration-(--vj-duration-fast) type-label hover:text-on-surface"
-      >
-        <ChevronLeft size={20} strokeWidth={1.75} aria-hidden />
-        Suas viagens
-      </Link>
+      <BackLink fallback={ROUTES.trips} label="Voltar" />
       <TripDetailContent key={tripId} tripId={tripId} />
     </Container>
   );

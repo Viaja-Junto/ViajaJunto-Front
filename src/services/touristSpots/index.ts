@@ -1,5 +1,6 @@
 import { api } from '@/services/api';
 import type { TopQuery } from '@/services/catalog/types';
+import type { SearchSpotsQuery } from '@/services/touristSpots/types';
 import {
   touristSpotDetailsSchema,
   touristSpotListSchema,
@@ -40,4 +41,15 @@ function getTouristSpotDetails(id: string, signal?: AbortSignal) {
   });
 }
 
-export { getTopTouristSpots, getTouristSpot, getTouristSpotDetails, listDestinationSpots };
+/** Busca de pontos publicados (nome, categoria e ordem). */
+function searchTouristSpots(query: SearchSpotsQuery, signal?: AbortSignal) {
+  return api.get('/tourist-spots', { schema: touristSpotPageSchema, params: query, signal });
+}
+
+export {
+  searchTouristSpots,
+  getTopTouristSpots,
+  getTouristSpot,
+  getTouristSpotDetails,
+  listDestinationSpots,
+};

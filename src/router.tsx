@@ -42,6 +42,7 @@ const routes: RouteObject[] = [
               { path: ROUTES.register, ...lazyPage(() => import('@/pages/Register')) },
             ],
           },
+          { path: ROUTES.search, ...lazyPage(() => import('@/pages/Search')) },
           { path: ROUTES.destination, ...lazyPage(() => import('@/pages/DestinationDetail')) },
           { path: ROUTES.spot, ...lazyPage(() => import('@/pages/SpotDetail')) },
           { path: ROUTES.authCallback, ...lazyPage(() => import('@/pages/AuthCallback')) },

@@ -6,7 +6,11 @@ import {
   searchDestinations,
 } from '@/services/destinations';
 import type { TopQuery } from '@/services/catalog/types';
-import type { Destination, DestinationCategory } from '@/services/destinations/types';
+import type {
+  Destination,
+  DestinationCategory,
+  SearchDestinationsQuery,
+} from '@/services/destinations/types';
 
 /** Mínimo de letras para buscar, e quantos resultados a busca mostra. */
 const DESTINATION_SEARCH_MIN = 2;
@@ -71,6 +75,15 @@ function useDestinationDetails(id: string) {
   });
 }
 
+/** Busca de destinos (nome e categoria). */
+function useSearchDestinations(query: SearchDestinationsQuery) {
+  return useQuery({
+    queryKey: [...destinationKeys.all, 'search-page', query] as const,
+    queryFn: ({ signal }) => searchDestinations(query, signal),
+    select: (page) => ({ destinations: page.data, total: page.meta.total }),
+  });
+}
+
 /** Destinos publicados de uma categoria (em ordem alfabética, como a API devolve). */
 function useDestinationsByCategory(category: DestinationCategory, limit: number) {
   return useQuery({
@@ -86,6 +99,7 @@ export {
   useDestinationDetails,
   useDestinations,
   useDestinationsByCategory,
+  useSearchDestinations,
   useDestinationSearch,
   useTopDestinations,
 };

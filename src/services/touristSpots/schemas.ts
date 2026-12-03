@@ -47,7 +47,16 @@ const touristSpotDetailsSchema = touristSpotSchema.extend({
   latestReviews: z.array(latestReviewSchema),
 });
 
+/** Query de GET /tourist-spots (busca). */
+const searchSpotsQuerySchema = z.object({
+  q: z.string().optional(),
+  category: spotCategorySchema.optional(),
+  sort: z.enum(['rating', 'name', 'newest']).optional(),
+  limit: z.number().int().min(1).max(100).optional(),
+});
+
 export {
+  searchSpotsQuerySchema,
   spotCategorySchema,
   touristSpotDetailsSchema,
   touristSpotListSchema,

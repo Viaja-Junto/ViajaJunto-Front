@@ -17,6 +17,8 @@ Regras de produto que o front impõe ou exibe. O contrato da API (rotas, payload
 - Nota exibida com uma casa decimal em pt-BR (`4,8`), seguida da contagem (`1 avaliação`, `12 avaliações`). Lugar sem nota mostra "Sem avaliações".
 - Lugar sem `photoUrl` mostra o ícone de local sobre fundo cinza, no mesmo tamanho da foto.
 - Os cartões de destino e de ponto turístico abrem páginas públicas (`/destinos/:id` e `/pontos/:id`) com os dados, a nota da API e as avaliações mais recentes. A página do destino lista os pontos publicados dele, por nome.
+- "Buscar lugares" (lupa no topo) procura destinos ou pontos turísticos publicados pelo nome, com filtro de categoria, e mostra até 30 resultados. Pontos vêm por nome quando há busca e pelas notas quando não há. A busca fica na URL.
+- As telas que não estão na barra do topo têm "Voltar": volta para a tela anterior do app, ou para a tela de origem quando a pessoa abriu o link direto.
 - Quem entrou salva destinos e pontos turísticos pelo coração (nos cartões e nas páginas de lugar) e vê os salvos em "Favoritos", que entra na navegação. Visitante não vê o coração.
 - Quem entrou vê "Sua próxima viagem": a viagem não concluída, com data de ida, que começa mais cedo a partir de hoje (inclui a que está acontecendo). Sem nenhuma assim, o cartão não aparece.
 - "Explore destinos" mostra os mais bem avaliados ou os destinos publicados de uma categoria (Cidade, Praia, Natureza, Cultural), em ordem alfabética, até 6.

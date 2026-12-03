@@ -1,9 +1,11 @@
 import * as m from 'motion/react-m';
 import { fadeRise, staggerList } from '@/animations/presets';
+import BackLink from '@/components/BackLink';
 import Button from '@/components/Button';
 import Container from '@/components/Container';
 import FormAlert from '@/components/FormAlert';
 import TextField from '@/components/TextField';
+import { ROUTES } from '@/constants/routes';
 import { useJoinTripForm } from '@/pages/JoinTrip/hooks/useJoinTripForm';
 import { pageTitle } from '@/utils/pageTitle';
 
@@ -12,8 +14,9 @@ function JoinTrip() {
   const { form, onSubmit, submitting, errorMessage } = useJoinTripForm();
 
   return (
-    <Container className="pt-xl pb-3xl">
+    <Container className="flex flex-col gap-md pt-md pb-3xl">
       <title>{pageTitle('Entrar numa viagem')}</title>
+      <BackLink fallback={ROUTES.trips} label="Voltar" />
       <m.div
         variants={staggerList}
         initial="hidden"

@@ -1,4 +1,5 @@
 import Avatar from '@/components/Avatar';
+import BackLink from '@/components/BackLink';
 import Button from '@/components/Button';
 import Container from '@/components/Container';
 import ErrorState from '@/components/ErrorState';
@@ -7,6 +8,7 @@ import SkeletonText from '@/components/SkeletonText';
 import TextField from '@/components/TextField';
 import DeleteAccount from '@/pages/Profile/components/DeleteAccount';
 import VisitedCountries from '@/pages/Profile/components/VisitedCountries';
+import { ROUTES } from '@/constants/routes';
 import { useProfileForm } from '@/pages/Profile/hooks/useProfileForm';
 import { useCurrentUser } from '@/services/auth/queries';
 import type { CurrentUser } from '@/services/auth/types';
@@ -55,8 +57,11 @@ function Profile() {
   const user = useCurrentUser();
 
   return (
-    <Container className="flex flex-col gap-2xl pt-xl pb-3xl">
+    <Container className="flex flex-col gap-2xl pt-md pb-3xl">
       <title>{pageTitle('Seu perfil')}</title>
+      <div className="-mb-xl">
+        <BackLink fallback={ROUTES.home} label="Voltar" />
+      </div>
       {user.isPending && <SkeletonText typography="type-headline-lg" className="w-64" />}
       {user.isError && (
         <ErrorState error={user.error} onRetry={() => user.refetch()} retrying={user.isFetching} />
