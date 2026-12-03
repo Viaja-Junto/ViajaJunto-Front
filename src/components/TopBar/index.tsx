@@ -7,7 +7,9 @@ import { ROUTES } from '@/constants/routes';
 import { useIsAuthenticated } from '@/stores/useSessionStore';
 import { cn } from '@/utils/cn';
 
-const NAV_ITEMS = [{ to: ROUTES.home, label: 'Descobrir' }];
+const PUBLIC_NAV = [{ to: ROUTES.home, label: 'Descobrir' }];
+/** Ordem do DS: Viagens, Descobrir. "Viagens" só aparece para quem entrou. */
+const SIGNED_IN_NAV = [{ to: ROUTES.trips, label: 'Viagens' }, ...PUBLIC_NAV];
 
 /** Telas em que o "Entrar" do topo seria repetido. */
 const AUTH_PATHS: string[] = [ROUTES.login, ROUTES.register];
@@ -22,7 +24,7 @@ function TopBar() {
       <Container className="flex h-17 items-center gap-md sm:gap-lg">
         <Logo />
         <nav aria-label="Principal" className="flex gap-1 sm:ml-md">
-          {NAV_ITEMS.map(({ to, label }) => (
+          {(isAuthenticated ? SIGNED_IN_NAV : PUBLIC_NAV).map(({ to, label }) => (
             <NavLink
               key={to}
               to={to}

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw/http';
 import { Route, Routes } from 'react-router';
@@ -39,6 +39,24 @@ describe('TopBar', () => {
     renderTopBar('/entrar');
 
     expect(screen.queryByRole('link', { name: 'Entrar' })).not.toBeInTheDocument();
+  });
+
+  it('mostra "Viagens" antes de "Descobrir" só para quem entrou', async () => {
+    renderTopBar();
+    expect(screen.queryByRole('link', { name: 'Viagens' })).not.toBeInTheDocument();
+  });
+
+  it('leva quem entrou para as viagens', async () => {
+    startSession();
+    useCurrentUserHandler();
+    renderTopBar();
+
+    const links = within(screen.getByRole('navigation', { name: 'Principal' })).getAllByRole(
+      'link'
+    );
+    expect(links.map((link) => link.textContent)).toEqual(['Viagens', 'Descobrir']);
+    expect(links[0]).toHaveAttribute('href', '/viagens');
+    await screen.findByRole('button', { name: 'Conta de Ana Souza' });
   });
 
   it('mostra o avatar de quem entrou e abre os dados da conta', async () => {

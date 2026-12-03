@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw/http';
 import type { ReactElement } from 'react';
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -9,6 +10,8 @@ import App from '@/App';
 import AppLayout from '@/components/AppLayout';
 import RouteError from '@/pages/RouteError';
 import { routes } from '@/router';
+import { buildAccessToken, buildCurrentUser, buildTrip, buildTripPage } from '@/test/fixtures';
+import { apiUrl, server } from '@/test/server';
 import { createTestQueryClient } from '@/test/render';
 
 function renderWithQueryClient(ui: ReactElement) {
@@ -62,6 +65,23 @@ describe('App', () => {
     await userEvent.click(screen.getByRole('link', { name: 'Criar conta' }));
     expect(await screen.findByRole('heading', { name: 'Criar conta' })).toBeInTheDocument();
     await waitFor(() => expect(document.title).toBe('Criar conta · ViajaJunto'));
+  });
+
+  it('/viagens exige login e volta para ela depois de entrar', async () => {
+    server.use(
+      http.post(apiUrl('/auth/login'), () => HttpResponse.json(buildAccessToken())),
+      http.get(apiUrl('/auth/me'), () => HttpResponse.json(buildCurrentUser())),
+      http.get(apiUrl('/trips'), () => HttpResponse.json(buildTripPage([buildTrip()])))
+    );
+    renderRoute('/viagens');
+
+    expect(await screen.findByText('Entre para continuar de onde parou.')).toBeInTheDocument();
+    await userEvent.type(screen.getByRole('textbox', { name: 'E-mail' }), 'ana@viajajunto.local');
+    await userEvent.type(screen.getByLabelText('Senha'), 'viaja-junto-demo');
+    await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
+
+    expect(await screen.findByRole('heading', { name: 'Suas viagens' })).toBeInTheDocument();
+    expect(await screen.findByText('Férias no Sul')).toBeInTheDocument();
   });
 
   it('o primeiro Tab leva ao link de pular para o conteúdo', async () => {

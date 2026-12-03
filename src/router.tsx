@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import AppLayout from '@/components/AppLayout';
 import GuestOnly from '@/components/GuestOnly';
+import RequireAuth from '@/components/RequireAuth';
 import PageFallback from '@/components/PageFallback';
 import { ROUTES } from '@/constants/routes';
 import Home from '@/pages/Home';
@@ -42,7 +43,11 @@ const routes: RouteObject[] = [
             ],
           },
           { path: ROUTES.authCallback, ...lazyPage(() => import('@/pages/AuthCallback')) },
-          // Páginas que exigem login entram aqui: { Component: RequireAuth, children: [...] }.
+          {
+            // Páginas que exigem login. Sem sessão, vão para o login com a rota de volta.
+            Component: RequireAuth,
+            children: [{ path: ROUTES.trips, ...lazyPage(() => import('@/pages/Trips')) }],
+          },
           { path: '*', ...lazyPage(() => import('@/pages/NotFound')) },
         ],
       },

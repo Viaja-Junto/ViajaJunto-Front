@@ -1,4 +1,5 @@
 import { useId, type ComponentProps, type ReactNode } from 'react';
+import { fieldClasses, fieldMessageClasses } from '@/components/TextField/styles';
 import { cn } from '@/utils/cn';
 
 interface TextFieldProps extends ComponentProps<'input'> {
@@ -28,20 +29,13 @@ function TextField({ label, error, hint, endSlot, id, className, ...props }: Tex
           id={inputId}
           aria-invalid={error ? true : undefined}
           aria-describedby={message ? messageId : undefined}
-          className={cn(
-            'h-12 w-full rounded-sm border border-transparent bg-surface px-3.5 text-on-surface transition-colors duration-(--vj-duration-fast) type-body placeholder:text-on-surface-muted hover:border-outline',
-            error && 'border-error bg-error-container hover:border-error',
-            endSlot && 'pr-12'
-          )}
+          className={fieldClasses(Boolean(error), endSlot ? 'pr-12' : undefined)}
           {...props}
         />
         {endSlot && <div className="absolute inset-y-0 right-1 flex items-center">{endSlot}</div>}
       </div>
       {message && (
-        <p
-          id={messageId}
-          className={cn('m-0 type-body-sm', error ? 'text-error' : 'text-on-surface-muted')}
-        >
+        <p id={messageId} className={fieldMessageClasses(Boolean(error))}>
           {message}
         </p>
       )}

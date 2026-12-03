@@ -19,7 +19,8 @@ function Logo() {
         <circle cx="3" cy="14" r="2.6" fill="var(--vj-accent)" />
         <circle cx="23" cy="4" r="2.6" fill="var(--vj-accent)" />
       </svg>
-      viajajunto
+      {/* No celular só o símbolo, para caber a navegação; o nome fica no aria-label. */}
+      <span className="hidden sm:inline">viajajunto</span>
     </Link>
   );
 }

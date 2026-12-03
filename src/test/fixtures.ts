@@ -1,5 +1,6 @@
 import type { AccessToken, CurrentUser } from '@/services/auth/types';
 import type { Destination } from '@/services/destinations/types';
+import type { Trip, TripPage } from '@/services/trips/types';
 import type { TouristSpot } from '@/services/touristSpots/types';
 
 const MODERATION = {
@@ -68,4 +69,43 @@ function buildAccessToken(overrides: Partial<AccessToken> = {}): AccessToken {
   return { accessToken: 'token-novo', tokenType: 'Bearer', expiresIn: 3600, ...overrides };
 }
 
-export { buildAccessToken, buildCurrentUser, buildDestination, buildTouristSpot };
+function buildTrip(overrides: Partial<Trip> = {}): Trip {
+  return {
+    id: 'trip-1',
+    name: 'Férias no Sul',
+    description: null,
+    startDate: '2026-12-10T00:00:00.000Z',
+    endDate: '2026-12-20T00:00:00.000Z',
+    status: 'PLANNING',
+    createdBy: 'user-1',
+    currency: 'BRL',
+    role: 'OWNER',
+    createdAt: '2026-11-01T12:00:00.000Z',
+    ...overrides,
+  };
+}
+
+/** Página de GET /trips com as viagens dadas. */
+function buildTripPage(trips: Trip[], meta: Partial<TripPage['meta']> = {}): TripPage {
+  return {
+    data: trips,
+    meta: {
+      page: 1,
+      limit: 20,
+      total: trips.length,
+      totalPages: 1,
+      hasNext: false,
+      hasPrevious: false,
+      ...meta,
+    },
+  };
+}
+
+export {
+  buildAccessToken,
+  buildCurrentUser,
+  buildDestination,
+  buildTouristSpot,
+  buildTrip,
+  buildTripPage,
+};

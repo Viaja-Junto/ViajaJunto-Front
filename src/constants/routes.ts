@@ -1,5 +1,6 @@
 const ROUTES = {
   home: '/',
+  trips: '/viagens',
   login: '/entrar',
   register: '/cadastro',
   /** Fixa no back (`AUTH_REDIRECT_URL`): volta do login com Google. */
