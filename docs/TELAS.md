@@ -78,7 +78,7 @@ Porta de entrada do app.
 
 ### Página da viagem 🔒 `/viagens/:id`
 
-O centro do app. No topo ficam a galeria de fotos, a jornada (a linha da rota com os km entre as paradas) "Adicionar à agenda" (baixa um `.ics` para Google Agenda, Apple ou Outlook) e, só para o dono, editar e apagar a viagem.
+O centro do app. No topo ficam a galeria de fotos, a jornada (a linha da rota com os km entre as paradas), o botão "Adicionar à agenda" (baixa um `.ics` para Google Agenda, Apple ou Outlook) e, só para o dono, editar e apagar a viagem.
 
 Abaixo, quatro abas (a aba fica no endereço):
 
