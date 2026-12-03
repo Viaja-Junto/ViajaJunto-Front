@@ -1,5 +1,6 @@
 /* Ordem importa: tokens.css traz o @import da fonte Onest, que precisa vir antes de tudo. */
 @import './styles/tokens.css';
+@import './styles/fonts.css';
 @import 'tailwindcss';
 @import './styles/theme.css';
 @import './styles/utilities.css';
