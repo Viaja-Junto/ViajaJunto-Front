@@ -1,10 +1,10 @@
 # Deploy na AWS emulada (MiniStack)
 
-Como o ViajaJunto roda "como se fosse na AWS": o que foi alterado no back, o que foi alterado no front, como as peças conversam e como subir tudo de novo. Nada disso usa conta AWS nem gera custo: tudo roda no computador, dentro do **MiniStack**, um emulador da AWS em Docker.
+Como o ViajaJunto roda "como se fosse na AWS": como o back dos colegas (viaja-junto.server) é configurado, o que foi alterado no front, como as peças conversam e como subir tudo de novo. Nada disso usa conta AWS nem gera custo: tudo roda no computador, dentro do **MiniStack**, um emulador da AWS em Docker.
 
 ## Resumo em uma frase
 
-O front é publicado num **bucket S3** com o **CloudFront** na frente, os dois descritos em **CloudFormation**. As fotos enviadas pelo app vão para outro bucket S3. Tudo isso roda no MiniStack, e a API e o banco continuam rodando localmente.
+O front é publicado num **bucket S3** com o **CloudFront** na frente, os dois descritos em **CloudFormation**, dentro do MiniStack. A API é o **viaja-junto.server**, que roda localmente com o `.env` dele, com o banco em Docker.
 
 ## Como as peças conversam
 
@@ -17,44 +17,46 @@ CloudFront (MiniStack :4566) ── cache, cabeçalhos de segurança, volta para
    ▼
 S3: viajajunto-front-000000000000 ── index.html e assets/ do build
 
-O app, já no navegador, chama:
-   ├─► API do back  http://localhost:3000/api  (Node local) ──► PostgreSQL (Docker :5433)
-   └─► fotos        http://localhost:4566/viajajunto-photos-.../  (S3 no MiniStack)
+O app, já no navegador, chama a API (viaja-junto.server, Node local):
+   └─► http://localhost:3000/api ──► PostgreSQL (Docker :5432)
+
+Login com Google:
+   navegador ──► http://localhost:3000/api/auth/google ──► Google
+             ◄── AUTH_REDIRECT_URL#access_token=…  (/auth/callback do front)
 ```
 
 - **O CloudFront** é a porta de entrada do site. Ele busca os arquivos no S3 e entrega ao navegador.
 - **O S3 do front** guarda só arquivos estáticos (o resultado do `npm run build`). Não existe servidor do front rodando.
-- **A API e o banco** não mudaram de lugar: continuam no Node local e no Postgres em Docker.
-- **As fotos** que alguém envia ao sugerir um lugar vão para o bucket de fotos, também no MiniStack. As fotos do seed vêm da Wikimédia, pela internet.
+- **A API e o banco** não mudaram de lugar: o viaja-junto.server roda no Node local (`npm run start:dev`) e o Postgres em Docker (`npm run db:up`).
+- **As fotos** dos destinos e das atividades vêm do `photoUrl` de cada lugar do catálogo. O front não envia fotos: o catálogo é cadastrado por um admin direto na API.
 
-## O que foi alterado no back
+## Como o back é configurado
 
-**Nenhuma linha de código do back foi alterada, e nada foi commitado.** Usei só o que o back já tinha pronto (o MiniStack e o template do bucket de fotos) e mudei a configuração local:
+O front consome o back dos colegas, o [viaja-junto.server](https://github.com/ViajaJunto/viaja-junto.server). **Nenhuma linha de código do back foi alterada, e nada foi commitado nele.** Ele roda com o `.env` dele (fora do git), criado a partir do `.env.example`:
 
-| O quê                                    | Onde                                                                                | Para quê                                             |
-| ---------------------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| Subir o MiniStack                        | `npm run aws:up` (script do back, Docker Compose)                                   | Liga o emulador da AWS na porta 4566                 |
-| Bucket das fotos                         | Stack `viajajunto-storage`, do template do back `infra/cloudformation/storage.yaml` | Cria o bucket `viajajunto-photos-000000000000`       |
-| Bloco `S3_*` no `.env`                   | `.env` do back (fora do git)                                                        | Faz a API enviar as fotos para o bucket do MiniStack |
-| Endereço do CloudFront no `CORS_ORIGINS` | `.env` do back                                                                      | Deixa o site do CloudFront chamar a API              |
-| Reiniciar a API                          | `npm run start:dev`                                                                 | A API só lê o `.env` quando sobe                     |
+| Variável                                    | Para quê                                                                        |
+| ------------------------------------------- | ------------------------------------------------------------------------------- |
+| `DATABASE_URL`                              | O Postgres do `npm run db:up` (porta 5432)                                      |
+| `JWT_SECRET`                                | Assina os tokens de login (pelo menos 32 caracteres: `openssl rand -base64 48`) |
+| `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` | As credenciais OAuth do Google Cloud, para o login (que é só com Google)        |
+| `AUTH_REDIRECT_URL`                         | Para onde o back devolve o token depois do Google: o `/auth/callback` do front  |
+| `CORS_ORIGINS`                              | Os endereços que podem chamar a API: o front local e o site do CloudFront       |
 
-O bloco que entrou no `.env` do back (as credenciais `test` são de mentira, porque o MiniStack não confere):
+O `.env` do back fica assim (os valores de exemplo, sem os segredos):
 
 ```
-AWS_REGION=us-east-1
-S3_BUCKET=viajajunto-photos-000000000000
-S3_ENDPOINT=http://localhost:4566
-S3_PUBLIC_URL=http://localhost:4566/viajajunto-photos-000000000000
-S3_FORCE_PATH_STYLE=true
-AWS_ACCESS_KEY_ID=test
-AWS_SECRET_ACCESS_KEY=test
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/viajajunto?schema=public"
+JWT_SECRET=<openssl rand -base64 48>
+GOOGLE_CLIENT_ID=<id>.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=<segredo>
+AUTH_REDIRECT_URL=http://localhost:5173/auth/callback
 CORS_ORIGINS=http://localhost:5173,http://dvdq6anwhflrbf.cloudfront.localhost:4566
 ```
 
-**Antes disso,** a API respondia `503` no envio de fotos. É o comportamento documentado do back quando o `S3_BUCKET` está vazio: a sugestão era salva, mas sem a foto.
-
-**Também no back, só localmente:** o banco foi resetado e os seeds rodaram de novo, para a demonstração começar limpa. Neste computador, o Postgres do projeto está na porta 5433 (a 5432 está ocupada por outro projeto), então a API sobe com o `DATABASE_URL` apontando para a 5433.
+- **Google:** no Google Cloud, o _Authorized redirect URI_ é `http://localhost:3000/api/auth/google/callback` (o `GOOGLE_CALLBACK_URL` padrão do back). Sem credenciais de verdade, a API sobe, mas o login não funciona.
+- **Volta do login:** o `AUTH_REDIRECT_URL` aponta para o front local (`npm run dev`). Para entrar pelo site do CloudFront, troque pelo endereço dele (`http://<id>.cloudfront.localhost:4566/auth/callback`) e reinicie a API.
+- **No front:** o `.env` precisa de `VITE_GOOGLE_AUTH_ENABLED=true` para o "Continuar com Google" aparecer (o build do `aws:deploy` lê o mesmo `.env`).
+- **MiniStack:** o back já traz o MiniStack no Docker Compose (`npm run aws:up`, porta 4566). O front usa o mesmo emulador para publicar o site.
 
 ## O que foi alterado no front
 
@@ -100,15 +102,13 @@ Tudo no PR #38 (`feat/deploy-ministack`):
 Na ordem, com o Docker aberto:
 
 ```bash
-# Back (pasta ViajaJunto-Back)
+# Back (pasta viaja-junto.server, com o .env acima)
+npm ci                             # dependências
 npm run db:up                      # Postgres em Docker
-npm run aws:up                     # MiniStack
-AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-east-1 \
-  aws --endpoint-url http://localhost:4566 cloudformation deploy \
-  --stack-name viajajunto-storage --template-file infra/cloudformation/storage.yaml
-npm run start:dev                  # API em http://localhost:3000/api
-# Neste computador o Postgres está na 5433: suba a API com
-#   DATABASE_URL="$(grep '^DATABASE_URL=' .env | cut -d= -f2- | tr -d '"' | sed 's/:5432/:5433/')" npm run start:dev
+npx prisma migrate deploy          # cria as tabelas
+npm run db:seed:demo               # opcional: catálogos e uma viagem de exemplo
+npm run aws:up                     # MiniStack na porta 4566
+npm run start:dev                  # API em http://localhost:3000/api (Swagger em /docs)
 
 # Front (pasta ViajaJunto-Front)
 npm run aws:deploy                 # publica no CloudFront e imprime o endereço
@@ -120,9 +120,9 @@ Para desenvolver, o `npm run dev` continua funcionando como antes, em `http://lo
 
 ## Cuidados
 
-- **Reinício do Docker:** o MiniStack perde tudo (stacks, buckets e fotos enviadas). Depois de reiniciar o Docker ou o computador, rode de novo o `aws:up`, a stack de fotos e o `aws:deploy`.
+- **Reinício do Docker:** o MiniStack perde tudo (stacks e buckets). Depois de reiniciar o Docker ou o computador, rode de novo o `aws:up` (no back) e o `aws:deploy` (no front).
 - **Endereço do site:** só muda se a stack for apagada (`npm run aws:destroy`) e criada de novo. Atualizar com `aws:deploy` mantém o mesmo endereço.
-- **API do cluster:** para apontar o front para a API que roda no EKS do back (`./demo.sh api`, porta 8080), use `API_URL=http://localhost:8080/api npm run aws:deploy`.
+- **Outra API:** para apontar o front para outro endereço da API, use `API_URL=<endereço>/api npm run aws:deploy` e libere o site no `CORS_ORIGINS` do back.
 
 ## Como explicar na apresentação
 
@@ -138,4 +138,4 @@ Para desenvolver, o `npm run dev` continua funcionando como antes, em `http://lo
 - `npm run aws:status`: o bucket, a distribuição e o endereço.
 - O site aberto pelo endereço do CloudFront.
 - Um F5 numa viagem: a tela continua lá.
-- Sugerir um lugar com foto: ela sobe para o bucket de fotos.
+- O Swagger do back em `http://localhost:3000/docs`: o contrato que o front consome.

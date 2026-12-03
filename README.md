@@ -1,6 +1,6 @@
 # ViajaJunto - Front-end
 
-Aplicação web do projeto ViajaJunto.
+Aplicação web do projeto ViajaJunto. Consome a API do back dos colegas, o [viaja-junto.server](https://github.com/ViajaJunto/viaja-junto.server) (contrato no README dele e no Swagger em `http://localhost:3000/docs`).
 
 ## Stack
 
@@ -34,14 +34,14 @@ npm run dev
 
 A aplicação sobe por padrão em `http://localhost:5173`.
 
-> Para consumir a API, o back-end precisa estar rodando (por padrão em `http://localhost:3000`).
+> Para consumir a API, o viaja-junto.server precisa estar rodando (por padrão em `http://localhost:3000`), com `AUTH_REDIRECT_URL=http://localhost:5173/auth/callback` e o front no `CORS_ORIGINS`. O passo a passo está em [`docs/DEPLOY-AWS.md`](docs/DEPLOY-AWS.md#como-o-back-é-configurado).
 
 ### Variáveis de ambiente
 
-| Variável                   | Para quê                                                                                            | Padrão fora da produção     |
-| -------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------- |
-| `VITE_API_URL`             | URL da API, com o prefixo /api                                                                      | `http://localhost:3000/api` |
-| `VITE_GOOGLE_AUTH_ENABLED` | Mostra o "Continuar com Google" (`true`/`false`). Só ligue se o back tiver as credenciais do Google | `false`                     |
+| Variável                   | Para quê                                                                                                                   | Padrão fora da produção     |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `VITE_API_URL`             | URL da API, com o prefixo /api                                                                                             | `http://localhost:3000/api` |
+| `VITE_GOOGLE_AUTH_ENABLED` | Mostra o "Continuar com Google" (`true`/`false`), o único login do back. Só ligue se o back tiver as credenciais do Google | `false`                     |
 
 Elas são validadas na carga do app (`src/constants/env.ts`). No build de produção, variável faltando ou inválida quebra o app na hora, com a causa no console.
 
@@ -102,7 +102,7 @@ O deploy imprime o endereço do site, no formato `http://<id>.cloudfront.localho
 **Antes de usar:**
 
 - **CORS:** coloque o endereço impresso no `CORS_ORIGINS` do `.env` do back (separado por vírgula) e reinicie a API. O endereço só muda se a stack for apagada e criada de novo.
-- **API:** por padrão, o build aponta para `http://localhost:3000/api`. Para a API do cluster EKS do back, rode `API_URL=http://localhost:8080/api npm run aws:deploy`.
+- **API:** por padrão, o build aponta para `http://localhost:3000/api` (o viaja-junto.server local). Para outro endereço, rode `API_URL=<endereço>/api npm run aws:deploy`.
 - **Reinício do Docker:** o MiniStack perde tudo. Rode `npm run aws:up` no back e `npm run aws:deploy` aqui de novo.
 
 **O que a stack configura:**
@@ -115,4 +115,4 @@ O deploy imprime o endereço do site, no formato `http://<id>.cloudfront.localho
 
 ## Observações
 
-A tela inicial (Descobrir) está pronta, com os rankings de destinos e pontos turísticos, além de entrar, criar conta e sair. As contas do seed do back usam a senha `viaja-junto-demo`. O CI roda em todo PR para `staging` e `main` (veja [Fluxo de branches](#fluxo-de-branches)).
+O login é só com Google: não há senha nem cadastro, e a conta é criada no primeiro acesso. Sem credenciais do Google, gere um token de desenvolvimento no back (`npm run -s auth:dev-token` no viaja-junto.server) e abra `http://localhost:5173/auth/callback#access_token=<token>&token_type=Bearer&expires_in=3600`. Favoritos, sugerir lugar e moderação, exportar a agenda (`.ics`), categoria de despesa e o dia da visita na avaliação não existem no back dos colegas e saíram das telas. O CI roda em todo PR para `staging` e `main` (veja [Fluxo de branches](#fluxo-de-branches)).

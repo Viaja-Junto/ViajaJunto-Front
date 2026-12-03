@@ -4,7 +4,8 @@ Um resumo de como o front está montado: as bibliotecas, as pastas, os padrões 
 
 ## Visão geral
 
-- É um app de página única (SPA) em React, que conversa com a API do back (`ViajaJunto-Back`).
+- É um app de página única (SPA) em React, que conversa com a API do back dos colegas, o [viaja-junto.server](https://github.com/ViajaJunto/viaja-junto.server). O contrato está no README dele e no Swagger (`http://localhost:3000/docs`).
+- O login é só com Google: a conta é criada no primeiro acesso, e o back devolve o token para `/auth/callback`.
 - Toda tela é desenhada primeiro para o celular (375px) e depois ajustada para tablet e computador.
 - O visual segue o design system do grupo (`viajajunto-design`): cores, fontes, espaçamentos e componentes.
 - O deploy pode ser na Vercel (`vercel.json`) ou como na AWS, com CloudFront + S3 no MiniStack (`npm run aws:deploy`).
@@ -69,6 +70,12 @@ docs/                   regras de negócio, telas e esta arquitetura
 ## Dados e API
 
 - **Toda resposta da API é validada** pelo schema zod. Se o back mudar o formato, o app mostra um erro claro em vez de quebrar a tela.
+- **Os serviços traduzem o back para as telas.** O schema valida o formato do viaja-junto.server e, com o `transform` do zod, entrega o formato que as telas usam. Assim as telas não dependem dos nomes do back:
+  - `/activity-catalog` vira "ponto turístico" (`type` → `category`, `location` → `address`) e `/destination-catalog` vira "destino";
+  - `destinationCatalogId` → `destinationId` e `activityCatalogId` → `touristSpotId`;
+  - despesas e acerto de contas vêm em centavos, com a divisão em `split`; o resumo vem de `/trips/:id/expenses/summary`;
+  - avaliações de atividade usam `activityId`.
+- **O que o back não tem saiu das telas:** favoritos, sugerir lugar e moderação, exportar a agenda (`.ics`), cadastro e login por senha, categoria de despesa e o dia da visita na avaliação.
 - **Os erros têm um tipo:** a API respondeu com erro, passou do tempo (15 s), não chegou ao servidor, ou veio fora do formato. As mensagens da API vêm em inglês e nunca aparecem na tela: o front traduz cada caso.
 - **React Query cuida do cache.** Uma leitura é repetida uma vez só se a falha for de rede ou do servidor, e uma ação nunca se repete sozinha. Depois de uma ação, as listas afetadas recarregam.
 - **Valores calculados vêm do back** (nota média, saldos, orçamento). A única conta feita no front é a distância em linha reta entre as paradas.
@@ -134,9 +141,9 @@ Em todo PR para `staging` ou `main`, rodam:
 
 ## Testes
 
-- **Vitest + Testing Library + MSW.** A API é simulada com dados que seguem os mesmos schemas do app: se o dado de teste sai do contrato, o teste quebra.
+- **Vitest + Testing Library + MSW.** A API é simulada com dados no formato real do viaja-junto.server (`src/test/fixtures.ts` e `src/test/server.ts`), que passam pelos mesmos schemas do app: se o dado de teste sai do contrato, o teste quebra.
 - **Os testes buscam pelo que a pessoa vê** (botão "Salvar", campo "E-mail"), não por classe CSS.
-- **Hoje:** são 96 arquivos de teste, cerca de 400 testes, com 97% de cobertura.
+- **Hoje:** são 87 arquivos de teste, cerca de 380 testes, com 98% de cobertura.
 - **Toda tela testa** carregando, sucesso, vazio e erro.
 
 ## Ambiente e deploy
