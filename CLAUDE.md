@@ -63,6 +63,11 @@ docs/REGRAS_DE_NEGOCIO.md
 - **Dados**: toda requisição passa pelo React Query, com funções e hooks em `services/<dominio>/`. Componente nunca chama `fetch` direto. Dado do servidor não é copiado para `useState`.
 - **Tipos**: sem `any` (use `unknown` e refine), sem `!` (non-null assertion). Arrays como `T[]`, não `Array<T>`. Objetos com `interface`; `type` para união, alias e `z.infer`. Contratos do back saem dos schemas (veja "API e contratos").
 - **Estilo**: só Tailwind, com as classes do tema do DS (`bg-surface`, `text-on-surface`, `rounded-md`, `p-lg`…). Nada de hex, `px` ou raio literal. Para classes condicionais, use `cn()` de `@/utils/cn`.
+- **Mobile first, sempre**: a tela é desenhada e escrita primeiro para o celular (375px); telas maiores só acrescentam ajustes.
+  - Classe sem prefixo é a do celular. `sm:` (640px), `md:` (768px), `lg:` (1024px) e `xl:` (1280px) acrescentam o que muda daí para cima: `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3`, `type-headline-lg sm:type-display`.
+  - Nada de `max-sm:`, `max-md:`… nem de escrever o desktop e "consertar" o celular depois.
+  - Teste primeiro em 375px, depois 768px e 1280px. Toque com área mínima de 44px (`h-11`), sem hover como único jeito de chegar a uma ação, e sem rolagem horizontal na página.
+- **Fonte**: a Onest vem do Google Fonts (`tokens.css`) com uma reserva de mesma medida (`src/styles/fonts.css`), para a troca de fonte não mexer no layout. Não tire a `Onest Fallback` do `--vj-font`.
 - **Tipografia e sombras**: use `type-*` (`type-display`, `type-headline-lg`, `type-title`, `type-body`, `type-label`, `type-number`…) e `shadow-card`, `shadow-hover` e `shadow-float`. Eles vêm de `src/styles/utilities.css`, que só expõe as variáveis `--vj-*`. Não use `text-*`/`font-*` do tema para tipografia: eles não trazem altura de linha.
 - **Tokens do DS**: `src/styles/tokens.css` e `src/styles/theme.css` são cópias de `../viajajunto-design/tokens/`. Não edite. Quando o DS mudar, copie de novo.
 - **Ícones**: `lucide-react`, `strokeWidth={1.75}`, 18–20px, com `aria-hidden` quando houver texto ao lado. Botão só com ícone exige `aria-label`.
