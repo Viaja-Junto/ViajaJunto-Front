@@ -54,6 +54,9 @@ Regras de produto que o front impõe ou exibe. O contrato da API (rotas, payload
 - Nova parada: o destino é buscado pelo nome (a partir de 2 letras, só destinos publicados). Chegada e saída são opcionais, ficam dentro das datas da viagem e a saída não pode ser antes da chegada.
 - Remover uma parada pede confirmação, porque as atividades planejadas para ela saem junto.
 - Só atividades `PENDING` recebem a tag "em aberto".
+- Cada parada lista as atividades em ordem cronológica (como a API devolve), com horário e dia, ponto turístico, duração e custo por pessoa ("Grátis" quando 0, "Sem preço" quando vazio).
+- Nova atividade: o ponto turístico tem que ser um publicado do destino da parada, e o dia sai dos dias da estadia (chegada até saída). Dia e horário vão juntos, ou os dois ficam em branco; parada sem datas não oferece dia. Duração e custo por pessoa são opcionais.
+- Atividade nova entra "em aberto" (`PENDING`). Dono e editor marcam como confirmada, voltam para "em aberto" ou removem; quem só acompanha não vê essas ações.
 
 ## Orçamento e despesas
 
