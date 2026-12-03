@@ -5,11 +5,13 @@ function buildElement(top: number) {
   const element = document.createElement('div');
   element.style.scrollMarginTop = '68px';
   element.getBoundingClientRect = () => ({ top }) as DOMRect;
+  document.body.append(element);
   return element;
 }
 
 afterEach(() => {
   vi.restoreAllMocks();
+  document.body.innerHTML = '';
 });
 
 describe('scrollToElement', () => {

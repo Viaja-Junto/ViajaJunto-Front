@@ -22,6 +22,19 @@ HTMLElement.prototype.hidePopover = function hidePopover(this: HTMLElement) {
 };
 Element.prototype.scrollIntoView = function scrollIntoView() {};
 
+// O jsdom não tem matchMedia: ninguém pede menos movimento nos testes.
+window.matchMedia = (query: string) =>
+  ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  }) as MediaQueryList;
+
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 
 afterEach(() => {
