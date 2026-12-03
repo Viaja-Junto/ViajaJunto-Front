@@ -18,7 +18,11 @@ function Register() {
   const { errors } = form.formState;
 
   return (
-    <AuthCard title="Criar conta" description="Planeje o roteiro e divida as despesas com a turma.">
+    <AuthCard
+      showBack
+      title="Criar conta"
+      description="Planeje o roteiro e divida as despesas com a turma."
+    >
       <title>{pageTitle('Criar conta')}</title>
       <form noValidate onSubmit={onSubmit} className="flex flex-col gap-md">
         {errorMessage && <FormAlert>{errorMessage}</FormAlert>}

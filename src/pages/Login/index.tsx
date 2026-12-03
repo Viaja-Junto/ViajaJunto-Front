@@ -19,6 +19,7 @@ function Login() {
 
   return (
     <AuthCard
+      showBack
       title="Entrar"
       description={
         returnsToPage

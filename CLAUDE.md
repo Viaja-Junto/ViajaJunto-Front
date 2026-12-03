@@ -118,6 +118,7 @@ docs/REGRAS_DE_NEGOCIO.md
 - O schema do formulário fica em `services/<dominio>/schemas.ts` quando é o corpo da API (`createTripBodySchema`), ou na pasta da página quando é só da tela (ex.: confirmação de senha). Os textos de erro do schema já são os da interface, em pt-BR.
 - `handleSubmit` chama a mutation. O botão de envio usa `<Button type="submit" loading={isPending}>`. Erro 422 da API vai para os campos ou para o topo do formulário (`setError('root', …)`).
 - Sempre `defaultValues` completos (campo controlado desde o início) e `label` ligado ao input (`htmlFor`/`id`).
+- **Não chame `form.reset()` depois de salvar** um formulário que continua na tela. Com o React Compiler, o componente não chama `register` de novo depois do reset, e as edições seguintes deixam de chegar ao formulário. Os testes não pegam isso, porque rodam sem o compilador: confira no navegador. Campos com `Controller` ou `setValue` não têm o problema.
 
 ## Estado global (zustand)
 

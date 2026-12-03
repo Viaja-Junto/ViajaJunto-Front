@@ -23,10 +23,9 @@ function useProfileForm(user: CurrentUser) {
 
   const onSubmit = form.handleSubmit((values) =>
     update.mutate(values, {
-      onSuccess: () => {
-        form.reset(values);
-        toast('Dados salvos');
-      },
+      // Sem `form.reset(values)` aqui: com o React Compiler, o reset faz o formulário esquecer os
+      // campos registrados, e as próximas edições eram ignoradas (salvava sempre o mesmo nome).
+      onSuccess: () => toast('Dados salvos'),
     })
   );
 
