@@ -201,6 +201,10 @@ describe('Trips: nova viagem', () => {
     await userEvent.click(screen.getByRole('option', { name: /Dólar/ }));
     await userEvent.click(within(dialog).getByRole('button', { name: 'Criar viagem' }));
 
+    // A lista filtrada recarrega antes da navegação para "Todas": espera a navegação terminar.
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: 'Todas' })).toHaveAttribute('aria-current', 'page')
+    );
     expect(await screen.findByText('Carnaval em Salvador')).toBeInTheDocument();
     expect(body).toEqual({
       name: 'Carnaval em Salvador',
@@ -209,7 +213,6 @@ describe('Trips: nova viagem', () => {
       currency: 'USD',
     });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Todas' })).toHaveAttribute('aria-current', 'page');
   });
 
   it('mostra o erro da API no topo do formulário', async () => {
