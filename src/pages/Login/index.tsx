@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router';
 import AuthCard from '@/components/AuthCard';
 import GoogleSignInButton from '@/components/GoogleSignInButton';
+import OrDivider from '@/components/OrDivider';
 import { env } from '@/constants/env';
 import { REDIRECT_PARAM, ROUTES } from '@/constants/routes';
 import DevTokenForm from '@/pages/Login/components/DevTokenForm';
@@ -28,6 +29,7 @@ function Login() {
     >
       <title>{pageTitle('Entrar')}</title>
       <GoogleSignInButton />
+      {env.VITE_GOOGLE_AUTH_ENABLED && env.VITE_DEV_TOKEN_LOGIN && <OrDivider />}
       {env.VITE_DEV_TOKEN_LOGIN && <DevTokenForm />}
       {nothingEnabled && (
         <p className="m-0 text-on-surface-muted type-body">

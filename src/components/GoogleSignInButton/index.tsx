@@ -20,16 +20,9 @@ function GoogleSignInButton() {
   }
 
   return (
-    <>
-      <div className="flex items-center gap-sm text-on-surface-muted type-body-sm">
-        <span aria-hidden className="h-px flex-1 bg-outline" />
-        ou
-        <span aria-hidden className="h-px flex-1 bg-outline" />
-      </div>
-      <Button variant="soft" onClick={handleClick}>
-        Continuar com Google
-      </Button>
-    </>
+    <Button variant="soft" onClick={handleClick}>
+      Continuar com Google
+    </Button>
   );
 }
 
