@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import ActivityMenu from '@/pages/TripDetail/components/ActivityMenu';
 import { SPOT_CATEGORY_LABEL } from '@/constants/categories';
 import type { TripActivity } from '@/services/tripActivities/types';
@@ -50,6 +51,12 @@ function ActivityRow({ activity, spot, currency, onEdit }: ActivityRowProps) {
           {activity.status === 'PENDING' && (
             <span className="inline-flex h-5.5 items-center rounded-full bg-secondary-container px-2 text-on-secondary-container type-label-sm">
               Em aberto
+            </span>
+          )}
+          {activity.status === 'COMPLETED' && (
+            <span className="inline-flex h-5.5 items-center gap-1 rounded-full bg-surface-sunken px-2 text-on-surface-muted type-label-sm">
+              <Check size={12} strokeWidth={2} aria-hidden />
+              Feita
             </span>
           )}
         </div>

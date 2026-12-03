@@ -3,7 +3,7 @@ import { MoreHorizontal } from 'lucide-react';
 import Button from '@/components/Button';
 import Popover from '@/components/Popover';
 import { useDeleteTripActivity, useUpdateActivityStatus } from '@/services/tripActivities/queries';
-import type { TripActivity } from '@/services/tripActivities/types';
+import type { ActivityStatus, TripActivity } from '@/services/tripActivities/types';
 import { cn } from '@/utils/cn';
 import { toast, toastError } from '@/stores/useToastStore';
 
@@ -13,29 +13,56 @@ interface ActivityMenuProps {
   onEdit: () => void;
 }
 
+/** O que o menu oferece em cada status: o texto do item e a confirmação depois. */
+interface StatusAction {
+  status: ActivityStatus;
+  label: string;
+  done: string;
+}
+
+const TO_CONFIRMED: StatusAction = {
+  status: 'CONFIRMED',
+  label: 'Marcar como confirmada',
+  done: 'Atividade confirmada',
+};
+const TO_COMPLETED: StatusAction = {
+  status: 'COMPLETED',
+  label: 'Marcar como feita',
+  done: 'Atividade marcada como feita',
+};
+const TO_PENDING: StatusAction = {
+  status: 'PENDING',
+  label: 'Voltar para em aberto',
+  done: 'Atividade voltou para em aberto',
+};
+
+const STATUS_ACTIONS: Record<ActivityStatus, StatusAction[]> = {
+  PENDING: [TO_CONFIRMED, TO_COMPLETED],
+  CONFIRMED: [TO_COMPLETED, TO_PENDING],
+  COMPLETED: [TO_CONFIRMED, TO_PENDING],
+};
+
 const ITEM_CLASSES =
   'flex h-11 w-full cursor-pointer items-center rounded-sm px-sm text-left type-body hover:bg-surface-sunken';
 
-/** Ações de uma atividade (para quem edita): editar, confirmar, voltar para "em aberto" ou remover. */
+/** Ações de uma atividade (para quem edita): editar, confirmar, marcar como feita, voltar para "em aberto" ou remover. */
 function ActivityMenu({ activity, name, onEdit }: ActivityMenuProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const update = useUpdateActivityStatus(activity.tripDestinationId);
   const remove = useDeleteTripActivity(activity.tripDestinationId);
-  const pending = activity.status === 'PENDING';
 
   function close() {
     setOpen(false);
     triggerRef.current?.focus();
   }
 
-  function toggleStatus() {
+  function changeStatus({ status, done }: StatusAction) {
     close();
     update.mutate(
-      { activityId: activity.id, status: pending ? 'CONFIRMED' : 'PENDING' },
+      { activityId: activity.id, status },
       {
-        onSuccess: () =>
-          toast(pending ? 'Atividade confirmada' : 'Atividade voltou para em aberto'),
+        onSuccess: () => toast(done),
         onError: () => toastError('Não deu para mudar a atividade. Tente de novo.'),
       }
     );
@@ -77,9 +104,16 @@ function ActivityMenu({ activity, name, onEdit }: ActivityMenuProps) {
         <button type="button" onClick={handleEdit} className={ITEM_CLASSES}>
           Editar atividade
         </button>
-        <button type="button" onClick={toggleStatus} className={ITEM_CLASSES}>
-          {pending ? 'Marcar como confirmada' : 'Voltar para em aberto'}
-        </button>
+        {STATUS_ACTIONS[activity.status].map((action) => (
+          <button
+            key={action.status}
+            type="button"
+            onClick={() => changeStatus(action)}
+            className={ITEM_CLASSES}
+          >
+            {action.label}
+          </button>
+        ))}
         <div aria-hidden className="mx-sm my-xs h-px bg-outline" />
         <button type="button" onClick={handleRemove} className={cn(ITEM_CLASSES, 'text-error')}>
           Remover atividade
