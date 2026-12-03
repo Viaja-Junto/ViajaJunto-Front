@@ -77,5 +77,8 @@ Regras de produto que o front impõe ou exibe. O contrato da API (rotas, payload
 - "Sair" encerra a sessão em todos os dispositivos da conta, não só no atual.
 - Quem já entrou e abre o login ou o cadastro vai direto para a rota de volta, ou para a Home.
 - "Continuar com Google" só aparece quando o back tem o login com Google configurado.
+- "Seu perfil" (menu da conta) muda o nome (2 a 80 caracteres) e o e-mail. E-mail que já é de outra conta não é aceito.
+- O perfil lista os países das viagens concluídas, com quantas viagens em cada um (calculado pela API).
+- Apagar a conta pede confirmação e encerra a sessão. Quem ainda é dono de alguma viagem precisa apagá-las antes (a API recusa com 409).
 - O sino do topo mostra quantas notificações não foram lidas (acima de 9, "9+") e confere a cada minuto. O painel mostra as 20 mais recentes; abrir uma marca como lida e leva para a viagem dela. "Marcar todas como lidas" zera o número.
 - Os textos das notificações são montados no front, em pt-BR, a partir do tipo e dos dados que a API manda (a API não manda o texto). Tipo novo que o front não conhece aparece como "Novidade em <viagem>".
