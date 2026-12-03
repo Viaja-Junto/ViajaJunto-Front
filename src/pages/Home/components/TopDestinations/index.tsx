@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import * as m from 'motion/react-m';
 import { fadeRise, staggerList } from '@/animations/presets';
 import EmptyState from '@/components/EmptyState';
@@ -18,8 +17,6 @@ function TopDestinations() {
   const { data, isPending, isError, isFetching, error, refetch } = useTopDestinations({
     limit: TOP_DESTINATIONS_LIMIT,
   });
-  // Só anima a entrada se a lista passou pelo carregamento; vinda do cache, aparece direto.
-  const [animateEntrance] = useState(isPending);
 
   function renderContent() {
     if (isPending) {
@@ -45,12 +42,7 @@ function TopDestinations() {
     }
 
     return (
-      <m.ul
-        className={LIST_CLASSES}
-        variants={staggerList}
-        initial={animateEntrance ? 'hidden' : false}
-        animate="visible"
-      >
+      <m.ul className={LIST_CLASSES} variants={staggerList} initial="hidden" animate="visible">
         {data.map((destination) => (
           <m.li key={destination.id} className={ITEM_CLASSES} variants={fadeRise}>
             <DestinationCard destination={destination} />

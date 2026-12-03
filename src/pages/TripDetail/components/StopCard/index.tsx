@@ -1,7 +1,7 @@
 import { Trash2 } from 'lucide-react';
 import PlacePhoto from '@/components/PlacePhoto';
 import { STOP_CARD_CLASSES } from '@/pages/TripDetail/components/StopCard/styles';
-import { formatDateRange } from '@/utils/date';
+import { formatDateRangeInline } from '@/utils/date';
 import { formatStraightLine } from '@/utils/distance';
 import type { ItineraryStop } from '@/utils/itinerary';
 
@@ -28,7 +28,7 @@ function StopCard({ item, onRemove }: StopCardProps) {
         <p className={STOP_CARD_CLASSES.label}>{stopLabel(item)}</p>
         <h3 className={STOP_CARD_CLASSES.name}>{destination.name}</h3>
         <p className={STOP_CARD_CLASSES.meta}>
-          {`${destination.country}, ${formatDateRange(stop.arrival, stop.departure)}`}
+          {`${destination.country}, ${formatDateRangeInline(stop.arrival, stop.departure)}`}
         </p>
         {stop.description && (
           <p className={`${STOP_CARD_CLASSES.meta} mt-xs`}>{stop.description}</p>

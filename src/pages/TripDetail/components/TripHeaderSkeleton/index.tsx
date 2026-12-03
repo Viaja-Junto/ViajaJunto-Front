@@ -8,7 +8,11 @@ import { cn } from '@/utils/cn';
 function TripHeaderSkeleton() {
   return (
     <div className={TRIP_HEADER_CLASSES.root}>
-      <SkeletonText typography="type-headline-lg" className="w-64 max-w-full" />
+      <SkeletonText
+        typography="type-headline-lg"
+        responsiveTypography="sm:type-display"
+        className="w-64 max-w-full sm:w-96"
+      />
       <div className={TRIP_HEADER_CLASSES.pills}>
         <Skeleton className={cn(PILL_CLASSES, 'w-36')} />
         <Skeleton className={cn(PILL_CLASSES, 'w-40')} />

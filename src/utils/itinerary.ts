@@ -54,5 +54,19 @@ function nextStopOrder(stops: TripDestination[]) {
   return Math.max(stops.length - 1, ...orders) + 1;
 }
 
-export { buildItinerary, nextStopOrder };
+/**
+ * Parada onde a pessoa está hoje (dia local entre a chegada e a saída), se a viagem está
+ * acontecendo. Parada sem as duas datas não conta.
+ */
+function findCurrentStop(itinerary: ItineraryStop[], today: string) {
+  return itinerary.find(({ stop }) => {
+    const arrival = stop.arrival?.slice(0, 10);
+    const departure = stop.departure?.slice(0, 10);
+    return (
+      arrival !== undefined && departure !== undefined && arrival <= today && today <= departure
+    );
+  });
+}
+
+export { buildItinerary, findCurrentStop, nextStopOrder };
 export type { ItineraryStop };

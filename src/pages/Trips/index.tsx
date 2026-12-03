@@ -16,14 +16,6 @@ function Trips() {
   const status = useStatusFilter();
   const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
-  // Trocar de filtro é trocar de aba: os cartões entram de novo, mesmo vindos do cache.
-  const [lastStatus, setLastStatus] = useState(status);
-  const [switchedFilter, setSwitchedFilter] = useState(false);
-
-  if (status !== lastStatus) {
-    setLastStatus(status);
-    setSwitchedFilter(true);
-  }
 
   function handleCreated() {
     setCreating(false);
@@ -49,12 +41,7 @@ function Trips() {
         </Button>
       </header>
       <TripFilters status={status} />
-      <TripList
-        key={status ?? 'all'}
-        status={status}
-        animate={switchedFilter}
-        onCreate={() => setCreating(true)}
-      />
+      <TripList key={status ?? 'all'} status={status} onCreate={() => setCreating(true)} />
       <CreateTripDialog
         open={creating}
         onClose={() => setCreating(false)}

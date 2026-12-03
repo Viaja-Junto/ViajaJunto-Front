@@ -19,12 +19,14 @@ interface SkeletonTextProps {
   typography: Typography;
   /** Largura da barra (ex.: w-2/3, w-24). */
   className?: string;
+  /** Tipografia de outras larguras, quando o texto real muda de tamanho (ex.: sm:type-display). */
+  responsiveTypography?: string;
 }
 
 /** Linha de texto em carregamento, com a altura de linha da tipografia real. */
-function SkeletonText({ typography, className }: SkeletonTextProps) {
+function SkeletonText({ typography, className, responsiveTypography }: SkeletonTextProps) {
   return (
-    <div aria-hidden className={typography}>
+    <div aria-hidden className={cn(typography, responsiveTypography)}>
       <Skeleton className={cn('inline-block h-[1em] rounded-full align-middle', className)} />
     </div>
   );

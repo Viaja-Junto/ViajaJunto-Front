@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import * as m from 'motion/react-m';
 import { fadeRise, staggerList } from '@/animations/presets';
 import EmptyState from '@/components/EmptyState';
@@ -15,8 +14,6 @@ function TopSpots() {
   const { data, isPending, isError, isFetching, error, refetch } = useTopTouristSpots({
     limit: TOP_SPOTS_LIMIT,
   });
-  // Só anima a entrada se a lista passou pelo carregamento; vinda do cache, aparece direto.
-  const [animateEntrance] = useState(isPending);
 
   function renderContent() {
     if (isPending) {
@@ -42,12 +39,7 @@ function TopSpots() {
     }
 
     return (
-      <m.ul
-        className={LIST_CLASSES}
-        variants={staggerList}
-        initial={animateEntrance ? 'hidden' : false}
-        animate="visible"
-      >
+      <m.ul className={LIST_CLASSES} variants={staggerList} initial="hidden" animate="visible">
         {data.map((spot) => (
           <m.li key={spot.id} variants={fadeRise}>
             <SpotCard spot={spot} />

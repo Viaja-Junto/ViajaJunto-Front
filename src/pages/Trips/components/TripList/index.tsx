@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link } from 'react-router';
 import * as m from 'motion/react-m';
 import { fade, fadeRise, staggerList } from '@/animations/presets';
@@ -22,11 +21,6 @@ const SKELETON_ROWS = 3;
 interface TripListProps {
   status: TripStatus | undefined;
   onCreate: () => void;
-}
-
-interface TripListRootProps extends TripListProps {
-  /** Anima a entrada mesmo vindo do cache (a pessoa trocou de filtro). */
-  animate?: boolean;
 }
 
 function TripListSkeleton() {
@@ -105,21 +99,19 @@ function TripListContent({ status, onCreate, query }: TripListContentProps) {
 }
 
 /**
- * Lista com os estados de carregando, erro e vazio. O que vem depois do skeleton, ou de uma troca
- * de filtro, aparece com um fade e os cartões entram um a um; na primeira visita vinda do cache,
- * aparece direto. A página troca o `key` a cada filtro, então cada filtro decide isso de novo.
+ * Lista com os estados de carregando, erro e vazio. Ao abrir a tela e a cada troca de filtro (a
+ * página troca o `key`), o conteúdo aparece com um fade e os cartões entram um a um.
  */
-function TripList({ status, onCreate, animate = false }: TripListRootProps) {
+function TripList({ status, onCreate }: TripListProps) {
   // Um só observador da query: um segundo, montado depois do erro, refaria a busca na montagem.
   const query = useTrips(status);
-  const [animateEntrance] = useState(query.isPending || animate);
 
   if (query.isPending) {
     return <TripListSkeleton />;
   }
 
   return (
-    <m.div variants={fade} initial={animateEntrance ? 'hidden' : false} animate="visible">
+    <m.div variants={fade} initial="hidden" animate="visible">
       <TripListContent status={status} onCreate={onCreate} query={query} />
     </m.div>
   );

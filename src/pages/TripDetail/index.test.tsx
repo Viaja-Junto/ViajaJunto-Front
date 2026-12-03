@@ -175,6 +175,61 @@ describe('TripDetail', () => {
   });
 });
 
+describe('TripDetail: galeria, jornada e abas', () => {
+  it('mostra as fotos do roteiro, a rota com os km e as abas', async () => {
+    useApi();
+    renderTrip();
+
+    expect(await screen.findByRole('img', { name: 'Foto de Porto Alegre' })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: 'Foto de Gramado' })).toBeInTheDocument();
+
+    const route = screen.getByRole('navigation', { name: 'Rota da viagem' });
+    expect(within(route).getByText('Porto Alegre')).toBeInTheDocument();
+    expect(within(route).getByText('15–18 dez 2026')).toBeInTheDocument();
+    expect(within(route).getByText('80 km')).toBeInTheDocument();
+    expect(within(route).getByText('80 km em linha reta')).toBeInTheDocument();
+
+    const tabs = screen.getByRole('navigation', { name: 'Seções da viagem' });
+    expect(within(tabs).getByRole('link', { name: 'Roteiro' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    expect(within(tabs).getByText('Despesas')).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('sem fotos, a rota fica sem galeria; sem paradas, nem a rota aparece', async () => {
+    const noPhoto = buildDestination({
+      id: 'sem-foto',
+      name: 'Canela',
+      photoUrl: null,
+      latitude: null,
+    });
+    useApi({
+      stops: [
+        buildTripDestination({ id: 'a', destinationId: 'sem-foto' }),
+        buildTripDestination({
+          id: 'b',
+          destinationId: 'sem-foto',
+          arrival: null,
+          departure: null,
+        }),
+      ],
+    });
+    server.use(http.get(apiUrl('/destinations/:id'), () => HttpResponse.json(noPhoto)));
+    const { unmount } = renderTrip();
+
+    const route = await screen.findByRole('navigation', { name: 'Rota da viagem' });
+    expect(within(route).getByText('Sem data')).toBeInTheDocument();
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    unmount();
+
+    useApi({ stops: [] });
+    renderTrip();
+    expect(await screen.findByText(/O roteiro ainda está vazio/)).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Rota da viagem' })).not.toBeInTheDocument();
+  });
+});
+
 describe('TripDetail: nova parada', () => {
   async function openDialog() {
     await userEvent.click(await screen.findByRole('button', { name: 'Nova parada' }));

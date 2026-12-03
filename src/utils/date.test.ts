@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { daysUntil, formatDateRange, toDateValue } from '@/utils/date';
+import { daysUntil, formatDateRange, formatDateRangeInline, toDateValue } from '@/utils/date';
 
 function day(date: string) {
   return `${date}T00:00:00.000Z`;
@@ -47,5 +47,15 @@ describe('toDateValue', () => {
   it('tira a hora da data da API', () => {
     expect(toDateValue('2026-12-10T00:00:00.000Z')).toBe('2026-12-10');
     expect(toDateValue(null)).toBeUndefined();
+  });
+});
+
+describe('formatDateRangeInline', () => {
+  it('começa em minúscula para vir depois de vírgula', () => {
+    expect(formatDateRangeInline(null, null)).toBe('sem data');
+    expect(formatDateRangeInline('2026-12-10T00:00:00.000Z', null)).toBe('a partir de 10 dez 2026');
+    expect(formatDateRangeInline('2026-12-10T00:00:00.000Z', '2026-12-20T00:00:00.000Z')).toBe(
+      '10–20 dez 2026'
+    );
   });
 });

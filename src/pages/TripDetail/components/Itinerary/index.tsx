@@ -6,7 +6,6 @@ import Button from '@/components/Button';
 import EmptyState from '@/components/EmptyState';
 import ErrorState from '@/components/ErrorState';
 import AddStopDialog from '@/pages/TripDetail/components/AddStopDialog';
-import JourneyMarker from '@/pages/TripDetail/components/JourneyMarker';
 import RemoveStopDialog from '@/pages/TripDetail/components/RemoveStopDialog';
 import StopCard from '@/pages/TripDetail/components/StopCard';
 import StopCardSkeleton from '@/pages/TripDetail/components/StopCardSkeleton';
@@ -15,25 +14,16 @@ import type { Trip } from '@/services/trips/types';
 import type { ItineraryStop } from '@/utils/itinerary';
 import { canEditItinerary } from '@/utils/tripPermissions';
 
-const LIST_CLASSES = 'm-0 flex list-none flex-col p-0';
-const ITEM_CLASSES = 'flex gap-md';
+/** Uma coluna no celular e no tablet; duas no desktop, para o roteiro ocupar a largura da página. */
+const LIST_CLASSES = 'm-0 grid list-none grid-cols-1 gap-3.5 p-0 lg:grid-cols-2';
 const SKELETON_STOPS = 2;
 
-function segmentTo(item: ItineraryStop | undefined) {
-  if (!item) {
-    return null;
-  }
-
-  return item.undated ? 'dashed' : 'solid';
-}
-
-/** Paradas carregando: os cartões no lugar, com a coluna da linha vazia. */
+/** Paradas carregando: os cartões no lugar. */
 function ItinerarySkeleton() {
   return (
     <ul className={LIST_CLASSES} aria-busy="true" aria-label="Carregando roteiro">
       {Array.from({ length: SKELETON_STOPS }, (_, index) => (
-        <li key={index} className={`${ITEM_CLASSES} pb-md`}>
-          <div className="w-3 shrink-0" />
+        <li key={index} className="flex">
           <StopCardSkeleton />
         </li>
       ))}
@@ -48,7 +38,7 @@ interface ItineraryHeadingProps {
 function ItineraryHeading({ onAdd }: ItineraryHeadingProps) {
   return (
     <div className="flex min-h-11 items-center justify-between gap-md">
-      <h2 id="roteiro" className="m-0 type-headline-md">
+      <h2 id="roteiro" className="m-0 type-headline-lg">
         Roteiro
       </h2>
       {onAdd && (
@@ -65,10 +55,9 @@ interface ItineraryProps {
   trip: Trip;
 }
 
-/** Roteiro da viagem: a linha da jornada com uma parada por cartão, na ordem da API. */
+/** Roteiro da viagem: um cartão por parada, na ordem da API (a linha da jornada fica no topo). */
 function Itinerary({ trip }: ItineraryProps) {
   const query = useItinerary(trip.id);
-  const [animateEntrance] = useState(query.isPending);
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<ItineraryStop | null>(null);
   const canEdit = canEditItinerary(trip.role);
@@ -98,17 +87,9 @@ function Itinerary({ trip }: ItineraryProps) {
 
     return (
       <m.ol className={LIST_CLASSES} variants={staggerList}>
-        {query.itinerary.map((item, index) => (
-          <m.li key={item.stop.id} variants={fadeRise} className={ITEM_CLASSES}>
-            <JourneyMarker
-              incoming={index === 0 ? null : segmentTo(item)}
-              outgoing={segmentTo(query.itinerary[index + 1])}
-              origin={index === 0}
-              undated={item.undated}
-            />
-            <div className="flex min-w-0 flex-1 pb-md">
-              <StopCard item={item} onRemove={canEdit ? () => setRemoving(item) : undefined} />
-            </div>
+        {query.itinerary.map((item) => (
+          <m.li key={item.stop.id} variants={fadeRise} className="flex">
+            <StopCard item={item} onRemove={canEdit ? () => setRemoving(item) : undefined} />
           </m.li>
         ))}
       </m.ol>
@@ -121,7 +102,7 @@ function Itinerary({ trip }: ItineraryProps) {
       <m.div
         key={query.isPending ? 'loading' : 'ready'}
         variants={fade}
-        initial={animateEntrance && !query.isPending ? 'hidden' : false}
+        initial={query.isPending ? false : 'hidden'}
         animate="visible"
       >
         {renderContent()}

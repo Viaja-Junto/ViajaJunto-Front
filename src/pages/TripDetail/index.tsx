@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { ChevronLeft } from 'lucide-react';
 import * as m from 'motion/react-m';
@@ -10,7 +9,9 @@ import ErrorState from '@/components/ErrorState';
 import { ROUTES } from '@/constants/routes';
 import Itinerary, { ItineraryLoading } from '@/pages/TripDetail/components/Itinerary';
 import TripHeader from '@/pages/TripDetail/components/TripHeader';
+import TripHero from '@/pages/TripDetail/components/TripHero';
 import TripHeaderSkeleton from '@/pages/TripDetail/components/TripHeaderSkeleton';
+import TripTabs from '@/pages/TripDetail/components/TripTabs';
 import { ApiError } from '@/services/api';
 import { useTrip } from '@/services/trips/queries';
 import { pageTitle } from '@/utils/pageTitle';
@@ -25,17 +26,6 @@ interface TripDetailContentProps {
 
 function TripDetailContent({ tripId }: TripDetailContentProps) {
   const trip = useTrip(tripId);
-  // Depois do skeleton, o topo aparece com fade; vindo do cache, direto.
-  const [animateEntrance] = useState(trip.isPending);
-
-  if (trip.isPending) {
-    return (
-      <>
-        <TripHeaderSkeleton />
-        <ItineraryLoading />
-      </>
-    );
-  }
 
   if (trip.isError) {
     // 404: a viagem não existe, foi apagada ou a pessoa não participa dela.
@@ -55,16 +45,25 @@ function TripDetailContent({ tripId }: TripDetailContentProps) {
 
   return (
     <>
-      <title>{pageTitle(trip.data.name)}</title>
-      <m.div variants={fade} initial={animateEntrance ? 'hidden' : false} animate="visible">
-        <TripHeader trip={trip.data} />
-      </m.div>
-      <Itinerary trip={trip.data} />
+      {trip.isPending ? (
+        <TripHeaderSkeleton />
+      ) : (
+        <m.div variants={fade} initial="hidden" animate="visible">
+          <title>{pageTitle(trip.data.name)}</title>
+          <TripHeader trip={trip.data} />
+        </m.div>
+      )}
+      {/* O roteiro é buscado junto com a viagem: a galeria não espera por ela. */}
+      <TripHero tripId={tripId} />
+      <div className="flex flex-col">
+        <TripTabs />
+        {trip.isPending ? <ItineraryLoading /> : <Itinerary trip={trip.data} />}
+      </div>
     </>
   );
 }
 
-/** Página da viagem: voltar, nome e fatos, e o roteiro. */
+/** Página da viagem (DS): voltar, nome e fatos, galeria com a jornada, abas e o roteiro. */
 function TripDetail() {
   const { tripId = '' } = useParams();
 
@@ -79,10 +78,7 @@ function TripDetail() {
         <ChevronLeft size={20} strokeWidth={1.75} aria-hidden />
         Suas viagens
       </Link>
-      {/* Uma coluna de leitura confortável: o cartão da parada não estica no desktop. */}
-      <div className="flex w-full max-w-[48rem] flex-col gap-xl">
-        <TripDetailContent key={tripId} tripId={tripId} />
-      </div>
+      <TripDetailContent key={tripId} tripId={tripId} />
     </Container>
   );
 }

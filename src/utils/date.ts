@@ -58,6 +58,12 @@ function formatDateRange(start: string | null, end: string | null) {
   return `${from.day}–${formatDay(to)}`;
 }
 
+/** O mesmo intervalo no meio de uma frase, depois de vírgula: "Brasil, sem data". */
+function formatDateRangeInline(start: string | null, end: string | null) {
+  const label = formatDateRange(start, end);
+  return label.charAt(0).toLowerCase() + label.slice(1);
+}
+
 /** Dias inteiros de hoje (data local) até a data da API. Negativo se já passou. */
 function daysUntil(iso: string, today = new Date()) {
   const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
@@ -69,4 +75,4 @@ function toDateValue(iso: string | null) {
   return iso ? iso.slice(0, 10) : undefined;
 }
 
-export { daysUntil, formatDateRange, toDateValue };
+export { daysUntil, formatDateRange, formatDateRangeInline, toDateValue };

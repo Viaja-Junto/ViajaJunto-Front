@@ -34,6 +34,45 @@ const fade: Variants = {
   visible: { opacity: 1, transition: { duration: DURATION, ease: EASE_FADE } },
 };
 
+/**
+ * Linha da jornada (DS), desenhada como uma viagem: o ponto da parada aparece, o trecho até a
+ * próxima vai se desenhando e, quando chega, o próximo ponto aparece. `custom` é o índice da
+ * parada. Mais curto que o `--vj-duration-route` (1,2s) do protótipo por trecho: orienta sem
+ * fazer esperar.
+ */
+const ROUTE_STEP = 0.5;
+const ROUTE_SEGMENT_DURATION = ROUTE_STEP - DURATION_FAST;
+
+const routeDot: Variants = {
+  hidden: { scale: 0, opacity: 0 },
+  visible: (index: number) => ({
+    scale: 1,
+    opacity: 1,
+    transition: { duration: DURATION, ease: EASE, delay: index * ROUTE_STEP },
+  }),
+};
+
+const routeSegment: Variants = {
+  hidden: { scale: 0 },
+  visible: (index: number) => ({
+    scale: 1,
+    transition: {
+      duration: ROUTE_SEGMENT_DURATION,
+      ease: EASE_FADE,
+      delay: index * ROUTE_STEP + DURATION_FAST,
+    },
+  }),
+};
+
+const routeLabel: Variants = {
+  hidden: { opacity: 0, y: RISE / 2 },
+  visible: (index: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { ...BASE_TRANSITION, delay: index * ROUTE_STEP },
+  }),
+};
+
 /** Container de lista: só escalona os filhos. */
 const staggerList: Variants = {
   hidden: {},
@@ -49,6 +88,9 @@ export {
   fade,
   fadeRise,
   RISE,
+  routeDot,
+  routeLabel,
+  routeSegment,
   STAGGER,
   staggerList,
 };
