@@ -15,7 +15,7 @@ import { searchNonce } from '@/utils/search';
 
 const KINDS: { value: SearchKind; label: string }[] = [
   { value: 'destinos', label: 'Destinos' },
-  { value: 'pontos', label: 'Pontos turísticos' },
+  { value: 'pontos', label: 'Atividades' },
 ];
 
 const PILL_CLASSES =

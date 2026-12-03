@@ -21,7 +21,7 @@ function DestinationSpots({ destination }: DestinationSpotsProps) {
   function renderContent() {
     if (spots.isPending) {
       return (
-        <ul className={LIST_CLASSES} aria-busy="true" aria-label="Carregando pontos turísticos">
+        <ul className={LIST_CLASSES} aria-busy="true" aria-label="Carregando atividades">
           {Array.from({ length: SKELETON_CARDS }, (_, index) => (
             <li key={index}>
               <SpotCardSkeleton />
@@ -42,9 +42,7 @@ function DestinationSpots({ destination }: DestinationSpotsProps) {
     }
 
     if (spots.data.length === 0) {
-      return (
-        <EmptyState message={`Ainda não há pontos turísticos publicados em ${destination.name}.`} />
-      );
+      return <EmptyState message={`Ainda não há atividades no catálogo de ${destination.name}.`} />;
     }
 
     return (

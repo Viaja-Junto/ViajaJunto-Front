@@ -8,12 +8,27 @@ import {
 } from '@/services/destinations/schemas';
 import type { SearchDestinationsQuery } from '@/services/destinations/types';
 
-function getTopDestinations(query: TopQuery = {}, signal?: AbortSignal) {
-  return api.get('/destination-catalog/top', {
+/**
+ * Os destinos mais bem avaliados. O `/top` do back só traz destinos com avaliação; enquanto
+ * ninguém avaliou, mostra os do catálogo (em ordem alfabética), para a vitrine não ficar vazia.
+ */
+async function getTopDestinations(query: TopQuery = {}, signal?: AbortSignal) {
+  const top = await api.get('/destination-catalog/top', {
     schema: destinationListSchema,
     params: { limit: query.limit },
     signal,
   });
+
+  if (top.length > 0) {
+    return top;
+  }
+
+  const page = await api.get('/destination-catalog', {
+    schema: destinationPageSchema,
+    params: { limit: query.limit },
+    signal,
+  });
+  return page.data;
 }
 
 /** Um destino publicado. */
