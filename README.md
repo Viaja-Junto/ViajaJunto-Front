@@ -4,10 +4,10 @@ Aplicação web do projeto ViajaJunto.
 
 ## Stack
 
-- React + Vite + TypeScript (strict, alias `@/` → `src/`)
+- React + Vite + TypeScript (strict, alias `@/` → `src/`), com o React Compiler
 - Tailwind CSS v4 com os tokens do design system (`src/styles/`)
 - React Router (rotas, com páginas carregadas sob demanda)
-- TanStack React Query (requisições) e zod (contratos da API, validados em toda resposta)
+- TanStack React Query (cache e estado das requisições), Axios (cliente HTTP) e zod (contratos da API, validados em toda resposta)
 - react-hook-form + zod (formulários) e zustand (estado de cliente, como a sessão)
 - Motion (animações)
 - Vitest + Testing Library + MSW (testes)

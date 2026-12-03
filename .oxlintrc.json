@@ -10,6 +10,12 @@
     "no-restricted-imports": [
       "error",
       {
+        "paths": [
+          {
+            "name": "axios",
+            "message": "Requisições passam pelo `api` de '@/services/api' (token, timeout, erros e schema)."
+          }
+        ],
         "patterns": [
           {
             "regex": "^\\.{1,2}/",
@@ -124,6 +130,22 @@
       "files": ["src/**/*.test.{ts,tsx}"],
       "rules": {
         "max-lines": "off"
+      }
+    },
+    {
+      "files": ["src/services/api.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^\\.{1,2}/",
+                "message": "Use o alias '@/' em vez de caminho relativo."
+              }
+            ]
+          }
+        ]
       }
     }
   ]

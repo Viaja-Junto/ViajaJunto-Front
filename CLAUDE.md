@@ -19,7 +19,7 @@ Em todo pedido, e obrigatoriamente no `/commit` e no `/pr`, verifique se a mudan
 
 ## Stack
 
-React 19, Vite 8 e TypeScript (strict). Tailwind v4 com o tema do DS, React Router, React Query (`@tanstack/react-query`), zod (contratos e validação), react-hook-form (formulários), zustand (estado de cliente), Motion (`motion`) para animações, oxlint, Prettier, Husky e lint-staged.
+React 19 com o React Compiler, Vite 8 e TypeScript (strict). Tailwind v4 com o tema do DS, React Router, React Query (`@tanstack/react-query`), Axios (cliente HTTP, só dentro de `services/api.ts`), zod (contratos e validação), react-hook-form (formulários), zustand (estado de cliente), Motion (`motion`) para animações, oxlint, Prettier, Husky e lint-staged.
 
 ## Estrutura
 
@@ -37,7 +37,7 @@ src/
     components/          componentes usados só nesta tela
     hooks/
   services/
-    api.ts               client base da API
+    api.ts               cliente da API (Axios): token, timeout, erros e validação
     queryClient.ts
     <dominio>/
       schemas.ts         schemas zod: respostas, corpos e queries da API
@@ -60,7 +60,8 @@ docs/REGRAS_DE_NEGOCIO.md
 - **Imports**: sempre com o alias `@/` (`@/components/Button`), nunca `./` ou `../`. Ficam todos no topo do arquivo, sem dois imports do mesmo módulo.
 - **Funções com `function`, sempre**: componentes, páginas, hooks, services e utils são declarados com `function` (`function Home() { return (...); }`, `function useTrips() {}`, `function formatRating() {}`), nunca `const nome = () => ...`. Nada de class component. O lint barra tudo isso (`func-style`, `react/function-component-definition` e `react/prefer-function-component`). Arrow só em callback inline (`onClick={() => ...}`, `.map((item) => ...)`) e em propriedade de objeto.
 - **Lógica complexa fora do JSX**: estado e efeitos vão para um hook (`useAlgo.ts`), cálculos e transformações vão para `utils/`, e acesso a dados fica em `services/`. O componente só compõe a tela.
-- **Dados**: toda requisição passa pelo React Query, com funções e hooks em `services/<dominio>/`. Componente nunca chama `fetch` direto. Dado do servidor não é copiado para `useState`.
+- **Dados**: toda requisição passa pelo React Query, com funções e hooks em `services/<dominio>/`. Componente nunca chama `fetch` nem `axios` direto: só as funções de `services/`, que usam o `api`. Dado do servidor não é copiado para `useState`.
+- **Memorização**: o React Compiler (`vite.config.ts`) memoriza componentes, valores e funções sozinho. Não escreva `useMemo`, `useCallback` nem `memo` à mão; se o compilador avisar que pulou um componente, corrija o código que quebra as regras do React em vez de memorizar.
 - **Tipos**: sem `any` (use `unknown` e refine), sem `!` (non-null assertion). Arrays como `T[]`, não `Array<T>`. Objetos com `interface`; `type` para união, alias e `z.infer`. Contratos do back saem dos schemas (veja "API e contratos").
 - **Estilo**: só Tailwind, com as classes do tema do DS (`bg-surface`, `text-on-surface`, `rounded-md`, `p-lg`…). Nada de hex, `px` ou raio literal. Para classes condicionais, use `cn()` de `@/utils/cn`.
 - **Mobile first, sempre**: a tela é desenhada e escrita primeiro para o celular (375px); telas maiores só acrescentam ajustes.
@@ -95,6 +96,7 @@ docs/REGRAS_DE_NEGOCIO.md
 
 ## API e contratos
 
+- **Cliente**: o `api` (`services/api.ts`) é uma instância do Axios. O token vai num interceptor de requisição e o 401 que encerra a sessão num de resposta. O corpo chega como texto e é validado pelo schema no `api`, não pelo `transformResponse` do Axios. Nada fora de `services/api.ts` importa o `axios`.
 - **Schema primeiro**: todo contrato do back é um schema zod em `services/<dominio>/schemas.ts` (`destinationSchema`, `destinationListSchema`, `createTripBodySchema`…). O `types.ts` só deriva: `type Destination = z.infer<typeof destinationSchema>`. Campos repetidos entre domínios ficam em `services/catalog/schemas.ts` (ou no domínio dono) e entram com `...schema.shape`.
 - **Toda resposta é validada**: `api.get('/destinations/top', { schema: destinationListSchema, params })`. O retorno já sai tipado pelo schema, sem genérico escrito à mão. Campo a mais é descartado; campo faltando ou de outro tipo vira `ApiError` `invalid-response`, com o motivo no console em dev. Rota sem corpo (204) usa `z.undefined()`.
 - **`ApiError`** (`services/api.ts`) sempre tem `kind`:
