@@ -117,4 +117,11 @@ describe('Login', () => {
       '/cadastro?voltar=%2Fviagens'
     );
   });
+
+  it('tem "Voltar" para sair do login sem entrar', async () => {
+    renderLogin();
+
+    await userEvent.click(screen.getByRole('link', { name: 'Voltar' }));
+    expect(await screen.findByText('Home')).toBeInTheDocument();
+  });
 });
