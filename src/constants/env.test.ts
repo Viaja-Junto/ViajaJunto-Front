@@ -9,6 +9,12 @@ describe('parseEnv', () => {
     });
   });
 
+  it('tira várias barras do fim e mantém as do meio', () => {
+    expect(
+      parseEnv({ VITE_API_URL: 'https://api.viajajunto.com/v1/api///' }, true).VITE_API_URL
+    ).toBe('https://api.viajajunto.com/v1/api');
+  });
+
   it('cai na API local fora da produção', () => {
     expect(parseEnv({}, false).VITE_API_URL).toBe('http://localhost:3000/api');
   });
