@@ -25,6 +25,9 @@ function renderSuggest() {
   );
 }
 
+/** Envio com foto (duas requisições) e busca com atraso: mais folga que o 1 s padrão. */
+const SLOW_MS = 3000;
+
 describe('Suggest', () => {
   it('sugere um destino e vai para "Minhas sugestões"', async () => {
     let body: unknown = null;
@@ -77,7 +80,10 @@ describe('Suggest', () => {
       'Lago Negro'
     );
     await userEvent.type(screen.getByRole('combobox', { name: 'Fica em qual destino' }), 'Gra');
-    await userEvent.click(await screen.findByRole('option', { name: /Gramado/ }));
+    // Busca com atraso de digitação: com a suíte inteira rodando, passa de 1 s.
+    await userEvent.click(
+      await screen.findByRole('option', { name: /Gramado/ }, { timeout: SLOW_MS })
+    );
     expect(screen.getByRole('textbox', { name: 'Cidade' })).toHaveValue('Gramado');
     await userEvent.upload(
       screen.getByLabelText('Foto'),
@@ -85,7 +91,9 @@ describe('Suggest', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Enviar sugestão' }));
 
-    expect(await screen.findByText(/Minhas sugestões/)).toHaveTextContent('"photoFailed":true');
+    expect(await screen.findByText(/Minhas sugestões/, {}, { timeout: SLOW_MS })).toHaveTextContent(
+      '"photoFailed":true'
+    );
     await waitFor(() =>
       expect(body).toEqual({
         name: 'Lago Negro',
