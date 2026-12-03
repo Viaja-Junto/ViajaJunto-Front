@@ -14,7 +14,7 @@ describe('ErrorState', () => {
       />
     );
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Não encontrado');
+    expect(screen.getByRole('alert')).toHaveTextContent('Não encontramos o que você procurou.');
     await userEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     expect(onRetry).toHaveBeenCalledOnce();
   });

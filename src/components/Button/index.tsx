@@ -1,21 +1,17 @@
 import type { ButtonHTMLAttributes } from 'react';
 import { LoaderCircle } from 'lucide-react';
+import { buttonClasses, type ButtonVariant } from '@/components/Button/styles';
 import { cn } from '@/utils/cn';
-
-type ButtonVariant = 'primary' | 'soft' | 'ghost' | 'danger';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
-  /** Ação em andamento (ex.: mutation pendente): mostra o spinner e bloqueia novos cliques. */
+  /**
+   * Ação em andamento (ex.: mutation pendente): o botão fica desabilitado, só com o spinner.
+   * O texto continua no lugar (invisível), para o botão não mudar de largura e o leitor de tela
+   * seguir lendo o nome dele.
+   */
   loading?: boolean;
 }
-
-const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'h-11 px-5 bg-primary text-on-primary hover:bg-primary-hover',
-  soft: 'h-11 px-5 bg-surface-raised text-on-surface shadow-card ring-1 ring-outline ring-inset hover:shadow-hover',
-  ghost: 'h-9 px-3 bg-transparent text-on-surface hover:bg-surface-sunken',
-  danger: 'h-11 px-5 bg-error text-on-error',
-};
 
 /** Botões do DS: button-primary, button-soft, button-ghost e button-danger. */
 function Button({
@@ -32,11 +28,9 @@ function Button({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={cn(
-        'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full whitespace-nowrap transition duration-(--vj-duration-fast) ease-vj type-label active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50',
-        loading && 'disabled:cursor-progress disabled:opacity-80',
-        VARIANT_CLASSES[variant],
-        className
+      className={buttonClasses(
+        variant,
+        cn('relative', loading && 'disabled:cursor-progress', className)
       )}
       {...props}
     >
@@ -44,11 +38,13 @@ function Button({
         <LoaderCircle
           size={18}
           strokeWidth={1.75}
-          className="animate-spin motion-reduce:animate-none"
+          className="absolute animate-spin motion-reduce:animate-none"
           aria-hidden
         />
       )}
-      {children}
+      <span className={cn('inline-flex items-center gap-2', loading && 'opacity-0')}>
+        {children}
+      </span>
     </button>
   );
 }

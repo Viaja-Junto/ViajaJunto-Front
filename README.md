@@ -37,9 +37,10 @@ A aplicação sobe por padrão em `http://localhost:5173`.
 
 ### Variáveis de ambiente
 
-| Variável       | Para quê                       | Padrão fora da produção     |
-| -------------- | ------------------------------ | --------------------------- |
-| `VITE_API_URL` | URL da API, com o prefixo /api | `http://localhost:3000/api` |
+| Variável                   | Para quê                                                                                            | Padrão fora da produção     |
+| -------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------- |
+| `VITE_API_URL`             | URL da API, com o prefixo /api                                                                      | `http://localhost:3000/api` |
+| `VITE_GOOGLE_AUTH_ENABLED` | Mostra o "Continuar com Google" (`true`/`false`). Só ligue se o back tiver as credenciais do Google | `false`                     |
 
 Elas são validadas na carga do app (`src/constants/env.ts`). No build de produção, variável faltando ou inválida quebra o app na hora, com a causa no console.
 
@@ -83,4 +84,4 @@ O `vercel.json` já faz toda rota cair no `index.html` (sem 404 ao recarregar um
 
 ## Observações
 
-A tela inicial (Descobrir) está pronta, com os rankings de destinos e pontos turísticos. O CI roda em todo PR para `staging` e `main` (veja [Fluxo de branches](#fluxo-de-branches)).
+A tela inicial (Descobrir) está pronta, com os rankings de destinos e pontos turísticos, além de entrar, criar conta e sair. As contas do seed do back usam a senha `viaja-junto-demo`. O CI roda em todo PR para `staging` e `main` (veja [Fluxo de branches](#fluxo-de-branches)).

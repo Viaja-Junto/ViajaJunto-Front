@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { env } from '@/constants/env';
 import { REQUEST_TIMEOUT_MS } from '@/constants/http';
+import { getActiveToken, useSessionStore } from '@/stores/useSessionStore';
 
 const API_URL = env.VITE_API_URL;
 
@@ -110,6 +111,23 @@ function parseBody<Schema extends z.ZodType>(schema: Schema, body: unknown, path
   return result.data;
 }
 
+/** Header de autenticação, se houver sessão válida. */
+function getAuthHeader(): Record<string, string> {
+  const token = getActiveToken(useSessionStore.getState());
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+/**
+ * 401 numa requisição que levou token: a sessão acabou (expirou ou saiu em outro dispositivo).
+ * Limpar a sessão já basta: as rotas protegidas mandam para o login, com a rota de volta.
+ * 401 sem token (ex.: senha errada no login) é só um erro do formulário.
+ */
+function endSessionIfRejected(response: Response, sentToken: boolean) {
+  if (response.status === 401 && sentToken) {
+    useSessionStore.getState().signOut();
+  }
+}
+
 async function request<Schema extends z.ZodType>(
   method: HttpMethod,
   path: string,
@@ -125,6 +143,7 @@ async function request<Schema extends z.ZodType>(
     ...init
   } = options;
   const timeout = AbortSignal.timeout(timeoutMs);
+  const authHeader = getAuthHeader();
 
   const response = await fetch(buildUrl(path, params), {
     ...init,
@@ -132,6 +151,7 @@ async function request<Schema extends z.ZodType>(
     signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     headers: {
       Accept: 'application/json',
+      ...authHeader,
       ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       ...headers,
     },
@@ -141,6 +161,7 @@ async function request<Schema extends z.ZodType>(
   });
 
   if (!response.ok) {
+    endSessionIfRejected(response, 'Authorization' in authHeader);
     throw await toHttpError(response);
   }
 

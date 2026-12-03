@@ -1,15 +1,25 @@
-import { NavLink } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
+import { buttonClasses } from '@/components/Button/styles';
 import Container from '@/components/Container';
 import Logo from '@/components/Logo';
+import UserMenu from '@/components/TopBar/components/UserMenu';
 import { ROUTES } from '@/constants/routes';
+import { useIsAuthenticated } from '@/stores/useSessionStore';
 import { cn } from '@/utils/cn';
 
 const NAV_ITEMS = [{ to: ROUTES.home, label: 'Descobrir' }];
 
+/** Telas em que o "Entrar" do topo seria repetido. */
+const AUTH_PATHS: string[] = [ROUTES.login, ROUTES.register];
+
 function TopBar() {
+  const isAuthenticated = useIsAuthenticated();
+  const { pathname } = useLocation();
+  const showSignIn = !isAuthenticated && !AUTH_PATHS.includes(pathname);
+
   return (
     <header className="sticky top-0 z-30 bg-surface/90 backdrop-blur-md backdrop-saturate-150">
-      <Container className="flex h-17 items-center gap-lg">
+      <Container className="flex h-17 items-center gap-md sm:gap-lg">
         <Logo />
         <nav aria-label="Principal" className="flex gap-1 sm:ml-md">
           {NAV_ITEMS.map(({ to, label }) => (
@@ -29,6 +39,14 @@ function TopBar() {
             </NavLink>
           ))}
         </nav>
+        <div className="ml-auto">
+          {isAuthenticated && <UserMenu />}
+          {showSignIn && (
+            <Link to={ROUTES.login} className={buttonClasses('soft', 'h-10 px-4')}>
+              Entrar
+            </Link>
+          )}
+        </div>
       </Container>
     </header>
   );

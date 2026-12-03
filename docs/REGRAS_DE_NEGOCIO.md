@@ -37,6 +37,10 @@ Regras de produto que o front impõe ou exibe. O contrato da API (rotas, payload
 
 <!-- a preencher -->
 
-## Auth
+## Conta e sessão
 
-- Erro 401 redireciona ao login, preservando a rota de volta.
+- O cadastro pede nome (2 a 80 caracteres), e-mail e senha (8 a 72 caracteres). Quem cria a conta já entra.
+- A sessão dura 1 hora. Quando ela vence, ou quando a API recusa o token (401), a pessoa vai para o login e, depois de entrar, volta à rota onde estava.
+- "Sair" encerra a sessão em todos os dispositivos da conta, não só no atual.
+- Quem já entrou e abre o login ou o cadastro vai direto para a rota de volta, ou para a Home.
+- "Continuar com Google" só aparece quando o back tem o login com Google configurado.

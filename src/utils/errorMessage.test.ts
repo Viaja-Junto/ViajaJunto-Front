@@ -44,10 +44,18 @@ describe('getErrorMessage', () => {
     ).toMatch(/servidor teve um problema/);
   });
 
-  it('repassa a mensagem da API nos demais erros', () => {
-    expect(
-      getErrorMessage(new ApiError({ status: 404, messages: ['Destino não encontrado'] }))
-    ).toBe('Destino não encontrado');
+  it('traduz o status, sem mostrar a mensagem da API (que vem em inglês)', () => {
+    expect(getErrorMessage(new ApiError({ status: 404, messages: ['Trip not found'] }))).toBe(
+      'Não encontramos o que você procurou. Pode ter sido removido.'
+    );
+    expect(getErrorMessage(new ApiError({ status: 401 }))).toMatch(/Sua sessão acabou/);
+    expect(getErrorMessage(new ApiError({ status: 403 }))).toMatch(/não tem permissão/);
+    expect(getErrorMessage(new ApiError({ status: 409 }))).toMatch(/já existe/);
+    expect(getErrorMessage(new ApiError({ status: 413 }))).toMatch(/5 MB/);
+    expect(getErrorMessage(new ApiError({ status: 422 }))).toMatch(/Confira e tente de novo/);
+  });
+
+  it('usa a mensagem neutra para status sem texto próprio', () => {
     expect(getErrorMessage(new ApiError({ status: 400 }))).toBe(
       'Algo não saiu como esperado. Tente de novo.'
     );

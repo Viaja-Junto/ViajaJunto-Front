@@ -68,6 +68,8 @@ docs/REGRAS_DE_NEGOCIO.md
   - Nada de `max-sm:`, `max-md:`… nem de escrever o desktop e "consertar" o celular depois.
   - Teste primeiro em 375px, depois 768px e 1280px. Toque com área mínima de 44px (`h-11`), sem hover como único jeito de chegar a uma ação, e sem rolagem horizontal na página.
 - **Fonte**: a Onest vem do Google Fonts (`tokens.css`) com uma reserva de mesma medida (`src/styles/fonts.css`), para a troca de fonte não mexer no layout. Não tire a `Onest Fallback` do `--vj-font`.
+- **Cartão só para objeto**: use cartão para o que é uma coisa da viagem (lugar, viagem, parada, despesa), nunca para envolver texto, título ou seção. Texto fica direto sobre o fundo, separado por espaço e tipografia. Ação dentro de painel é linha simples com hover leve (`Button variant="ghost"`), não botão com contorno.
+- **Sombra só no que flutua, e discreta**: cartão, formulário e botão se separam do fundo pela cor (branco sobre cinza), não por sombra. Menu e popover usam borda fina (`ring-1 ring-outline`); diálogo e toast podem usar `shadow-float`. Não empilhe sombra, contorno e canto grande no mesmo elemento, nem coloque elemento com sombra dentro de outro com sombra: é o que dá cara de IA. Ficam com sombra os cartões do Descobrir (`shadow-card`/`shadow-hover`) e a pílula ativa da navegação.
 - **Tipografia e sombras**: use `type-*` (`type-display`, `type-headline-lg`, `type-title`, `type-body`, `type-label`, `type-number`…) e `shadow-card`, `shadow-hover` e `shadow-float`. Eles vêm de `src/styles/utilities.css`, que só expõe as variáveis `--vj-*`. Não use `text-*`/`font-*` do tema para tipografia: eles não trazem altura de linha.
 - **Tokens do DS**: `src/styles/tokens.css` e `src/styles/theme.css` são cópias de `../viajajunto-design/tokens/`. Não edite. Quando o DS mudar, copie de novo.
 - **Ícones**: `lucide-react`, `strokeWidth={1.75}`, 18–20px, com `aria-hidden` quando houver texto ao lado. Botão só com ícone exige `aria-label`.
@@ -103,7 +105,7 @@ docs/REGRAS_DE_NEGOCIO.md
 - **Cancelamento**: toda leitura recebe o `signal` do React Query (`queryFn: ({ signal }) => getTrips(query, signal)`), que cancela a requisição quando a tela sai antes da resposta. Cancelamento não vira erro na tela.
 - **Repetição** (`services/queryClient.ts`): leitura repete 1 vez só em `network` e 5xx. Não repete 4xx (inclui 429), `timeout` (a pessoa já esperou 15s e decide no "Tentar de novo") nem `invalid-response`. Mutation nunca repete sozinha.
 - **Cache**: `staleTime` de 30s, sem refetch ao focar a janela. `networkMode: 'always'`: sem internet a tela mostra o erro, em vez de ficar presa no skeleton.
-- **Mensagens**: a interface nunca mostra `error.message` cru. Use `ErrorState` ou `getErrorMessage()` (`utils/errorMessage.ts`), que traduz cada `kind` e status.
+- **Mensagens**: a interface nunca mostra o `message` da API, que vem **em inglês**. Use `ErrorState` ou `getErrorMessage()` (`utils/errorMessage.ts`), que traduz cada `kind` e status. Quando a tela precisa de um texto mais específico (ex.: 401 no login é senha errada), o hook do formulário traduz o status.
 - **Mutations**: hook em `queries.ts` (`useCreateTrip`) que, no `onSuccess`, invalida as chaves afetadas (`queryClient.invalidateQueries({ queryKey: tripKeys.all })`). Nada de atualizar a tela "na mão" copiando a resposta para estado local.
 
 ## Formulários
@@ -116,10 +118,23 @@ docs/REGRAS_DE_NEGOCIO.md
 ## Estado global (zustand)
 
 - Só **estado de cliente**: sessão (token e usuário logado), preferências e rascunhos que precisam sobreviver à troca de tela. **Dado do servidor fica no React Query**, nunca numa store.
-- Uma store por assunto em `src/stores/use<Nome>Store.ts`, declarada com `create` e ações dentro da própria store.
+- Uma store por assunto em `src/stores/use<Nome>Store.ts`, declarada com `create` e ações dentro da própria store. Exemplo: `useSessionStore`.
 - Guarde o mínimo: nada que dê para derivar de outro estado ou buscar da API. Para persistir (`persist`), escolha os campos com `partialize`.
 - Componente lê com seletor (`useSessionStore((state) => state.user)`), nunca a store inteira, para só renderizar quando o campo muda.
 - Estado de uma tela só (aba aberta, filtro) fica em `useState` ou na URL (`useSearchParams`), não em store.
+
+## Autenticação
+
+- **Sessão** (`stores/useSessionStore.ts`): guarda só o `accessToken` e o `expiresAt`, persistidos no `localStorage` (`viajajunto:session`). Os dados do usuário vêm de `useCurrentUser()` (`/auth/me`, React Query), nunca da store. Para saber se há login, use `useIsAuthenticated()`.
+- **Token nas requisições**: o `api` manda o `Authorization: Bearer` sozinho. Token vencido não é enviado.
+- **Fim da sessão**: acontece no logout, num 401 de requisição que levou token (expirou ou saiu em outro dispositivo) e no vencimento do token (`useSessionExpiry`, no `AppLayout`). Ao acabar, o cache do React Query é apagado (`clearCacheOnSignOut`, no `main.tsx`), para dados de uma conta não aparecerem para a próxima.
+- **Rotas**:
+  - Página que exige login entra em `{ Component: RequireAuth, children: [...] }` no `router.tsx`. Sem sessão, ela manda para `/entrar?voltar=<rota atual>`.
+  - Entrar e criar conta ficam em `GuestOnly`: quem já entrou vai para o `voltar` (ou a Home). Por isso o login não navega sozinho; basta salvar o token.
+  - O `voltar` passa sempre por `getSafeRedirect`, que só aceita caminho interno.
+- **Sair** (`useLogout`): `POST /auth/logout` encerra a sessão em todos os dispositivos. A sessão local acaba mesmo se a API falhar.
+- **Google**: só aparece com `VITE_GOOGLE_AUTH_ENABLED=true` (o back responde 503 sem as credenciais). O botão guarda o `voltar` no `sessionStorage` e navega para `/auth/google`; a volta cai em `/auth/callback` (`AuthCallback`), que lê o token do fragmento e tira ele do histórico.
+- **Papel**: `useCurrentUser().data?.role` (`USER` ou `ADMIN`) decide o que aparece. Ação não permitida fica escondida.
 
 ## Rotas e páginas
 
@@ -208,4 +223,4 @@ npm run build
 
 ## Próximos padrões (a definir quando chegarmos lá)
 
-- Autenticação: token no header pela camada HTTP, redirecionamento no 401 e rota protegida, com a sessão na primeira store do zustand (`useSessionStore`)
+- Toast de confirmação depois das ações ("Despesa adicionada"), como pede o DS

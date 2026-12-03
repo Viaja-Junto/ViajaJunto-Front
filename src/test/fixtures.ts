@@ -1,3 +1,4 @@
+import type { AccessToken, CurrentUser } from '@/services/auth/types';
 import type { Destination } from '@/services/destinations/types';
 import type { TouristSpot } from '@/services/touristSpots/types';
 
@@ -52,4 +53,19 @@ function buildTouristSpot(overrides: Partial<TouristSpot> = {}): TouristSpot {
   };
 }
 
-export { buildDestination, buildTouristSpot };
+function buildCurrentUser(overrides: Partial<CurrentUser> = {}): CurrentUser {
+  return {
+    id: 'user-1',
+    name: 'Ana Souza',
+    email: 'ana@viajajunto.local',
+    role: 'USER',
+    createdAt: '2026-11-01T12:00:00.000Z',
+    ...overrides,
+  };
+}
+
+function buildAccessToken(overrides: Partial<AccessToken> = {}): AccessToken {
+  return { accessToken: 'token-novo', tokenType: 'Bearer', expiresIn: 3600, ...overrides };
+}
+
+export { buildAccessToken, buildCurrentUser, buildDestination, buildTouristSpot };

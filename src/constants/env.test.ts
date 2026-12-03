@@ -5,6 +5,7 @@ describe('parseEnv', () => {
   it('usa a URL informada, sem barra no fim', () => {
     expect(parseEnv({ VITE_API_URL: 'https://api.viajajunto.com/api/' }, true)).toEqual({
       VITE_API_URL: 'https://api.viajajunto.com/api',
+      VITE_GOOGLE_AUTH_ENABLED: false,
     });
   });
 
@@ -14,6 +15,18 @@ describe('parseEnv', () => {
 
   it('quebra na produção sem a URL da API', () => {
     expect(() => parseEnv({}, true)).toThrow(/Variáveis de ambiente inválidas[\s\S]*VITE_API_URL/);
+  });
+
+  it('liga o login com Google só com "true"', () => {
+    expect(parseEnv({ VITE_GOOGLE_AUTH_ENABLED: 'true' }, false).VITE_GOOGLE_AUTH_ENABLED).toBe(
+      true
+    );
+    expect(parseEnv({ VITE_GOOGLE_AUTH_ENABLED: 'false' }, false).VITE_GOOGLE_AUTH_ENABLED).toBe(
+      false
+    );
+    expect(() => parseEnv({ VITE_GOOGLE_AUTH_ENABLED: 'sim' }, false)).toThrow(
+      /VITE_GOOGLE_AUTH_ENABLED precisa ser true ou false/
+    );
   });
 
   it('quebra com URL inválida', () => {

@@ -2,8 +2,11 @@ import { Outlet, ScrollRestoration } from 'react-router';
 import NavigationProgress from '@/components/NavigationProgress';
 import SkipLink, { MAIN_CONTENT_ID } from '@/components/SkipLink';
 import TopBar from '@/components/TopBar';
+import { useSessionExpiry } from '@/hooks/useSessionExpiry';
 
 function AppLayout() {
+  useSessionExpiry();
+
   return (
     <div className="flex min-h-screen flex-col">
       <SkipLink />

@@ -3,4 +3,9 @@ function reloadPage() {
   window.location.reload();
 }
 
-export { reloadPage };
+/** Navegação de página inteira para fora do app (ex.: login com Google). */
+function navigateTo(url: string) {
+  window.location.assign(url);
+}
+
+export { navigateTo, reloadPage };

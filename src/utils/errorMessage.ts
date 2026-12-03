@@ -8,6 +8,19 @@ const MESSAGES = {
   unknown: 'Algo não saiu como esperado. Tente de novo.',
 } as const;
 
+/**
+ * Texto por status. A API responde as mensagens em inglês, então a interface nunca mostra o
+ * `message` dela: cada tela que precisa de algo mais específico (ex.: login) traduz o status.
+ */
+const STATUS_MESSAGES: Record<number, string> = {
+  401: 'Sua sessão acabou. Entre de novo para continuar.',
+  403: 'Você não tem permissão para fazer isso.',
+  404: 'Não encontramos o que você procurou. Pode ter sido removido.',
+  409: 'Isso já existe ou está em uso.',
+  413: 'O arquivo passa de 5 MB. Escolha um menor.',
+  422: 'Alguns dados não foram aceitos. Confira e tente de novo.',
+};
+
 function getRateLimitMessage(retryAfter: number | null) {
   const wait = retryAfter ? ` em ${retryAfter} segundos` : ' daqui a pouco';
   return `Muitas tentativas. Tente de novo${wait}.`;
@@ -35,7 +48,7 @@ function getErrorMessage(error: unknown) {
     return MESSAGES.server;
   }
 
-  return error.messages[0] ?? MESSAGES.unknown;
+  return STATUS_MESSAGES[error.status] ?? MESSAGES.unknown;
 }
 
 export { getErrorMessage };

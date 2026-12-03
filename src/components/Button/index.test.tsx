@@ -26,6 +26,8 @@ describe('Button', () => {
 
     expect(button).toBeDisabled();
     expect(button).toHaveAttribute('aria-busy', 'true');
+    // Só o spinner aparece; o texto fica no lugar, invisível, mantendo a largura e o nome.
+    expect(screen.getByText('Salvar')).toHaveClass('opacity-0');
     expect(onClick).not.toHaveBeenCalled();
   });
 

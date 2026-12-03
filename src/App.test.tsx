@@ -55,6 +55,15 @@ describe('App', () => {
     await waitFor(() => expect(document.title).toBe('Página não encontrada · ViajaJunto'));
   });
 
+  it('carrega as telas de entrar e criar conta sob demanda', async () => {
+    renderRoute('/entrar');
+
+    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link', { name: 'Criar conta' }));
+    expect(await screen.findByRole('heading', { name: 'Criar conta' })).toBeInTheDocument();
+    await waitFor(() => expect(document.title).toBe('Criar conta · ViajaJunto'));
+  });
+
   it('o primeiro Tab leva ao link de pular para o conteúdo', async () => {
     renderRoute('/');
     await screen.findByRole('heading', { level: 1 });

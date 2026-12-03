@@ -1,5 +1,6 @@
 import { Link, useRouteError } from 'react-router';
 import Button from '@/components/Button';
+import { buttonClasses } from '@/components/Button/styles';
 import Container from '@/components/Container';
 import { ROUTES } from '@/constants/routes';
 import { reloadPage } from '@/utils/browser';
@@ -29,11 +30,7 @@ function RouteError() {
       <p className="m-0 text-on-surface-muted type-body-lg">{copy.description}</p>
       <div className="flex flex-wrap gap-sm">
         <Button onClick={reloadPage}>Recarregar a página</Button>
-        <Link
-          to={ROUTES.home}
-          reloadDocument
-          className="inline-flex h-11 items-center rounded-full px-5 text-on-surface no-underline type-label hover:bg-surface-sunken"
-        >
+        <Link to={ROUTES.home} reloadDocument className={buttonClasses('ghost', 'h-11 px-5')}>
           Voltar para o início
         </Link>
       </div>

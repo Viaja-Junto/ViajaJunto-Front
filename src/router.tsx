@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { createBrowserRouter, type RouteObject } from 'react-router';
 import AppLayout from '@/components/AppLayout';
+import GuestOnly from '@/components/GuestOnly';
 import PageFallback from '@/components/PageFallback';
 import { ROUTES } from '@/constants/routes';
 import Home from '@/pages/Home';
@@ -32,6 +33,16 @@ const routes: RouteObject[] = [
         ErrorBoundary: RouteError,
         children: [
           { path: ROUTES.home, Component: Home },
+          {
+            // Só para quem não entrou. Quem já entrou vai para a rota de volta.
+            Component: GuestOnly,
+            children: [
+              { path: ROUTES.login, ...lazyPage(() => import('@/pages/Login')) },
+              { path: ROUTES.register, ...lazyPage(() => import('@/pages/Register')) },
+            ],
+          },
+          { path: ROUTES.authCallback, ...lazyPage(() => import('@/pages/AuthCallback')) },
+          // Páginas que exigem login entram aqui: { Component: RequireAuth, children: [...] }.
           { path: '*', ...lazyPage(() => import('@/pages/NotFound')) },
         ],
       },
