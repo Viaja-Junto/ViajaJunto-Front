@@ -84,7 +84,7 @@ Regras de produto que o front impõe ou exibe. O contrato da API (rotas, payload
 
 - "Orçamento do grupo" mostra o total, o já gasto, o planejado (atividades) e o livre, todos calculados pela API. Avisa quando o planejado passa do total e quantas atividades ainda não têm custo previsto.
 - Dono e editor definem e mudam o total do orçamento; quem só acompanha só vê.
-- Despesa: descrição (até 200 caracteres), valor maior que zero, quem pagou (alguém da viagem), dia opcional (dentro das datas da viagem) e categoria opcional. É dividida em partes iguais entre as pessoas marcadas (pelo menos uma; todas vêm marcadas, e quem está logado vem como quem pagou).
+- Despesa: descrição (até 200 caracteres), valor maior que zero, quem pagou (alguém da viagem), dia opcional (dentro das datas da viagem) e categoria opcional. Divisão "Igual": em partes iguais entre as pessoas marcadas (pelo menos uma; todas vêm marcadas, e quem está logado vem como quem pagou). Divisão "Valores diferentes": um valor para cada pessoa (quem fica em branco não entra), e a soma precisa dar exatamente o valor da despesa; enquanto a pessoa digita, a tela mostra quanto falta ou quanto passou.
 - Dono e editor adicionam, editam e removem despesas; quem só acompanha só vê.
 - Na edição de despesa, a categoria e o dia já escolhidos só trocam por outro valor: a API não apaga esses campos, então a opção "sem" não aparece.
 - "Acerto de contas" mostra o saldo de cada um (recebe, deve ou quite) e quem paga quem, com o menor número de transferências. Os valores vêm da API.

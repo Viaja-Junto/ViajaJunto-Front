@@ -222,7 +222,7 @@ describe('ExpensesTab: editar', () => {
     const amount = within(dialog).getByRole('textbox', { name: 'Valor' });
 
     expect(within(dialog).getByRole('textbox', { name: 'Descrição' })).toHaveValue('Hotel');
-    expect(amount).toHaveValue('1200');
+    expect(amount).toHaveValue('1200,00');
     expect(within(dialog).getByRole('combobox', { name: 'Categoria' })).toHaveTextContent('Outros');
 
     // A categoria já escolhida não volta para "sem": a API não apaga.
@@ -258,5 +258,95 @@ describe('ExpensesTab: editar', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(/Confira e tente de novo/);
+  });
+});
+
+describe('ExpensesTab: valores diferentes', () => {
+  it('divide com um valor para cada um e mostra quanto falta', async () => {
+    useApi([]);
+    let body: unknown = null;
+    server.use(
+      http.post(apiUrl('/trip-expenses'), async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(JANTAR, { status: 201 });
+      })
+    );
+    renderTab();
+    await userEvent.click(await screen.findByRole('button', { name: 'Adicionar despesa' }));
+    const dialog = screen.getByRole('dialog', { name: 'Adicionar despesa' });
+
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Descrição' }), 'Jantar');
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Valor' }), '100');
+    await userEvent.click(within(dialog).getByRole('radio', { name: 'Valores diferentes' }));
+    expect(within(dialog).queryByRole('button', { name: 'Ana Souza' })).not.toBeInTheDocument();
+
+    const mine = within(dialog).getByRole('textbox', { name: 'Viajante Demo (você)' });
+    const ana = within(dialog).getByRole('textbox', { name: 'Ana Souza' });
+    await userEvent.type(mine, '70');
+    expect(within(dialog).getByText(/Faltam R\$\s30,00/)).toBeInTheDocument();
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Adicionar despesa' }));
+    expect(
+      await within(dialog).findByText(/A soma por pessoa precisa dar o valor/)
+    ).toBeInTheDocument();
+    expect(body).toBeNull();
+
+    await userEvent.type(ana, '40');
+    expect(within(dialog).getByText(/Passou R\$\s10,00/)).toBeInTheDocument();
+    await userEvent.clear(ana);
+    await userEvent.type(ana, '30');
+    expect(within(dialog).getByText('A soma confere com o valor da despesa.')).toBeInTheDocument();
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Adicionar despesa' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(body).toEqual({
+      tripId: 'trip-1',
+      payerId: 'dono',
+      amount: 100,
+      description: 'Jantar',
+      splitType: 'EXACT',
+      shares: [
+        { userId: 'dono', amount: 70 },
+        { userId: 'ana', amount: 30 },
+      ],
+    });
+  });
+
+  it('recusa valor por pessoa que não é número', async () => {
+    useApi([]);
+    renderTab();
+    await userEvent.click(await screen.findByRole('button', { name: 'Adicionar despesa' }));
+    const dialog = screen.getByRole('dialog', { name: 'Adicionar despesa' });
+
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Descrição' }), 'Táxi');
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Valor' }), '50');
+    await userEvent.click(within(dialog).getByRole('radio', { name: 'Valores diferentes' }));
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Ana Souza' }), 'abc');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Adicionar despesa' }));
+
+    expect(
+      await within(dialog).findByRole('textbox', { name: /Ana Souza: Use só números/ })
+    ).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('edita uma despesa de valores diferentes começando pelos valores de cada um', async () => {
+    useApi();
+    renderTab();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ações de Jantar' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Editar despesa' }));
+    const dialog = screen.getByRole('dialog', { name: 'Editar despesa' });
+
+    expect(within(dialog).getByRole('radio', { name: 'Valores diferentes' })).toBeChecked();
+    expect(within(dialog).getByRole('textbox', { name: 'Viajante Demo (você)' })).toHaveValue(
+      '240,00'
+    );
+    expect(within(dialog).getByRole('textbox', { name: 'Ana Souza' })).toHaveValue('');
+
+    await userEvent.click(within(dialog).getByRole('radio', { name: 'Igual' }));
+    expect(within(dialog).getByRole('button', { name: /Viajante Demo/ })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
   });
 });

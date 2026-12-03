@@ -9,4 +9,10 @@ function parseCost(input: string) {
   return text === '' ? undefined : Number(text.replace(',', '.'));
 }
 
-export { formatMoney, parseCost };
+/** Valor digitado ("120,50") em centavos, para somar sem erro de arredondamento. Vazio é 0. */
+function toCents(input: string) {
+  const text = input.trim();
+  return text === '' ? 0 : Math.round(Number(text.replace(',', '.')) * 100);
+}
+
+export { formatMoney, parseCost, toCents };

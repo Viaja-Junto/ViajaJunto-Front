@@ -1,10 +1,12 @@
-import { Controller } from 'react-hook-form';
+import { Controller, useWatch } from 'react-hook-form';
 import Button from '@/components/Button';
 import Dialog from '@/components/Dialog';
 import FormAlert from '@/components/FormAlert';
 import SelectField from '@/components/SelectField';
 import TextField from '@/components/TextField';
 import { SPOT_CATEGORY_LABEL } from '@/constants/categories';
+import ExactSplitFields from '@/pages/TripDetail/components/ExpenseDialog/components/ExactSplitFields';
+import SplitTypeField from '@/pages/TripDetail/components/ExpenseDialog/components/SplitTypeField';
 import { useExpenseForm } from '@/pages/TripDetail/components/ExpenseDialog/hooks/useExpenseForm';
 import PeoplePicker from '@/pages/TripDetail/components/PeoplePicker';
 import { spotCategorySchema } from '@/services/touristSpots/schemas';
@@ -41,6 +43,7 @@ function ExpenseForm({ trip, people, expense, onClose }: ExpenseFormProps) {
     : [{ value: '', label: 'Sem categoria' }, ...CATEGORIES];
   const noDay = expense?.spentOn ? [] : [{ value: '', label: 'Sem dia' }];
   const { errors } = form.formState;
+  const splitType = useWatch({ control: form.control, name: 'splitType' });
   const spentOn = expense?.spentOn?.slice(0, 10) ?? '';
   const days = withCurrentOption(stayDayOptions(trip.startDate, trip.endDate), spentOn, spentOn);
   const payerOptions = people.map((person) => ({
@@ -118,17 +121,32 @@ function ExpenseForm({ trip, people, expense, onClose }: ExpenseFormProps) {
       </div>
       <Controller
         control={form.control}
-        name="participantIds"
-        render={({ field, fieldState }) => (
-          <PeoplePicker
-            legend="Dividir igual entre"
-            people={people}
-            value={field.value}
-            onChange={field.onChange}
-            error={fieldState.error?.message}
-          />
-        )}
+        name="splitType"
+        render={({ field }) => <SplitTypeField value={field.value} onChange={field.onChange} />}
       />
+      {splitType === 'EXACT' ? (
+        <ExactSplitFields
+          people={people}
+          currency={trip.currency}
+          control={form.control}
+          register={form.register}
+          error={errors.shares?.root?.message ?? errors.shares?.message}
+        />
+      ) : (
+        <Controller
+          control={form.control}
+          name="participantIds"
+          render={({ field, fieldState }) => (
+            <PeoplePicker
+              legend="Dividir igual entre"
+              people={people}
+              value={field.value}
+              onChange={field.onChange}
+              error={fieldState.error?.message}
+            />
+          )}
+        />
+      )}
       <div className="mt-xs flex flex-col-reverse gap-sm sm:flex-row sm:justify-end">
         <Button variant="ghost" className="h-11 px-5" onClick={onClose}>
           Cancelar
@@ -155,7 +173,7 @@ function ExpenseDialog({ open, onClose, trip, people, expense }: ExpenseDialogPr
       description={
         expense
           ? 'Mude o que precisar. Os saldos e o acerto de contas se refazem na hora.'
-          : 'Registre o que alguém pagou. O valor é dividido igual entre quem você marcar.'
+          : 'Registre o que alguém pagou e como dividir: igual entre quem você marcar, ou um valor para cada um.'
       }
     >
       <ExpenseForm trip={trip} people={people} expense={expense} onClose={onClose} />
