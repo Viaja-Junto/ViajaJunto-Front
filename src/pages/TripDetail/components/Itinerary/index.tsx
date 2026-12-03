@@ -7,6 +7,7 @@ import EmptyState from '@/components/EmptyState';
 import ErrorState from '@/components/ErrorState';
 import AddStopDialog from '@/pages/TripDetail/components/AddStopDialog';
 import RemoveStopDialog from '@/pages/TripDetail/components/RemoveStopDialog';
+import StopActivities from '@/pages/TripDetail/components/StopActivities';
 import StopCard from '@/pages/TripDetail/components/StopCard';
 import StopCardSkeleton from '@/pages/TripDetail/components/StopCardSkeleton';
 import { useItinerary } from '@/hooks/useItinerary';
@@ -88,7 +89,14 @@ function Itinerary({ trip }: ItineraryProps) {
       <m.ol className={LIST_CLASSES} variants={staggerList}>
         {query.itinerary.map((item) => (
           <m.li key={item.stop.id} variants={fadeRise} className="flex">
-            <StopCard item={item} onRemove={canEdit ? () => setRemoving(item) : undefined} />
+            <StopCard item={item} onRemove={canEdit ? () => setRemoving(item) : undefined}>
+              <StopActivities
+                stop={item.stop}
+                destination={item.destination}
+                currency={trip.currency}
+                canEdit={canEdit}
+              />
+            </StopCard>
           </m.li>
         ))}
       </m.ol>

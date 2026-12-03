@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { moderatedSchema, ratingSummarySchema } from '@/services/catalog/schemas';
+import { paginatedSchema } from '@/services/pagination/schemas';
 
 const spotCategorySchema = z.enum([
   'NATURE',
@@ -35,4 +36,6 @@ const touristSpotSchema = z.object({
 
 const touristSpotListSchema = z.array(touristSpotSchema);
 
-export { spotCategorySchema, touristSpotListSchema, touristSpotSchema };
+const touristSpotPageSchema = paginatedSchema(touristSpotSchema);
+
+export { spotCategorySchema, touristSpotListSchema, touristSpotPageSchema, touristSpotSchema };

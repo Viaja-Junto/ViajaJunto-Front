@@ -5,6 +5,7 @@ import {
   buildCurrentUser,
   buildDestination,
   buildTouristSpot,
+  buildTripActivityPage,
   buildTripDestinationPage,
   buildTripMemberPage,
 } from '@/test/fixtures';
@@ -38,6 +39,8 @@ const handlers = [
   http.get(apiUrl('/trip-destinations'), () => HttpResponse.json(buildTripDestinationPage([]))),
   // Viagem sem convidados; cada conta responde com o próprio id.
   http.get(apiUrl('/trip-members'), () => HttpResponse.json(buildTripMemberPage([]))),
+  // Paradas sem atividades.
+  http.get(apiUrl('/trip-activities'), () => HttpResponse.json(buildTripActivityPage([]))),
   http.get(apiUrl('/users/:id'), ({ params }) =>
     HttpResponse.json(buildCurrentUser({ id: String(params.id) }))
   ),

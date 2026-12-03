@@ -1,0 +1,129 @@
+import { useState } from 'react';
+import { Plus } from 'lucide-react';
+import * as m from 'motion/react-m';
+import { fadeRise, staggerList } from '@/animations/presets';
+import Button from '@/components/Button';
+import SkeletonText from '@/components/SkeletonText';
+import ActivityRow from '@/pages/TripDetail/components/ActivityRow';
+import AddActivityDialog from '@/pages/TripDetail/components/AddActivityDialog';
+import type { Destination } from '@/services/destinations/types';
+import { useTouristSpots } from '@/services/touristSpots/queries';
+import { useStopActivities } from '@/services/tripActivities/queries';
+import type { TripDestination } from '@/services/tripDestinations/types';
+
+interface StopActivitiesProps {
+  stop: TripDestination;
+  destination: Destination;
+  currency: string;
+  canEdit: boolean;
+}
+
+const SKELETON_ROWS = 2;
+
+function ActivitiesSkeleton() {
+  return (
+    <ul
+      aria-busy="true"
+      aria-label="Carregando atividades"
+      className="m-0 flex list-none flex-col gap-0.5 p-0"
+    >
+      {Array.from({ length: SKELETON_ROWS }, (_, index) => (
+        <li key={index} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-3.5 px-sm py-2.5">
+          <SkeletonText typography="type-number" className="w-10" />
+          <div className="flex flex-col gap-1">
+            <SkeletonText typography="type-title" className="w-40" />
+            <SkeletonText typography="type-body-sm" className="w-24" />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * Atividades da parada, em ordem cronológica (como a API devolve). As atividades só trazem o
+ * `touristSpotId`, então cada ponto é buscado (fica no cache).
+ */
+function StopActivities({ stop, destination, currency, canEdit }: StopActivitiesProps) {
+  const activities = useStopActivities(stop.id);
+  const list = activities.data ?? [];
+  const spots = useTouristSpots([...new Set(list.map((activity) => activity.touristSpotId))]);
+  const [adding, setAdding] = useState(false);
+
+  function renderList() {
+    if (activities.isPending || spots.isPending) {
+      return <ActivitiesSkeleton />;
+    }
+
+    if (activities.isError || spots.error) {
+      return (
+        <p className="m-0 px-sm text-on-surface-muted type-body-sm">
+          Não foi possível carregar as atividades.{' '}
+          <button
+            type="button"
+            onClick={() => activities.refetch()}
+            className="cursor-pointer text-on-surface underline"
+          >
+            Tentar de novo
+          </button>
+        </p>
+      );
+    }
+
+    if (list.length === 0) {
+      return (
+        <p className="m-0 px-sm text-on-surface-muted type-body-sm">Nada planejado aqui ainda.</p>
+      );
+    }
+
+    return (
+      <m.ul
+        variants={staggerList}
+        initial="hidden"
+        animate="visible"
+        aria-label={`Atividades em ${destination.name}`}
+        className="m-0 flex list-none flex-col gap-0.5 p-0"
+      >
+        {list.map((activity) => {
+          const spot = spots.byId.get(activity.touristSpotId);
+
+          return (
+            spot && (
+              <m.li key={activity.id} variants={fadeRise}>
+                <ActivityRow
+                  activity={activity}
+                  spot={spot}
+                  currency={currency}
+                  canEdit={canEdit}
+                />
+              </m.li>
+            )
+          );
+        })}
+      </m.ul>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-xs">
+      {renderList()}
+      {canEdit && (
+        <Button variant="ghost" className="self-start" onClick={() => setAdding(true)}>
+          <Plus size={18} strokeWidth={1.75} aria-hidden />
+          Adicionar atividade
+        </Button>
+      )}
+      {canEdit && (
+        <AddActivityDialog
+          open={adding}
+          onClose={() => setAdding(false)}
+          stop={stop}
+          destination={destination}
+          currency={currency}
+        />
+      )}
+    </div>
+  );
+}
+
+export default StopActivities;
