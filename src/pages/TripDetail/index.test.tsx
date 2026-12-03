@@ -112,6 +112,18 @@ describe('TripDetail', () => {
     await waitFor(() => expect(document.title).toBe('Férias no Sul · ViajaJunto'));
   });
 
+  it('o dono vê "Editar viagem"; quem não é dono, não', async () => {
+    useApi();
+    const { unmount } = renderTrip();
+    expect(await screen.findByRole('button', { name: 'Editar viagem' })).toBeInTheDocument();
+    unmount();
+
+    useApi({ trip: buildTrip({ role: 'EDITOR' }) });
+    renderTrip();
+    await screen.findByRole('heading', { level: 1, name: 'Férias no Sul' });
+    expect(screen.queryByRole('button', { name: 'Editar viagem' })).not.toBeInTheDocument();
+  });
+
   it('esconde as ações de quem só lê', async () => {
     useApi({ trip: buildTrip({ role: 'VIEWER' }), stops: [] });
     renderTrip();

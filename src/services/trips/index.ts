@@ -1,6 +1,12 @@
 import { api } from '@/services/api';
 import { inviteCodeSchema, tripPageSchema, tripSchema } from '@/services/trips/schemas';
-import type { CreateTripBody, JoinTripBody, ListTripsQuery } from '@/services/trips/types';
+import { z } from 'zod';
+import type {
+  CreateTripBody,
+  EditTripBody,
+  JoinTripBody,
+  ListTripsQuery,
+} from '@/services/trips/types';
 
 /** Viagens de quem está logado (criadas e em que foi convidado), cada uma com o `role`. */
 function listTrips(query: ListTripsQuery = {}, signal?: AbortSignal) {
@@ -13,6 +19,16 @@ function getTrip(tripId: string, signal?: AbortSignal) {
 
 function createTrip(body: CreateTripBody) {
   return api.post('/trips', { schema: tripSchema, body });
+}
+
+/** Muda nome, descrição, datas, status ou moeda (só o dono). */
+function updateTrip(tripId: string, body: EditTripBody) {
+  return api.patch(`/trips/${encodeURIComponent(tripId)}`, { schema: tripSchema, body });
+}
+
+/** Apaga a viagem com membros, roteiro, atividades, orçamento e despesas (só o dono). */
+function deleteTrip(tripId: string) {
+  return api.delete(`/trips/${encodeURIComponent(tripId)}`, { schema: z.undefined() });
 }
 
 /** Código de convite da viagem (só o dono). */
@@ -35,4 +51,13 @@ function joinTrip(body: JoinTripBody) {
   return api.post('/trips/join', { schema: tripSchema, body });
 }
 
-export { createTrip, getInviteCode, getTrip, joinTrip, listTrips, regenerateInviteCode };
+export {
+  createTrip,
+  deleteTrip,
+  getInviteCode,
+  getTrip,
+  joinTrip,
+  listTrips,
+  regenerateInviteCode,
+  updateTrip,
+};

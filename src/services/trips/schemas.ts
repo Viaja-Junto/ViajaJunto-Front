@@ -76,8 +76,33 @@ const createTripBodySchema = z
     message: 'A volta não pode ser antes da ida.',
   });
 
+const DESCRIPTION_MAX = 2000;
+
+/** PATCH /trips/:id (formulário "Editar viagem"). Descrição vazia apaga a descrição. */
+const editTripBodySchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(NAME_MIN, `Dê um nome com pelo menos ${NAME_MIN} letras, como "Férias no Sul".`)
+      .max(NAME_MAX, `O nome pode ter até ${NAME_MAX} caracteres.`),
+    description: z
+      .string()
+      .trim()
+      .max(DESCRIPTION_MAX, `A descrição pode ter até ${DESCRIPTION_MAX} caracteres.`),
+    startDate: optionalDateField,
+    endDate: optionalDateField,
+    status: tripStatusSchema,
+    currency: z.string().length(3),
+  })
+  .refine((trip) => !trip.startDate || !trip.endDate || trip.endDate >= trip.startDate, {
+    path: ['endDate'],
+    message: 'A volta não pode ser antes da ida.',
+  });
+
 export {
   createTripBodySchema,
+  editTripBodySchema,
   INVITE_CODE_LENGTH,
   inviteCodeSchema,
   joinTripBodySchema,

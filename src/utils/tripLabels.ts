@@ -54,4 +54,11 @@ function getStatusLabel({ status, startDate }: Pick<Trip, 'status' | 'startDate'
   return status === 'PLANNING' ? getPlanningLabel(startDate, today) : STATUS_LABELS[status];
 }
 
-export { getStatusLabel, PEOPLE_ROLE_LABELS, ROLE_LABELS, ROLE_PILL_LABELS, STATUS_FILTER_LABELS };
+export {
+  getStatusLabel,
+  PEOPLE_ROLE_LABELS,
+  ROLE_LABELS,
+  STATUS_LABELS,
+  ROLE_PILL_LABELS,
+  STATUS_FILTER_LABELS,
+};

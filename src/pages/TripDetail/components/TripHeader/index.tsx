@@ -1,5 +1,6 @@
 import { CalendarDays, Users } from 'lucide-react';
 import TripStatusPill, { PILL_CLASSES } from '@/components/TripStatusPill';
+import EditTripButton from '@/pages/TripDetail/components/EditTripDialog';
 import { TRIP_HEADER_CLASSES } from '@/pages/TripDetail/components/TripHeader/styles';
 import { useTripMembers } from '@/services/tripMembers/queries';
 import type { Trip } from '@/services/trips/types';
@@ -22,7 +23,10 @@ function TripHeader({ trip }: TripHeaderProps) {
 
   return (
     <header className={TRIP_HEADER_CLASSES.root}>
-      <h1 className={TRIP_HEADER_CLASSES.title}>{trip.name}</h1>
+      <div className="flex flex-col gap-md sm:flex-row sm:items-start sm:justify-between">
+        <h1 className={TRIP_HEADER_CLASSES.title}>{trip.name}</h1>
+        {trip.role === 'OWNER' && <EditTripButton trip={trip} />}
+      </div>
       <div className={TRIP_HEADER_CLASSES.pills}>
         <span className={FACT_PILL_CLASSES}>
           <CalendarDays size={16} strokeWidth={1.75} aria-hidden />

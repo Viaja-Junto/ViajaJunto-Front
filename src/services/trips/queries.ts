@@ -1,13 +1,15 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   createTrip,
+  deleteTrip,
   getInviteCode,
   getTrip,
   joinTrip,
   listTrips,
   regenerateInviteCode,
+  updateTrip,
 } from '@/services/trips';
-import type { TripStatus } from '@/services/trips/types';
+import type { EditTripBody, TripStatus } from '@/services/trips/types';
 
 const TRIPS_PAGE_SIZE = 20;
 
@@ -69,6 +71,29 @@ function useRegenerateInviteCode(tripId: string) {
   });
 }
 
+/** Edita a viagem e atualiza a página e as listas. */
+function useUpdateTrip(tripId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: EditTripBody) => updateTrip(tripId, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: tripKeys.all }),
+  });
+}
+
+/** Apaga a viagem. Quem chamou leva a pessoa para fora da página antes das listas recarregarem. */
+function useDeleteTrip(tripId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => deleteTrip(tripId),
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: tripKeys.detail(tripId) });
+      return queryClient.invalidateQueries({ queryKey: tripKeys.all });
+    },
+  });
+}
+
 /** Entra pelo código e atualiza as listas de viagens. */
 function useJoinTrip() {
   const queryClient = useQueryClient();
@@ -83,9 +108,11 @@ export {
   TRIPS_PAGE_SIZE,
   tripKeys,
   useCreateTrip,
+  useDeleteTrip,
   useInviteCode,
   useJoinTrip,
   useRegenerateInviteCode,
   useTrip,
   useTrips,
+  useUpdateTrip,
 };
