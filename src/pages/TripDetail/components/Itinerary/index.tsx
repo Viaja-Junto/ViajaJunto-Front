@@ -9,7 +9,7 @@ import AddStopDialog from '@/pages/TripDetail/components/AddStopDialog';
 import RemoveStopDialog from '@/pages/TripDetail/components/RemoveStopDialog';
 import StopCard from '@/pages/TripDetail/components/StopCard';
 import StopCardSkeleton from '@/pages/TripDetail/components/StopCardSkeleton';
-import { useItinerary } from '@/pages/TripDetail/hooks/useItinerary';
+import { useItinerary } from '@/hooks/useItinerary';
 import type { Trip } from '@/services/trips/types';
 import type { ItineraryStop } from '@/utils/itinerary';
 import { canEditItinerary } from '@/utils/tripPermissions';

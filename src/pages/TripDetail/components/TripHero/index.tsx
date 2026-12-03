@@ -2,7 +2,7 @@ import Skeleton from '@/components/Skeleton';
 import { GALLERY_ROOT } from '@/pages/TripDetail/components/TripGallery/styles';
 import TripGallery from '@/pages/TripDetail/components/TripGallery';
 import TripJourney from '@/pages/TripDetail/components/TripJourney';
-import { useItinerary } from '@/pages/TripDetail/hooks/useItinerary';
+import { useItinerary } from '@/hooks/useItinerary';
 import { cn } from '@/utils/cn';
 import { getGalleryPhotos } from '@/utils/tripGallery';
 

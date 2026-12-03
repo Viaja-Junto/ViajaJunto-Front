@@ -16,6 +16,8 @@ Regras de produto que o front impõe ou exibe. O contrato da API (rotas, payload
 - Mostra até 6 destinos (`GET /destinations/top`) e até 8 pontos turísticos (`GET /tourist-spots/top`) mais bem avaliados. A ordem e o filtro (só lugares com avaliação) vêm da API; o front não reordena nem filtra.
 - Nota exibida com uma casa decimal em pt-BR (`4,8`), seguida da contagem (`1 avaliação`, `12 avaliações`). Lugar sem nota mostra "Sem avaliações".
 - Lugar sem `photoUrl` mostra o ícone de local sobre fundo cinza, no mesmo tamanho da foto.
+- Quem entrou vê "Sua próxima viagem": a viagem não concluída, com data de ida, que começa mais cedo a partir de hoje (inclui a que está acontecendo). Sem nenhuma assim, o cartão não aparece.
+- "Explore destinos" mostra os mais bem avaliados ou os destinos publicados de uma categoria (Cidade, Praia, Natureza, Cultural), em ordem alfabética, até 6.
 
 ## Membros e papéis
 

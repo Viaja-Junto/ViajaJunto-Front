@@ -1,7 +1,7 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { getDestination, getTopDestinations, searchDestinations } from '@/services/destinations';
 import type { TopQuery } from '@/services/catalog/types';
-import type { Destination } from '@/services/destinations/types';
+import type { Destination, DestinationCategory } from '@/services/destinations/types';
 
 /** Mínimo de letras para buscar, e quantos resultados a busca mostra. */
 const DESTINATION_SEARCH_MIN = 2;
@@ -12,6 +12,8 @@ const destinationKeys = {
   top: (query: TopQuery) => [...destinationKeys.all, 'top', query] as const,
   detail: (id: string) => [...destinationKeys.all, 'detail', id] as const,
   search: (term: string) => [...destinationKeys.all, 'search', term] as const,
+  category: (category: DestinationCategory, limit: number) =>
+    [...destinationKeys.all, 'category', { category, limit }] as const,
 };
 
 function useTopDestinations(query: TopQuery = {}) {
@@ -55,10 +57,20 @@ function useDestinationSearch(term: string) {
   });
 }
 
+/** Destinos publicados de uma categoria (em ordem alfabética, como a API devolve). */
+function useDestinationsByCategory(category: DestinationCategory, limit: number) {
+  return useQuery({
+    queryKey: destinationKeys.category(category, limit),
+    queryFn: ({ signal }) => searchDestinations({ category, limit }, signal),
+    select: (page) => page.data,
+  });
+}
+
 export {
   DESTINATION_SEARCH_MIN,
   destinationKeys,
   useDestinations,
+  useDestinationsByCategory,
   useDestinationSearch,
   useTopDestinations,
 };

@@ -28,6 +28,7 @@ const destinationPageSchema = paginatedSchema(destinationSchema);
 /** Query de GET /destinations (só os publicados, em ordem alfabética). */
 const searchDestinationsQuerySchema = z.object({
   q: z.string().optional(),
+  category: destinationCategorySchema.optional(),
   limit: z.number().int().min(1).max(100).optional(),
 });
 
