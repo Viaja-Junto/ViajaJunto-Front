@@ -9,7 +9,7 @@ interface RatingProps {
   className?: string;
 }
 
-const Rating = ({ value, reviewCount, className }: RatingProps) => {
+function Rating({ value, reviewCount, className }: RatingProps) {
   if (value === null) {
     return (
       <span className={cn('text-on-surface-muted type-body-sm', className)}>Sem avaliações</span>
@@ -23,6 +23,6 @@ const Rating = ({ value, reviewCount, className }: RatingProps) => {
       <span className="text-on-surface-muted type-body-sm">({formatReviewCount(reviewCount)})</span>
     </span>
   );
-};
+}
 
 export default Rating;

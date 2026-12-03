@@ -7,10 +7,11 @@ const touristSpotKeys = {
   top: (query: TopTouristSpotsQuery) => [...touristSpotKeys.all, 'top', query] as const,
 };
 
-const useTopTouristSpots = (query: TopTouristSpotsQuery = {}) =>
-  useQuery({
+function useTopTouristSpots(query: TopTouristSpotsQuery = {}) {
+  return useQuery({
     queryKey: touristSpotKeys.top(query),
     queryFn: () => getTopTouristSpots(query),
   });
+}
 
 export { touristSpotKeys, useTopTouristSpots };

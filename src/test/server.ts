@@ -1,0 +1,35 @@
+import { http, HttpResponse } from 'msw/http';
+import { setupServer } from 'msw/node';
+import { API_URL } from '@/services/api';
+import { buildDestination, buildTouristSpot } from '@/test/fixtures';
+
+/** Caminho completo da API, para usar nos handlers: apiUrl('/destinations/top'). */
+function apiUrl(path: string) {
+  return `${API_URL}${path}`;
+}
+
+/** Respostas padrão da API. Cada teste pode sobrescrever com server.use(...). */
+const handlers = [
+  http.get(apiUrl('/destinations/top'), () =>
+    HttpResponse.json([
+      buildDestination(),
+      buildDestination({
+        id: 'dest-2',
+        name: 'Bento Gonçalves',
+        category: null,
+        photoUrl: null,
+        averageRating: 4.2,
+      }),
+    ])
+  ),
+  http.get(apiUrl('/tourist-spots/top'), () =>
+    HttpResponse.json([
+      buildTouristSpot(),
+      buildTouristSpot({ id: 'spot-2', name: 'Usina do Gasômetro', category: 'HISTORICAL' }),
+    ])
+  ),
+];
+
+const server = setupServer(...handlers);
+
+export { apiUrl, server };

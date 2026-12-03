@@ -11,12 +11,12 @@ const LIST_CLASSES =
   '-mx-margin-mobile flex snap-x snap-mandatory gap-md overflow-x-auto px-margin-mobile pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-gutter sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3';
 const ITEM_CLASSES = 'w-[78%] shrink-0 snap-start sm:w-auto';
 
-const TopDestinations = () => {
-  const { data, isPending, isError, error, refetch } = useTopDestinations({
+function TopDestinations() {
+  const { data, isPending, isError, isFetching, error, refetch } = useTopDestinations({
     limit: TOP_DESTINATIONS_LIMIT,
   });
 
-  const renderContent = () => {
+  function renderContent() {
     if (isPending) {
       return (
         <ul className={LIST_CLASSES} aria-busy="true" aria-label="Carregando destinos">
@@ -32,7 +32,7 @@ const TopDestinations = () => {
     }
 
     if (isError) {
-      return <ErrorState error={error} onRetry={() => refetch()} />;
+      return <ErrorState error={error} onRetry={() => refetch()} retrying={isFetching} />;
     }
 
     if (data.length === 0) {
@@ -50,7 +50,7 @@ const TopDestinations = () => {
         ))}
       </ul>
     );
-  };
+  }
 
   return (
     <section aria-labelledby="top-destinations-title">
@@ -62,6 +62,6 @@ const TopDestinations = () => {
       {renderContent()}
     </section>
   );
-};
+}
 
 export default TopDestinations;

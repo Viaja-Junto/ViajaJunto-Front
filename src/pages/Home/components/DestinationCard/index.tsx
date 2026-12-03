@@ -7,7 +7,7 @@ interface DestinationCardProps {
   destination: Destination;
 }
 
-const DestinationCard = ({ destination }: DestinationCardProps) => {
+function DestinationCard({ destination }: DestinationCardProps) {
   const { name, country, category, photoUrl, averageRating, reviewCount } = destination;
 
   return (
@@ -33,6 +33,6 @@ const DestinationCard = ({ destination }: DestinationCardProps) => {
       </div>
     </article>
   );
-};
+}
 
 export default DestinationCard;

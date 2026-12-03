@@ -27,7 +27,7 @@ class ApiError extends Error {
   }
 }
 
-const buildUrl = (path: string, params?: QueryParams) => {
+function buildUrl(path: string, params?: QueryParams) {
   const url = new URL(`${API_URL}${path}`);
 
   Object.entries(params ?? {}).forEach(([key, value]) => {
@@ -37,23 +37,21 @@ const buildUrl = (path: string, params?: QueryParams) => {
   });
 
   return url;
-};
+}
 
-const isApiErrorBody = (value: unknown): value is ApiErrorBody =>
-  typeof value === 'object' && value !== null && 'statusCode' in value && 'message' in value;
+function isApiErrorBody(value: unknown): value is ApiErrorBody {
+  return typeof value === 'object' && value !== null && 'statusCode' in value && 'message' in value;
+}
 
-const toApiError = async (response: Response) => {
+async function toApiError(response: Response) {
   const body: unknown = await response.json().catch(() => null);
   const messages = isApiErrorBody(body) ? [body.message].flat() : [`Erro ${response.status}`];
   const retryAfter = Number(response.headers.get('Retry-After')) || null;
 
   return new ApiError(response.status, messages, retryAfter);
-};
+}
 
-const request = async <T>(
-  path: string,
-  { params, body, headers, ...init }: RequestOptions = {}
-) => {
+async function request<T>(path: string, { params, body, headers, ...init }: RequestOptions = {}) {
   const response = await fetch(buildUrl(path, params), {
     ...init,
     headers: {
@@ -73,7 +71,7 @@ const request = async <T>(
   }
 
   return (await response.json()) as T;
-};
+}
 
 const api = {
   get: <T>(path: string, options?: Omit<RequestOptions, 'method' | 'body'>) =>

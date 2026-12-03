@@ -4,8 +4,9 @@ import { ApiError } from '@/services/api';
 const MAX_RETRIES = 1;
 
 /** Erro 4xx é resposta definitiva da API: repetir não muda o resultado. */
-const shouldRetry = (failureCount: number, error: unknown) =>
-  failureCount < MAX_RETRIES && !(error instanceof ApiError && error.status < 500);
+function shouldRetry(failureCount: number, error: unknown) {
+  return failureCount < MAX_RETRIES && !(error instanceof ApiError && error.status < 500);
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -16,4 +17,4 @@ const queryClient = new QueryClient({
   },
 });
 
-export { queryClient };
+export { queryClient, shouldRetry };

@@ -11,7 +11,7 @@ interface PlacePhotoProps {
  * Foto do lugar (`photoUrl` da API). Sem foto: fundo surface-sunken com o ícone de local, no mesmo
  * tamanho. O substituto é decorativo, porque o nome do lugar sempre aparece em texto ao lado.
  */
-const PlacePhoto = ({ src, alt, className }: PlacePhotoProps) => {
+function PlacePhoto({ src, alt, className }: PlacePhotoProps) {
   if (!src) {
     return (
       <div
@@ -31,6 +31,6 @@ const PlacePhoto = ({ src, alt, className }: PlacePhotoProps) => {
       className={cn('block bg-surface-sunken object-cover', className)}
     />
   );
-};
+}
 
 export default PlacePhoto;

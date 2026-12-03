@@ -8,7 +8,7 @@ interface SpotCardProps {
   spot: TouristSpot;
 }
 
-const SpotCard = ({ spot }: SpotCardProps) => {
+function SpotCard({ spot }: SpotCardProps) {
   const { name, category, city, state, photoUrl, averageRating, reviewCount } = spot;
 
   return (
@@ -23,6 +23,6 @@ const SpotCard = ({ spot }: SpotCardProps) => {
       </div>
     </article>
   );
-};
+}
 
 export default SpotCard;

@@ -1,7 +1,7 @@
 import { ApiError } from '@/services/api';
 
 /** Texto de erro para a interface, a partir do que a API (ou a rede) devolveu. */
-const getErrorMessage = (error: unknown) => {
+function getErrorMessage(error: unknown) {
   if (!(error instanceof ApiError)) {
     return 'Não foi possível falar com o servidor. Confira sua conexão e tente de novo.';
   }
@@ -16,6 +16,6 @@ const getErrorMessage = (error: unknown) => {
   }
 
   return error.message;
-};
+}
 
 export { getErrorMessage };

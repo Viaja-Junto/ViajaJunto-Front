@@ -8,12 +8,12 @@ import { useTopTouristSpots } from '@/services/touristSpots/queries';
 
 const LIST_CLASSES = 'm-0 grid list-none gap-3.5 p-0 md:grid-cols-2';
 
-const TopSpots = () => {
-  const { data, isPending, isError, error, refetch } = useTopTouristSpots({
+function TopSpots() {
+  const { data, isPending, isError, isFetching, error, refetch } = useTopTouristSpots({
     limit: TOP_SPOTS_LIMIT,
   });
 
-  const renderContent = () => {
+  function renderContent() {
     if (isPending) {
       return (
         <ul className={LIST_CLASSES} aria-busy="true" aria-label="Carregando pontos turísticos">
@@ -35,7 +35,7 @@ const TopSpots = () => {
     }
 
     if (isError) {
-      return <ErrorState error={error} onRetry={() => refetch()} />;
+      return <ErrorState error={error} onRetry={() => refetch()} retrying={isFetching} />;
     }
 
     if (data.length === 0) {
@@ -53,7 +53,7 @@ const TopSpots = () => {
         ))}
       </ul>
     );
-  };
+  }
 
   return (
     <section aria-labelledby="top-spots-title">
@@ -65,6 +65,6 @@ const TopSpots = () => {
       {renderContent()}
     </section>
   );
-};
+}
 
 export default TopSpots;

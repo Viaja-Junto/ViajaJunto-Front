@@ -1,10 +1,10 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, type RouteObject } from 'react-router';
 import AppLayout from '@/components/AppLayout';
 import { ROUTES } from '@/constants/routes';
 import Home from '@/pages/Home';
 import NotFound from '@/pages/NotFound';
 
-const router = createBrowserRouter([
+const routes: RouteObject[] = [
   {
     element: <AppLayout />,
     children: [
@@ -12,6 +12,8 @@ const router = createBrowserRouter([
       { path: '*', element: <NotFound /> },
     ],
   },
-]);
+];
 
-export { router };
+const router = createBrowserRouter(routes);
+
+export { router, routes };

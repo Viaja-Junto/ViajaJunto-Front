@@ -56,7 +56,7 @@ docs/REGRAS_DE_NEGOCIO.md
 ## Código
 
 - **Imports**: sempre com o alias `@/` (`@/components/Button`), nunca `./` ou `../`. Ficam todos no topo do arquivo, sem dois imports do mesmo módulo.
-- **Componentes**: só funcionais (arrow function + hooks). Nada de class component.
+- **Funções com `function`, sempre**: componentes, páginas, hooks, services e utils são declarados com `function` (`function Home() { return (...); }`, `function useTrips() {}`, `function formatRating() {}`), nunca `const nome = () => ...`. Nada de class component. O lint barra tudo isso (`func-style`, `react/function-component-definition` e `react/prefer-function-component`). Arrow só em callback inline (`onClick={() => ...}`, `.map((item) => ...)`) e em propriedade de objeto.
 - **Lógica complexa fora do JSX**: estado e efeitos vão para um hook (`useAlgo.ts`), cálculos e transformações vão para `utils/`, e acesso a dados fica em `services/`. O componente só compõe a tela.
 - **Dados**: toda requisição passa pelo React Query, com funções e hooks em `services/<dominio>/`. Componente nunca chama `fetch` direto. Dado do servidor não é copiado para `useState`.
 - **Tipos**: sem `any` (use `unknown` e refine). Arrays como `T[]`, não `Array<T>`. Contratos do back em `services/<dominio>/types.ts`.
@@ -64,7 +64,11 @@ docs/REGRAS_DE_NEGOCIO.md
 - **Tipografia e sombras**: use `type-*` (`type-display`, `type-headline-lg`, `type-title`, `type-body`, `type-label`, `type-number`…) e `shadow-card`, `shadow-hover` e `shadow-float`. Eles vêm de `src/styles/utilities.css`, que só expõe as variáveis `--vj-*`. Não use `text-*`/`font-*` do tema para tipografia: eles não trazem altura de linha.
 - **Tokens do DS**: `src/styles/tokens.css` e `src/styles/theme.css` são cópias de `../viajajunto-design/tokens/`. Não edite. Quando o DS mudar, copie de novo.
 - **Ícones**: `lucide-react`, `strokeWidth={1.75}`, 18–20px, com `aria-hidden` quando houver texto ao lado. Botão só com ícone exige `aria-label`.
-- **Estados de tela**: toda seção que busca dados tem carregando (`Skeleton` com a forma final), vazio (`EmptyState`) e erro (`ErrorState`, que traduz o `ApiError`).
+- **Loading é obrigatório**: todo componente que consome API (ou qualquer coisa assíncrona) trata o carregamento. Não existe tela ou botão que "congela" sem feedback.
+  - **Leitura (query)**: `Skeleton` com a forma final do conteúdo enquanto `isPending`. Nada de spinner de página inteira nem tela em branco.
+  - **Ação (mutation, envio de formulário, "Tentar de novo")**: `<Button loading={isPending}>`, que mostra o spinner, bloqueia novos cliques e marca `aria-busy`.
+  - **Vazio**: `EmptyState`, com frase útil e a ação principal quando houver.
+  - **Erro**: `ErrorState`, que traduz o `ApiError` e oferece "Tentar de novo" com `retrying={isFetching}`.
 - **Idioma**: código (nomes de variáveis, funções, arquivos) em inglês. Texto da interface em português do Brasil.
 - **Nomes**: pastas de componente e página em `PascalCase`, hooks `useAlgo.ts`, demais arquivos em `camelCase.ts`.
 
@@ -74,7 +78,7 @@ docs/REGRAS_DE_NEGOCIO.md
   - alias obrigatório e imports no topo
   - sem duplicados, sem variáveis não usadas, sem `any`
   - `eqeqeq`, `prefer-const`
-  - regras de hooks e só componente funcional
+  - regras de hooks, tudo com `function` e nada de class component
   - acessibilidade (`jsx-a11y`)
 - **Prettier** (`.prettierrc`) cuida da formatação:
   - aspas simples, e duplas no JSX
@@ -84,12 +88,26 @@ docs/REGRAS_DE_NEGOCIO.md
   - ordem das classes Tailwind
 - O pre-commit roda os dois nos arquivos staged. Nunca use `--no-verify`.
 
+## Testes
+
+- **Stack**: Vitest + Testing Library + MSW (`src/test/`: `setup.ts`, `server.ts` com os handlers padrão da API, `fixtures.ts` com `build*()` e `render.tsx` com `renderWithProviders`).
+- **Onde**: ao lado do que testa, como `index.test.tsx` na pasta do componente e `format.test.ts` ao lado de `format.ts`.
+- **O quê**:
+  - Todo componente, página, hook, service e util novo entra com teste.
+  - Páginas testam os estados de carregando, sucesso, vazio e erro com a API mockada pelo MSW. Para sobrescrever uma resposta, use `server.use(http.get(apiUrl('/rota'), ...))`.
+  - Requisição sem handler quebra o teste (`onUnhandledFrame: 'error'`).
+- **Como**: busque por papel e nome acessível (`getByRole('button', { name: 'Salvar' })`), não por classe ou `data-testid`. Interação com `userEvent`.
+- **Cobertura**: o quality gate do SonarCloud exige **80% no código novo**. O CI roda `npm run test:coverage` e envia o `coverage/lcov.info` para o Sonar.
+
 ```bash
 npm run typecheck     # tsc
 npm run lint          # oxlint (avisos também falham)
 npm run lint:fix
 npm run format        # prettier --write
 npm run format:check  # o mesmo que o CI roda
+npm run test          # vitest
+npm run test:watch
+npm run test:coverage # o mesmo que o CI roda antes do Sonar
 npm run build
 ```
 
@@ -103,7 +121,7 @@ npm run build
 - **Commit**: Conventional Commits em português, no imperativo e em minúsculas, ex.: `feat: adiciona listagem de viagens`. Tipos: `feat`, `fix`, `refactor`, `style`, `chore`, `docs`, `test`, `perf`, `ci`, `build`.
 - **PR**: draft, base `staging`, título `feat: Tela de viagens`, corpo pelo `.github/pull_request_template.md`. O título vira a mensagem do commit no squash, por isso o CI valida o formato.
 - **Checks** (obrigatórios para o merge):
-  - `.github/workflows/ci.yml`: lint e formatação, typecheck, build, `npm audit` (falha em vulnerabilidade alta ou crítica) e SonarQube (quality gate do SonarCloud, configurado em `sonar-project.properties`)
+  - `.github/workflows/ci.yml`: lint e formatação, typecheck, build, `npm audit` (falha em vulnerabilidade alta ou crítica) e SonarQube (testes com cobertura + quality gate do SonarCloud, configurado em `sonar-project.properties`)
   - `.github/workflows/pr-rules.yml`: título do PR em Conventional Commits e, na `main`, origem `staging`
 - **Comandos do Claude**: `/commit` e `/pr` (em `.claude/commands/`).
 
@@ -115,4 +133,3 @@ npm run build
 - Formulários com `react-hook-form` + `zod`
 - Variáveis de ambiente validadas em `constants/env.ts`
 - Error Boundary global
-- Testes com Vitest + Testing Library + MSW

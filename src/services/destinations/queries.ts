@@ -7,10 +7,11 @@ const destinationKeys = {
   top: (query: TopDestinationsQuery) => [...destinationKeys.all, 'top', query] as const,
 };
 
-const useTopDestinations = (query: TopDestinationsQuery = {}) =>
-  useQuery({
+function useTopDestinations(query: TopDestinationsQuery = {}) {
+  return useQuery({
     queryKey: destinationKeys.top(query),
     queryFn: () => getTopDestinations(query),
   });
+}
 
 export { destinationKeys, useTopDestinations };

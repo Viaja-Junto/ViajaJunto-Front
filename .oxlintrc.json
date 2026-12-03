@@ -60,7 +60,15 @@
       {
         "allowConstantExport": true
       }
-    ]
+    ],
+    "react/function-component-definition": [
+      "error",
+      {
+        "namedComponents": "function-declaration",
+        "unnamedComponents": "arrow-function"
+      }
+    ],
+    "func-style": ["error", "declaration"]
   },
   "ignorePatterns": ["dist", "node_modules"]
 }

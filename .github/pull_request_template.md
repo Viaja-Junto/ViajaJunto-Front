@@ -16,10 +16,12 @@
 ## Checklist
 
 - [ ] Segue o `DESIGN.md` do design system (tokens do tema, sem hex/px soltos)
-- [ ] Telas com dados têm estados de carregando, vazio e erro
+- [ ] Telas com dados têm estados de carregando (skeleton), vazio e erro
+- [ ] Botões que chamam a API mostram loading (`<Button loading>`)
+- [ ] Código novo tem teste (cobertura ≥ 80% no Sonar)
 - [ ] Testado em 375px, 768px e 1280px
 - [ ] Sem erros no console do navegador
-- [ ] `typecheck`, `lint`, `format:check` e `build` passam
+- [ ] `typecheck`, `lint`, `format:check`, `test` e `build` passam
 - [ ] A branch representa uma única tarefa e não depende de outra branch
 
 ## Exceções
