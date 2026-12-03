@@ -1,3 +1,5 @@
+import * as m from 'motion/react-m';
+import { settle } from '@/animations/presets';
 import Button from '@/components/Button';
 import { cn } from '@/utils/cn';
 import { getErrorMessage } from '@/utils/errorMessage';
@@ -13,7 +15,10 @@ interface ErrorStateProps {
 /** Erro do DS: diz o que houve e como resolver, sem "Ops!" nem pedido de desculpas. */
 function ErrorState({ error, onRetry, retrying = false, className }: ErrorStateProps) {
   return (
-    <div
+    <m.div
+      variants={settle}
+      initial="hidden"
+      animate="visible"
       role="alert"
       className={cn(
         'flex flex-col items-start gap-md rounded-lg bg-surface-sunken p-lg text-on-surface type-body',
@@ -26,7 +31,7 @@ function ErrorState({ error, onRetry, retrying = false, className }: ErrorStateP
           Tentar de novo
         </Button>
       )}
-    </div>
+    </m.div>
   );
 }
 

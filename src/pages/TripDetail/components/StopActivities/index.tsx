@@ -11,6 +11,7 @@ import type { Destination } from '@/services/destinations/types';
 import { useTouristSpots } from '@/services/touristSpots/queries';
 import { useStopActivities } from '@/services/tripActivities/queries';
 import type { TripDestination } from '@/services/tripDestinations/types';
+import StateNote from '@/components/StateNote';
 
 interface StopActivitiesProps {
   stop: TripDestination;
@@ -59,7 +60,7 @@ function StopActivities({ stop, destination, currency, canEdit }: StopActivities
 
     if (activities.isError || spots.error) {
       return (
-        <p className="m-0 px-sm text-on-surface-muted type-body-sm">
+        <StateNote className="px-sm type-body-sm">
           Não foi possível carregar as atividades.{' '}
           <button
             type="button"
@@ -68,14 +69,12 @@ function StopActivities({ stop, destination, currency, canEdit }: StopActivities
           >
             Tentar de novo
           </button>
-        </p>
+        </StateNote>
       );
     }
 
     if (list.length === 0) {
-      return (
-        <p className="m-0 px-sm text-on-surface-muted type-body-sm">Nada planejado aqui ainda.</p>
-      );
+      return <StateNote className="px-sm type-body-sm">Nada planejado aqui ainda.</StateNote>;
     }
 
     return (

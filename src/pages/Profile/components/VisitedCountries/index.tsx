@@ -4,6 +4,7 @@ import { fadeRise, staggerList } from '@/animations/presets';
 import SkeletonText from '@/components/SkeletonText';
 import CountryMap from '@/pages/Profile/components/VisitedCountries/components/CountryMap';
 import { useVisitedCountries } from '@/services/users/queries';
+import StateNote from '@/components/StateNote';
 
 /** Países das viagens concluídas, com quantas viagens em cada um. */
 function VisitedCountries() {
@@ -16,9 +17,7 @@ function VisitedCountries() {
 
     if (isError) {
       return (
-        <p className="m-0 text-on-surface-muted type-body">
-          Não foi possível carregar os países agora.
-        </p>
+        <StateNote className="type-body">Não foi possível carregar os países agora.</StateNote>
       );
     }
 
@@ -26,9 +25,9 @@ function VisitedCountries() {
 
     if (countries.length === 0) {
       return (
-        <p className="m-0 text-on-surface-muted type-body">
+        <StateNote className="type-body">
           Quando uma viagem for concluída, os países dela aparecem aqui.
-        </p>
+        </StateNote>
       );
     }
 

@@ -11,6 +11,9 @@ const DURATION = 0.24;
 /** Atraso entre itens de uma lista. Curto de propósito: a lista "assenta", não desfila. */
 const STAGGER = 0.04;
 
+/** Pausa antes de um estado (vazio, erro) aparecer no lugar do skeleton, em segundos. */
+const STATE_DELAY = 0.06;
+
 /** Deslocamento de entrada, em px. Pouco o bastante para parecer assentar, não voar. */
 const RISE = 8;
 
@@ -32,6 +35,19 @@ const fadeRise: Variants = {
 const fade: Variants = {
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: { duration: DURATION, ease: EASE_FADE } },
+};
+
+/**
+ * Estado que substitui o skeleton (vazio, erro): um fade calmo, que começa depois de um instante e
+ * sobe 4px, para o bloco não "brotar" na tela no mesmo quadro em que o skeleton sai.
+ */
+const settle: Variants = {
+  hidden: { opacity: 0, y: RISE / 2 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: DURATION, ease: EASE_FADE, delay: STATE_DELAY },
+  },
 };
 
 /**
@@ -113,6 +129,7 @@ export {
   routeDot,
   routeLabel,
   routeSegment,
+  settle,
   STAGGER,
   staggerList,
 };

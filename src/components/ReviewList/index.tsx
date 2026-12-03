@@ -2,6 +2,7 @@ import * as m from 'motion/react-m';
 import { fadeRise, staggerList } from '@/animations/presets';
 import Stars from '@/components/Stars';
 import type { LatestReview } from '@/services/catalog/types';
+import StateNote from '@/components/StateNote';
 
 const DATE_FORMAT = new Intl.DateTimeFormat('pt-BR', {
   day: 'numeric',
@@ -16,7 +17,7 @@ interface ReviewListProps {
 /** Avaliações mais recentes de um lugar: quem avaliou, as estrelas, a data e o comentário. */
 function ReviewList({ reviews }: ReviewListProps) {
   if (reviews.length === 0) {
-    return <p className="m-0 text-on-surface-muted type-body">Ainda sem avaliações.</p>;
+    return <StateNote className="type-body">Ainda sem avaliações.</StateNote>;
   }
 
   return (
