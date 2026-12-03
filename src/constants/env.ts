@@ -3,10 +3,24 @@ import { z } from 'zod';
 /** Usada só fora da produção (dev e testes), para rodar sem `.env`. */
 const LOCAL_API_URL = 'http://localhost:3000/api';
 
+/**
+ * Tira as barras do fim da URL (`https://api.com/api/` vira `https://api.com/api`). Sem regex: o
+ * SonarQube aponta `/\/+$/` como expressão que pode ficar lenta com muitas barras seguidas.
+ */
+function withoutTrailingSlashes(url: string) {
+  let end = url.length;
+
+  while (end > 0 && url[end - 1] === '/') {
+    end -= 1;
+  }
+
+  return url.slice(0, end);
+}
+
 const envSchema = z.object({
   VITE_API_URL: z
     .url({ message: 'VITE_API_URL precisa ser uma URL, ex.: https://api.viajajunto.com/api' })
-    .transform((url) => url.replace(/\/+$/, '')),
+    .transform(withoutTrailingSlashes),
   /** O back responde 503 em /auth/google quando o Google não está configurado: aí o botão some. */
   VITE_GOOGLE_AUTH_ENABLED: z
     .stringbool({ error: 'VITE_GOOGLE_AUTH_ENABLED precisa ser true ou false' })
