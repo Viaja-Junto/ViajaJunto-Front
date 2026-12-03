@@ -8,6 +8,9 @@ const ROUTES = {
   favorites: '/favoritos',
   profile: '/perfil',
   search: '/buscar',
+  suggest: '/sugerir',
+  mySubmissions: '/minhas-sugestoes',
+  moderation: '/moderacao',
   login: '/entrar',
   register: '/cadastro',
   /** Fixa no back (`AUTH_REDIRECT_URL`): volta do login com Google. */

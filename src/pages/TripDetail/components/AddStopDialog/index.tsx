@@ -4,7 +4,7 @@ import DateRangeField from '@/components/DateRangeField';
 import Dialog from '@/components/Dialog';
 import FormAlert from '@/components/FormAlert';
 import { useAddStopForm } from '@/pages/TripDetail/components/AddStopDialog/hooks/useAddStopForm';
-import DestinationSearchField from '@/pages/TripDetail/components/DestinationSearchField';
+import DestinationSearchField from '@/components/DestinationSearchField';
 import type { TripDestination } from '@/services/tripDestinations/types';
 import type { Trip } from '@/services/trips/types';
 import { toDateValue } from '@/utils/date';

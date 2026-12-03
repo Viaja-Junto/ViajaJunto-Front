@@ -2,7 +2,7 @@ import { useId, useRef, type FocusEvent } from 'react';
 import { Search } from 'lucide-react';
 import Popover from '@/components/Popover';
 import { fieldClasses, fieldMessageClasses } from '@/components/TextField/styles';
-import { useDestinationCombobox } from '@/pages/TripDetail/components/DestinationSearchField/hooks/useDestinationCombobox';
+import { useDestinationCombobox } from '@/components/DestinationSearchField/hooks/useDestinationCombobox';
 import type { Destination } from '@/services/destinations/types';
 import { cn } from '@/utils/cn';
 

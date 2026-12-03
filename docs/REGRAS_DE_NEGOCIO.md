@@ -17,6 +17,9 @@ Regras de produto que o front impõe ou exibe. O contrato da API (rotas, payload
 - Nota exibida com uma casa decimal em pt-BR (`4,8`), seguida da contagem (`1 avaliação`, `12 avaliações`). Lugar sem nota mostra "Sem avaliações".
 - Lugar sem `photoUrl` mostra o ícone de local sobre fundo cinza, no mesmo tamanho da foto.
 - Os cartões de destino e de ponto turístico abrem páginas públicas (`/destinos/:id` e `/pontos/:id`) com os dados, a nota da API e as avaliações mais recentes. A página do destino lista os pontos publicados dele, por nome.
+- Quem entrou sugere destinos (nome, país, categoria, descrição) e pontos turísticos (nome, destino opcional, cidade, estado, país, categoria, endereço, descrição), com foto opcional (JPEG, PNG ou WebP, até 5 MB). A sugestão entra "Em análise"; se a foto não subir, ela segue sem foto e a pessoa é avisada.
+- "Minhas sugestões" mostra o status de cada uma ("Em análise", "Publicada" ou "Recusada", com o motivo). Sugestão em análise ou recusada pode ser apagada; publicada, não.
+- "Moderação" (menu da conta, só para admin) lista o que está em análise. Aprovar publica no Descobrir; recusar exige um motivo (3 a 500 caracteres), que vai para quem sugeriu.
 - "Buscar lugares" (lupa no topo) procura destinos ou pontos turísticos publicados pelo nome, com filtro de categoria, e mostra até 30 resultados. Pontos vêm por nome quando há busca e pelas notas quando não há. A busca fica na URL.
 - As telas que não estão na barra do topo têm "Voltar": volta para a tela anterior do app, ou para a tela de origem quando a pessoa abriu o link direto.
 - Quem entrou salva destinos e pontos turísticos pelo coração (nos cartões e nas páginas de lugar) e vê os salvos em "Favoritos", que entra na navegação. Visitante não vê o coração.
