@@ -99,8 +99,36 @@ function toActivityDateTime(day: string, time: string) {
   return day && time ? new Date(`${day}T${time}:00`).toISOString() : undefined;
 }
 
+function pad(value: number) {
+  return String(value).padStart(2, '0');
+}
+
+/** Dia e horário (no fuso de quem usa) de uma atividade, para começar o formulário de edição. */
+function fromActivityDateTime(iso: string | null) {
+  if (!iso) {
+    return { day: '', time: '' };
+  }
+
+  const date = new Date(iso);
+
+  return {
+    day: `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`,
+    time: `${pad(date.getHours())}:${pad(date.getMinutes())}`,
+  };
+}
+
+/** As opções, com o valor atual no começo se ele não estiver entre elas (ex.: 10:15). */
+function withCurrentOption(options: Option[], value: string, label: string): Option[] {
+  if (value === '' || options.some((option) => option.value === value)) {
+    return options;
+  }
+
+  return [{ value, label }, ...options];
+}
+
 export {
   durationOptions,
+  fromActivityDateTime,
   formatActivityCost,
   formatActivityDay,
   formatActivityTime,
@@ -108,5 +136,6 @@ export {
   stayDayOptions,
   timeOptions,
   toActivityDateTime,
+  withCurrentOption,
 };
 export type { Option };

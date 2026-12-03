@@ -68,5 +68,24 @@ function findCurrentStop(itinerary: ItineraryStop[], today: string) {
   });
 }
 
-export { buildItinerary, findCurrentStop, nextStopOrder };
+/**
+ * Ids das paradas com a da posição `index` trocada de lugar com a vizinha (`-1` sobe, `1` desce),
+ * no formato que a API pede para reordenar. Fora dos limites, devolve a ordem atual.
+ */
+function moveStop(stops: TripDestination[], index: number, direction: -1 | 1) {
+  const ids = stops.map((stop) => stop.id);
+  const target = index + direction;
+  const current = ids[index];
+  const neighbor = ids[target];
+
+  if (current === undefined || neighbor === undefined) {
+    return ids;
+  }
+
+  ids[target] = current;
+  ids[index] = neighbor;
+  return ids;
+}
+
+export { buildItinerary, findCurrentStop, moveStop, nextStopOrder };
 export type { ItineraryStop };

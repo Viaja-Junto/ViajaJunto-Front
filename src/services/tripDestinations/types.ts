@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import type {
   addStopFormSchema,
   createTripDestinationBodySchema,
+  updateTripDestinationBodySchema,
   listTripDestinationsQuerySchema,
   tripDestinationPageSchema,
   tripDestinationSchema,
@@ -15,6 +16,7 @@ type CreateTripDestinationBody = z.infer<typeof createTripDestinationBodySchema>
 type AddStopForm = z.input<typeof addStopFormSchema>;
 /** Formulário validado: datas vazias viram `undefined`. */
 type AddStopValues = z.output<typeof addStopFormSchema>;
+type UpdateTripDestinationBody = z.infer<typeof updateTripDestinationBodySchema>;
 
 export type {
   AddStopForm,
@@ -23,4 +25,5 @@ export type {
   ListTripDestinationsQuery,
   TripDestination,
   TripDestinationPage,
+  UpdateTripDestinationBody,
 };

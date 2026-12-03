@@ -4,41 +4,80 @@ import Dialog from '@/components/Dialog';
 import FormAlert from '@/components/FormAlert';
 import SelectField from '@/components/SelectField';
 import TextField from '@/components/TextField';
-import { useAddActivityForm } from '@/pages/TripDetail/components/AddActivityDialog/hooks/useAddActivityForm';
+import { useActivityForm } from '@/pages/TripDetail/components/ActivityDialog/hooks/useActivityForm';
 import type { Destination } from '@/services/destinations/types';
 import { useDestinationSpots } from '@/services/touristSpots/queries';
+import type { TripActivity } from '@/services/tripActivities/types';
+import type { TouristSpot } from '@/services/touristSpots/types';
 import type { TripDestination } from '@/services/tripDestinations/types';
-import { durationOptions, stayDayOptions, timeOptions, type Option } from '@/utils/activities';
+import {
+  durationOptions,
+  formatDuration,
+  stayDayOptions,
+  timeOptions,
+  withCurrentOption,
+  type Option,
+} from '@/utils/activities';
 
 const TIMES = timeOptions();
 const DURATIONS = durationOptions();
 
-interface AddActivityFormProps {
+/** Atividade em edição, com o ponto (que não muda) para mostrar o nome. */
+interface EditingActivity {
+  activity: TripActivity;
+  spot: TouristSpot;
+}
+
+interface ActivityFormProps {
   stop: TripDestination;
   destination: Destination;
   currency: string;
+  editing: EditingActivity | null;
   onClose: () => void;
 }
 
-function AddActivityForm({ stop, destination, currency, onClose }: AddActivityFormProps) {
-  const spots = useDestinationSpots(destination.id, true);
-  const { form, onSubmit, submitting, errorMessage } = useAddActivityForm(stop.id, onClose);
+function ActivityForm({ stop, destination, currency, editing, onClose }: ActivityFormProps) {
+  // Na edição o ponto não muda: a lista de pontos nem é buscada.
+  const spots = useDestinationSpots(destination.id, editing === null);
+  const activity = editing?.activity ?? null;
+  const { form, initial, onSubmit, submitting, errorMessage } = useActivityForm({
+    tripDestinationId: stop.id,
+    activity,
+    onSaved: onClose,
+  });
   const { errors } = form.formState;
-  const days = stayDayOptions(stop.arrival, stop.departure);
+  const days = withCurrentOption(
+    stayDayOptions(stop.arrival, stop.departure),
+    initial.day,
+    initial.day
+  );
+  const times = withCurrentOption(TIMES, initial.time, initial.time);
+  const durations = withCurrentOption(
+    DURATIONS,
+    initial.duration,
+    initial.duration ? formatDuration(Number(initial.duration)) : ''
+  );
   const spotOptions: Option[] = (spots.data ?? []).map((spot) => ({
     value: spot.id,
     label: spot.name,
   }));
-  const noSpots = !spots.isPending && spotOptions.length === 0;
+  const noSpots = editing === null && !spots.isPending && spotOptions.length === 0;
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-md">
       {errorMessage && <FormAlert>{errorMessage}</FormAlert>}
-      {noSpots ? (
+      {editing && (
+        <p className="m-0 flex flex-col gap-xs">
+          <span className="text-on-surface type-label">Ponto turístico</span>
+          <span className="type-body">{editing.spot.name}</span>
+        </p>
+      )}
+      {!editing && noSpots && (
         <p className="m-0 rounded-lg bg-surface-sunken p-md text-on-surface-muted type-body">
           {`Ainda não há pontos turísticos publicados em ${destination.name}.`}
         </p>
-      ) : (
+      )}
+      {!editing && !noSpots && (
         <Controller
           control={form.control}
           name="touristSpotId"
@@ -78,7 +117,7 @@ function AddActivityForm({ stop, destination, currency, onClose }: AddActivityFo
             render={({ field, fieldState }) => (
               <SelectField
                 label="Horário"
-                options={[{ value: '', label: 'Sem horário' }, ...TIMES]}
+                options={[{ value: '', label: 'Sem horário' }, ...times]}
                 placeholder="Sem horário"
                 value={field.value}
                 onChange={field.onChange}
@@ -97,7 +136,7 @@ function AddActivityForm({ stop, destination, currency, onClose }: AddActivityFo
             <SelectField
               label="Duração"
               hint="Opcional"
-              options={[{ value: '', label: 'Sem duração' }, ...DURATIONS]}
+              options={[{ value: '', label: 'Sem duração' }, ...durations]}
               placeholder="Sem duração"
               value={field.value}
               onChange={field.onChange}
@@ -119,29 +158,39 @@ function AddActivityForm({ stop, destination, currency, onClose }: AddActivityFo
           Cancelar
         </Button>
         <Button type="submit" loading={submitting} disabled={noSpots}>
-          Adicionar atividade
+          {editing ? 'Salvar' : 'Adicionar atividade'}
         </Button>
       </div>
     </form>
   );
 }
 
-interface AddActivityDialogProps extends AddActivityFormProps {
+interface ActivityDialogProps extends ActivityFormProps {
   open: boolean;
 }
 
-/** "Adicionar atividade": um ponto turístico do destino, com dia e horário dentro da estadia. */
-function AddActivityDialog({ open, onClose, ...props }: AddActivityDialogProps) {
+/**
+ * "Adicionar atividade" (um ponto turístico do destino, com dia e horário dentro da estadia) ou,
+ * com `editing`, "Editar atividade" (horário, duração e custo).
+ */
+function ActivityDialog({ open, onClose, ...props }: ActivityDialogProps) {
+  const { destination, editing } = props;
+
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      title="Adicionar atividade"
-      description={`O que a turma vai fazer em ${props.destination.name}. Entra como “em aberto” até alguém confirmar.`}
+      title={editing ? 'Editar atividade' : 'Adicionar atividade'}
+      description={
+        editing
+          ? `Quando a turma vai a ${editing.spot.name}, por quanto tempo e quanto custa.`
+          : `O que a turma vai fazer em ${destination.name}. Entra como “em aberto” até alguém confirmar.`
+      }
     >
-      <AddActivityForm {...props} onClose={onClose} />
+      <ActivityForm {...props} onClose={onClose} />
     </Dialog>
   );
 }
 
-export default AddActivityDialog;
+export type { EditingActivity };
+export default ActivityDialog;

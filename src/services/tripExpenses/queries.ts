@@ -5,8 +5,9 @@ import {
   deleteTripExpense,
   getExpenseBalance,
   listTripExpenses,
+  updateTripExpense,
 } from '@/services/tripExpenses';
-import type { CreateTripExpenseBody } from '@/services/tripExpenses/types';
+import type { CreateTripExpenseBody, UpdateTripExpenseBody } from '@/services/tripExpenses/types';
 
 const tripExpenseKeys = {
   all: ['trip-expenses'] as const,
@@ -48,6 +49,15 @@ function useCreateTripExpense() {
   });
 }
 
+function useUpdateTripExpense() {
+  const invalidate = useInvalidateExpenses();
+  return useMutation({
+    mutationFn: ({ expenseId, body }: { expenseId: string; body: UpdateTripExpenseBody }) =>
+      updateTripExpense(expenseId, body),
+    onSuccess: invalidate,
+  });
+}
+
 function useDeleteTripExpense() {
   const invalidate = useInvalidateExpenses();
   return useMutation({ mutationFn: deleteTripExpense, onSuccess: invalidate });
@@ -59,4 +69,5 @@ export {
   useDeleteTripExpense,
   useExpenseBalance,
   useTripExpenses,
+  useUpdateTripExpense,
 };

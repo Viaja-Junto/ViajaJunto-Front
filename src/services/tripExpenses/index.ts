@@ -5,7 +5,7 @@ import {
   tripExpensePageSchema,
   tripExpenseSchema,
 } from '@/services/tripExpenses/schemas';
-import type { CreateTripExpenseBody } from '@/services/tripExpenses/types';
+import type { CreateTripExpenseBody, UpdateTripExpenseBody } from '@/services/tripExpenses/types';
 
 /** O máximo por página da API. */
 const EXPENSES_LIMIT = 100;
@@ -30,8 +30,18 @@ function createTripExpense(body: CreateTripExpenseBody) {
   return api.post('/trip-expenses', { schema: tripExpenseSchema, body });
 }
 
+function updateTripExpense(id: string, body: UpdateTripExpenseBody) {
+  return api.patch(`/trip-expenses/${encodeURIComponent(id)}`, { schema: tripExpenseSchema, body });
+}
+
 function deleteTripExpense(id: string) {
   return api.delete(`/trip-expenses/${encodeURIComponent(id)}`, { schema: z.undefined() });
 }
 
-export { createTripExpense, deleteTripExpense, getExpenseBalance, listTripExpenses };
+export {
+  createTripExpense,
+  deleteTripExpense,
+  getExpenseBalance,
+  listTripExpenses,
+  updateTripExpense,
+};

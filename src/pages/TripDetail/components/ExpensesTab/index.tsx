@@ -7,12 +7,12 @@ import Button from '@/components/Button';
 import EmptyState from '@/components/EmptyState';
 import ErrorState from '@/components/ErrorState';
 import Skeleton from '@/components/Skeleton';
-import AddExpenseDialog from '@/pages/TripDetail/components/AddExpenseDialog';
+import ExpenseDialog from '@/pages/TripDetail/components/ExpenseDialog';
 import ExpenseRow from '@/pages/TripDetail/components/ExpenseRow';
 import Settlements from '@/pages/TripDetail/components/Settlements';
 import { useTripPeople } from '@/pages/TripDetail/hooks/useTripPeople';
 import { useExpenseBalance, useTripExpenses } from '@/services/tripExpenses/queries';
-import type { ExpenseBalance } from '@/services/tripExpenses/types';
+import type { ExpenseBalance, TripExpense } from '@/services/tripExpenses/types';
 import type { Trip } from '@/services/trips/types';
 import { formatMoney } from '@/utils/money';
 import { canEditTrip } from '@/utils/tripPermissions';
@@ -40,6 +40,7 @@ function ExpensesTab({ trip }: ExpensesTabProps) {
   const balance = useExpenseBalance(trip.id);
   const people = useTripPeople(trip);
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<TripExpense | null>(null);
   const canEdit = canEditTrip(trip.role);
   const names = new Map(people.people.map((person) => [person.userId, person.name]));
   const me = people.people.find((person) => person.isYou);
@@ -111,7 +112,7 @@ function ExpensesTab({ trip }: ExpensesTabProps) {
                     expense={expense}
                     currency={trip.currency}
                     names={names}
-                    canEdit={canEdit}
+                    onEdit={canEdit ? () => setEditing(expense) : undefined}
                   />
                 </m.li>
               ))}
@@ -138,11 +139,15 @@ function ExpensesTab({ trip }: ExpensesTabProps) {
       </div>
       {renderContent()}
       {canEdit && !people.isPending && (
-        <AddExpenseDialog
-          open={adding}
-          onClose={() => setAdding(false)}
+        <ExpenseDialog
+          open={adding || editing !== null}
+          onClose={() => {
+            setAdding(false);
+            setEditing(null);
+          }}
           trip={trip}
           people={people.people}
+          expense={editing}
         />
       )}
     </section>

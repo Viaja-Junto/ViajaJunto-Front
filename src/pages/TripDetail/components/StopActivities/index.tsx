@@ -6,7 +6,7 @@ import { listItem, staggerList } from '@/animations/presets';
 import Button from '@/components/Button';
 import SkeletonText from '@/components/SkeletonText';
 import ActivityRow from '@/pages/TripDetail/components/ActivityRow';
-import AddActivityDialog from '@/pages/TripDetail/components/AddActivityDialog';
+import ActivityDialog, { type EditingActivity } from '@/pages/TripDetail/components/ActivityDialog';
 import type { Destination } from '@/services/destinations/types';
 import { useTouristSpots } from '@/services/touristSpots/queries';
 import { useStopActivities } from '@/services/tripActivities/queries';
@@ -50,6 +50,7 @@ function StopActivities({ stop, destination, currency, canEdit }: StopActivities
   const list = activities.data ?? [];
   const spots = useTouristSpots([...new Set(list.map((activity) => activity.touristSpotId))]);
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<EditingActivity | null>(null);
 
   function renderList() {
     if (activities.isPending || spots.isPending) {
@@ -104,7 +105,7 @@ function StopActivities({ stop, destination, currency, canEdit }: StopActivities
                     activity={activity}
                     spot={spot}
                     currency={currency}
-                    canEdit={canEdit}
+                    onEdit={canEdit ? () => setEditing({ activity, spot }) : undefined}
                   />
                 </m.li>
               )
@@ -125,12 +126,16 @@ function StopActivities({ stop, destination, currency, canEdit }: StopActivities
         </Button>
       )}
       {canEdit && (
-        <AddActivityDialog
-          open={adding}
-          onClose={() => setAdding(false)}
+        <ActivityDialog
+          open={adding || editing !== null}
+          onClose={() => {
+            setAdding(false);
+            setEditing(null);
+          }}
           stop={stop}
           destination={destination}
           currency={currency}
+          editing={editing}
         />
       )}
     </div>

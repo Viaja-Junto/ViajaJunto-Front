@@ -46,8 +46,34 @@ const addStopFormSchema = z
     message: 'A saída não pode ser antes da chegada.',
   });
 
+/** PATCH /trip-destinations/:id. `null` apaga a data ou a anotação. */
+const updateTripDestinationBodySchema = z.object({
+  arrival: z.iso.date().nullable().optional(),
+  departure: z.iso.date().nullable().optional(),
+  description: z.string().max(2000).nullable().optional(),
+});
+
+const STOP_NOTES_MAX = 2000;
+
+/** Formulário "Editar parada": as datas e uma anotação. O destino não muda. */
+const editStopFormSchema = z
+  .object({
+    arrival: optionalDateField,
+    departure: optionalDateField,
+    description: z
+      .string()
+      .trim()
+      .max(STOP_NOTES_MAX, `A anotação pode ter até ${STOP_NOTES_MAX} caracteres.`),
+  })
+  .refine((stop) => !stop.arrival || !stop.departure || stop.departure >= stop.arrival, {
+    path: ['departure'],
+    message: 'A saída não pode ser antes da chegada.',
+  });
+
 export {
   addStopFormSchema,
+  editStopFormSchema,
+  updateTripDestinationBodySchema,
   createTripDestinationBodySchema,
   listTripDestinationsQuerySchema,
   tripDestinationPageSchema,

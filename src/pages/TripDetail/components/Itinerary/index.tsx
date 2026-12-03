@@ -6,14 +6,19 @@ import { fade, listItem, staggerList } from '@/animations/presets';
 import Button from '@/components/Button';
 import EmptyState from '@/components/EmptyState';
 import ErrorState from '@/components/ErrorState';
+import FormAlert from '@/components/FormAlert';
 import AddStopDialog from '@/pages/TripDetail/components/AddStopDialog';
+import EditStopDialog from '@/pages/TripDetail/components/EditStopDialog';
 import RemoveStopDialog from '@/pages/TripDetail/components/RemoveStopDialog';
 import StopActivities from '@/pages/TripDetail/components/StopActivities';
 import StopCard from '@/pages/TripDetail/components/StopCard';
 import StopCardSkeleton from '@/pages/TripDetail/components/StopCardSkeleton';
+import StopMenu from '@/pages/TripDetail/components/StopMenu';
 import { useItinerary } from '@/hooks/useItinerary';
+import { useReorderTripDestinations } from '@/services/tripDestinations/queries';
 import type { Trip } from '@/services/trips/types';
-import type { ItineraryStop } from '@/utils/itinerary';
+import { moveStop, type ItineraryStop } from '@/utils/itinerary';
+import { getErrorMessage } from '@/utils/errorMessage';
 import { canEditTrip } from '@/utils/tripPermissions';
 
 const LIST_CLASSES = 'm-0 flex list-none flex-col gap-3.5 p-0';
@@ -61,8 +66,32 @@ function Itinerary({ trip }: ItineraryProps) {
   const query = useItinerary(trip.id);
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<ItineraryStop | null>(null);
+  const [editing, setEditing] = useState<ItineraryStop | null>(null);
+  const reorder = useReorderTripDestinations(trip.id);
   const canEdit = canEditTrip(trip.role);
   const openAdd = canEdit ? () => setAdding(true) : undefined;
+
+  function renderMenu(item: ItineraryStop) {
+    if (!canEdit) {
+      return null;
+    }
+
+    const index = query.stops.findIndex((stop) => stop.id === item.stop.id);
+    function move(direction: -1 | 1) {
+      return () => reorder.mutate(moveStop(query.stops, index, direction));
+    }
+
+    return (
+      <StopMenu
+        name={item.destination.name}
+        busy={reorder.isPending && reorder.variables.includes(item.stop.id)}
+        onEdit={() => setEditing(item)}
+        onMoveUp={index > 0 ? move(-1) : undefined}
+        onMoveDown={index < query.stops.length - 1 ? move(1) : undefined}
+        onRemove={() => setRemoving(item)}
+      />
+    );
+  }
 
   function renderContent() {
     if (query.isPending) {
@@ -97,9 +126,10 @@ function Itinerary({ trip }: ItineraryProps) {
               initial="hidden"
               animate="visible"
               exit="exit"
+              layout="position"
               className="flex"
             >
-              <StopCard item={item} onRemove={canEdit ? () => setRemoving(item) : undefined}>
+              <StopCard item={item} menu={renderMenu(item)}>
                 <StopActivities
                   stop={item.stop}
                   destination={item.destination}
@@ -134,6 +164,10 @@ function Itinerary({ trip }: ItineraryProps) {
         />
       )}
       {canEdit && <RemoveStopDialog item={removing} onClose={() => setRemoving(null)} />}
+      {canEdit && <EditStopDialog trip={trip} item={editing} onClose={() => setEditing(null)} />}
+      {reorder.isError && (
+        <FormAlert>{`Não deu para mudar a ordem. ${getErrorMessage(reorder.error)}`}</FormAlert>
+      )}
     </section>
   );
 }

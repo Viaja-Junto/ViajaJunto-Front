@@ -5,37 +5,44 @@ import FormAlert from '@/components/FormAlert';
 import SelectField from '@/components/SelectField';
 import TextField from '@/components/TextField';
 import { SPOT_CATEGORY_LABEL } from '@/constants/categories';
-import { useAddExpenseForm } from '@/pages/TripDetail/components/AddExpenseDialog/hooks/useAddExpenseForm';
+import { useExpenseForm } from '@/pages/TripDetail/components/ExpenseDialog/hooks/useExpenseForm';
 import PeoplePicker from '@/pages/TripDetail/components/PeoplePicker';
 import { spotCategorySchema } from '@/services/touristSpots/schemas';
+import type { TripExpense } from '@/services/tripExpenses/types';
 import type { Trip } from '@/services/trips/types';
-import { stayDayOptions } from '@/utils/activities';
+import { stayDayOptions, withCurrentOption } from '@/utils/activities';
 import type { TripPerson } from '@/utils/tripPeople';
 
-const CATEGORY_OPTIONS = [
-  { value: '', label: 'Sem categoria' },
-  ...spotCategorySchema.options.map((category) => ({
-    value: category,
-    label: SPOT_CATEGORY_LABEL[category],
-  })),
-];
+const CATEGORIES = spotCategorySchema.options.map((category) => ({
+  value: category,
+  label: SPOT_CATEGORY_LABEL[category],
+}));
 
-interface AddExpenseFormProps {
+interface ExpenseFormProps {
   trip: Trip;
   people: TripPerson[];
+  /** Despesa em edição; sem ela, cria uma nova. */
+  expense: TripExpense | null;
   onClose: () => void;
 }
 
-function AddExpenseForm({ trip, people, onClose }: AddExpenseFormProps) {
+function ExpenseForm({ trip, people, expense, onClose }: ExpenseFormProps) {
   const me = people.find((person) => person.isYou);
-  const { form, onSubmit, submitting, errorMessage } = useAddExpenseForm({
+  const { form, onSubmit, submitting, errorMessage } = useExpenseForm({
     tripId: trip.id,
     peopleIds: people.map((person) => person.userId),
     myId: me?.userId,
-    onAdded: onClose,
+    expense,
+    onSaved: onClose,
   });
+  // A API não apaga a categoria nem o dia de uma despesa: na edição, "sem" só aparece se já era.
+  const categoryOptions = expense?.category
+    ? CATEGORIES
+    : [{ value: '', label: 'Sem categoria' }, ...CATEGORIES];
+  const noDay = expense?.spentOn ? [] : [{ value: '', label: 'Sem dia' }];
   const { errors } = form.formState;
-  const days = stayDayOptions(trip.startDate, trip.endDate);
+  const spentOn = expense?.spentOn?.slice(0, 10) ?? '';
+  const days = withCurrentOption(stayDayOptions(trip.startDate, trip.endDate), spentOn, spentOn);
   const payerOptions = people.map((person) => ({
     value: person.userId,
     label: person.isYou ? `${person.name} (você)` : person.name,
@@ -84,7 +91,7 @@ function AddExpenseForm({ trip, people, onClose }: AddExpenseFormProps) {
               <SelectField
                 label="Dia"
                 hint="Opcional"
-                options={[{ value: '', label: 'Sem dia' }, ...days]}
+                options={[...noDay, ...days]}
                 placeholder="Sem dia"
                 value={field.value}
                 onChange={field.onChange}
@@ -100,7 +107,7 @@ function AddExpenseForm({ trip, people, onClose }: AddExpenseFormProps) {
             <SelectField
               label="Categoria"
               hint="Opcional; compara com o orçamento."
-              options={CATEGORY_OPTIONS}
+              options={categoryOptions}
               placeholder="Sem categoria"
               value={field.value}
               onChange={field.onChange}
@@ -127,29 +134,33 @@ function AddExpenseForm({ trip, people, onClose }: AddExpenseFormProps) {
           Cancelar
         </Button>
         <Button type="submit" loading={submitting}>
-          Adicionar despesa
+          {expense ? 'Salvar' : 'Adicionar despesa'}
         </Button>
       </div>
     </form>
   );
 }
 
-interface AddExpenseDialogProps extends AddExpenseFormProps {
+interface ExpenseDialogProps extends ExpenseFormProps {
   open: boolean;
 }
 
-/** "Adicionar despesa": quanto foi, quem pagou e com quem dividir (em partes iguais). */
-function AddExpenseDialog({ open, onClose, trip, people }: AddExpenseDialogProps) {
+/** "Adicionar despesa" ou "Editar despesa": quanto foi, quem pagou e com quem dividir. */
+function ExpenseDialog({ open, onClose, trip, people, expense }: ExpenseDialogProps) {
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      title="Adicionar despesa"
-      description="Registre o que alguém pagou. O valor é dividido igual entre quem você marcar."
+      title={expense ? 'Editar despesa' : 'Adicionar despesa'}
+      description={
+        expense
+          ? 'Mude o que precisar. Os saldos e o acerto de contas se refazem na hora.'
+          : 'Registre o que alguém pagou. O valor é dividido igual entre quem você marcar.'
+      }
     >
-      <AddExpenseForm trip={trip} people={people} onClose={onClose} />
+      <ExpenseForm trip={trip} people={people} expense={expense} onClose={onClose} />
     </Dialog>
   );
 }
 
-export default AddExpenseDialog;
+export default ExpenseDialog;

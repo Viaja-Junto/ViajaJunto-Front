@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { Trash2 } from 'lucide-react';
 import PlacePhoto from '@/components/PlacePhoto';
 import { STOP_CARD_CLASSES } from '@/pages/TripDetail/components/StopCard/styles';
 import { formatDateRangeInline } from '@/utils/date';
@@ -8,8 +7,8 @@ import type { ItineraryStop } from '@/utils/itinerary';
 
 interface StopCardProps {
   item: ItineraryStop;
-  /** Só para quem pode editar o roteiro. */
-  onRemove?: () => void;
+  /** Menu de ações, só para quem pode editar o roteiro. */
+  menu?: ReactNode;
   /** O que vem embaixo da parada (as atividades). */
   children?: ReactNode;
 }
@@ -21,7 +20,7 @@ function stopLabel({ position, kmFromPrevious }: ItineraryStop) {
 }
 
 /** Parada do roteiro (DS `card`): miniatura, "Parada N, X km em linha reta", nome, país e datas. */
-function StopCard({ item, onRemove, children }: StopCardProps) {
+function StopCard({ item, menu, children }: StopCardProps) {
   const { stop, destination } = item;
 
   return (
@@ -38,16 +37,7 @@ function StopCard({ item, onRemove, children }: StopCardProps) {
             <p className={`${STOP_CARD_CLASSES.meta} mt-xs`}>{stop.description}</p>
           )}
         </div>
-        {onRemove && (
-          <button
-            type="button"
-            aria-label={`Remover ${destination.name} do roteiro`}
-            onClick={onRemove}
-            className="-mt-2 -mr-2 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-on-surface-muted transition-colors duration-(--vj-duration-fast) hover:bg-surface-sunken hover:text-on-surface"
-          >
-            <Trash2 size={18} strokeWidth={1.75} aria-hidden />
-          </button>
-        )}
+        {menu}
       </div>
       {children}
     </article>

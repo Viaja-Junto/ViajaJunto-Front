@@ -1,11 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { budgetKeys } from '@/services/budgets/queries';
 import {
   createTripActivity,
   deleteTripActivity,
   listStopActivities,
   updateTripActivity,
 } from '@/services/tripActivities';
-import type { ActivityStatus, CreateTripActivityBody } from '@/services/tripActivities/types';
+import type {
+  ActivityStatus,
+  CreateTripActivityBody,
+  UpdateTripActivityBody,
+} from '@/services/tripActivities/types';
 
 const tripActivityKeys = {
   all: ['trip-activities'] as const,
@@ -21,13 +26,34 @@ function useStopActivities(tripDestinationId: string) {
   });
 }
 
-function useCreateTripActivity() {
+/** As atividades da parada e o orçamento (o planejado soma o custo das atividades). */
+function useInvalidateActivities(tripDestinationId: string) {
   const queryClient = useQueryClient();
+
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: tripActivityKeys.stop(tripDestinationId) }),
+      queryClient.invalidateQueries({ queryKey: budgetKeys.all }),
+    ]);
+}
+
+function useCreateTripActivity(tripDestinationId: string) {
+  const invalidate = useInvalidateActivities(tripDestinationId);
 
   return useMutation({
     mutationFn: (body: CreateTripActivityBody) => createTripActivity(body),
-    onSuccess: (_activity, body) =>
-      queryClient.invalidateQueries({ queryKey: tripActivityKeys.stop(body.tripDestinationId) }),
+    onSuccess: invalidate,
+  });
+}
+
+/** Muda o horário, a duração ou o custo da atividade. */
+function useUpdateTripActivity(tripDestinationId: string) {
+  const invalidate = useInvalidateActivities(tripDestinationId);
+
+  return useMutation({
+    mutationFn: ({ activityId, body }: { activityId: string; body: UpdateTripActivityBody }) =>
+      updateTripActivity(activityId, body),
+    onSuccess: invalidate,
   });
 }
 
@@ -37,23 +63,21 @@ interface UpdateStatusVariables {
 }
 
 function useUpdateActivityStatus(tripDestinationId: string) {
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidateActivities(tripDestinationId);
 
   return useMutation({
     mutationFn: ({ activityId, status }: UpdateStatusVariables) =>
       updateTripActivity(activityId, { status }),
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: tripActivityKeys.stop(tripDestinationId) }),
+    onSuccess: invalidate,
   });
 }
 
 function useDeleteTripActivity(tripDestinationId: string) {
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidateActivities(tripDestinationId);
 
   return useMutation({
     mutationFn: deleteTripActivity,
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: tripActivityKeys.stop(tripDestinationId) }),
+    onSuccess: invalidate,
   });
 }
 
@@ -63,4 +87,5 @@ export {
   useDeleteTripActivity,
   useStopActivities,
   useUpdateActivityStatus,
+  useUpdateTripActivity,
 };

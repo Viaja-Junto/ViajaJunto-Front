@@ -67,21 +67,26 @@ Regras de produto que o front impõe ou exibe. O contrato da API (rotas, payload
 
 ## Roteiro e atividades
 
-- O roteiro aparece na ordem que a API devolve; o front não reordena. Parada nova entra no fim.
+- O roteiro aparece na ordem que a API devolve. Parada nova entra no fim.
+- Dono e editor mudam a ordem pelo menu da parada ("Subir no roteiro", "Descer no roteiro"): o front manda a ordem nova de todas as paradas e a API renumera. A primeira não sobe e a última não desce.
+- "Editar parada" muda a chegada, a saída e as anotações (até 2000 caracteres). O destino não muda: para trocar a cidade, remove e adiciona outra. Campo vazio apaga o valor.
 - Cada parada mostra "Parada N" e, a partir da segunda, a distância em linha reta desde a anterior ("Parada 2, 80 km em linha reta"). Se um dos destinos não tem coordenadas, a distância não aparece.
 - Nova parada: o destino é buscado pelo nome (a partir de 2 letras, só destinos publicados). Chegada e saída são opcionais, ficam dentro das datas da viagem e a saída não pode ser antes da chegada.
 - Remover uma parada pede confirmação, porque as atividades planejadas para ela saem junto.
 - Só atividades `PENDING` recebem a tag "em aberto".
 - Cada parada lista as atividades em ordem cronológica (como a API devolve), com horário e dia, ponto turístico, duração e custo por pessoa ("Grátis" quando 0, "Sem preço" quando vazio).
 - Nova atividade: o ponto turístico tem que ser um publicado do destino da parada, e o dia sai dos dias da estadia (chegada até saída). Dia e horário vão juntos, ou os dois ficam em branco; parada sem datas não oferece dia. Duração e custo por pessoa são opcionais.
-- Atividade nova entra "em aberto" (`PENDING`). Dono e editor marcam como confirmada, voltam para "em aberto" ou removem; quem só acompanha não vê essas ações.
+- Atividade nova entra "em aberto" (`PENDING`). Dono e editor editam, marcam como confirmada, voltam para "em aberto" ou removem; quem só acompanha não vê essas ações.
+- "Editar atividade" muda dia e horário, duração e custo; o ponto turístico não muda. Campo vazio apaga o valor. Horário ou duração fora das opções (ex.: 10:15) aparece como está.
+- Criar, editar ou remover atividade atualiza o orçamento (o planejado soma os custos).
 
 ## Orçamento e despesas
 
 - "Orçamento do grupo" mostra o total, o já gasto, o planejado (atividades) e o livre, todos calculados pela API. Avisa quando o planejado passa do total e quantas atividades ainda não têm custo previsto.
 - Dono e editor definem e mudam o total do orçamento; quem só acompanha só vê.
 - Despesa: descrição (até 200 caracteres), valor maior que zero, quem pagou (alguém da viagem), dia opcional (dentro das datas da viagem) e categoria opcional. É dividida em partes iguais entre as pessoas marcadas (pelo menos uma; todas vêm marcadas, e quem está logado vem como quem pagou).
-- Dono e editor adicionam e removem despesas; quem só acompanha só vê.
+- Dono e editor adicionam, editam e removem despesas; quem só acompanha só vê.
+- Na edição de despesa, a categoria e o dia já escolhidos só trocam por outro valor: a API não apaga esses campos, então a opção "sem" não aparece.
 - "Acerto de contas" mostra o saldo de cada um (recebe, deve ou quite) e quem paga quem, com o menor número de transferências. Os valores vêm da API.
 
 ## Conta e sessão

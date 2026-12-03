@@ -239,3 +239,59 @@ describe('StopActivities: adicionar', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
+
+describe('StopActivities: editar', () => {
+  it('começa com o que já estava e apaga o que ficou em branco', async () => {
+    useApi();
+    let body: unknown = null;
+    server.use(
+      http.patch(apiUrl('/trip-activities/:id'), async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(ACTIVITIES[0]);
+      })
+    );
+    renderActivities();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ações de Lago Negro' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Editar atividade' }));
+    const dialog = screen.getByRole('dialog', { name: 'Editar atividade' });
+
+    expect(within(dialog).getByText('Lago Negro')).toBeInTheDocument();
+    expect(within(dialog).queryByRole('combobox', { name: 'Ponto turístico' })).toBeNull();
+    expect(within(dialog).getByRole('combobox', { name: 'Horário' })).toHaveTextContent('18:00');
+    expect(within(dialog).getByRole('combobox', { name: 'Duração' })).toHaveTextContent('1h30');
+    expect(within(dialog).getByRole('textbox', { name: 'Custo por pessoa' })).toHaveValue('0');
+
+    await userEvent.click(within(dialog).getByRole('combobox', { name: 'Duração' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Sem duração' }));
+    await userEvent.clear(within(dialog).getByRole('textbox', { name: 'Custo por pessoa' }));
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Custo por pessoa' }), '25,5');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(body).toEqual({
+      dateTime: new Date(2026, 11, 11, 18, 0).toISOString(),
+      durationMinutes: null,
+      expectedCost: 25.5,
+    });
+  });
+
+  it('mantém um horário fora das opções (ex.: 10:15)', async () => {
+    useApi([
+      buildTripActivity({
+        id: 'a3',
+        touristSpotId: 'lago',
+        dateTime: new Date(2026, 11, 10, 10, 15).toISOString(),
+        durationMinutes: 45,
+      }),
+    ]);
+    renderActivities();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ações de Lago Negro' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Editar atividade' }));
+    const dialog = screen.getByRole('dialog', { name: 'Editar atividade' });
+
+    expect(within(dialog).getByRole('combobox', { name: 'Horário' })).toHaveTextContent('10:15');
+    expect(within(dialog).getByRole('combobox', { name: 'Duração' })).toHaveTextContent('45 min');
+  });
+});

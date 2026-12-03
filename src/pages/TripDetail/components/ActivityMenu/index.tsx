@@ -9,13 +9,14 @@ import { cn } from '@/utils/cn';
 interface ActivityMenuProps {
   activity: TripActivity;
   name: string;
+  onEdit: () => void;
 }
 
 const ITEM_CLASSES =
   'flex h-11 w-full cursor-pointer items-center rounded-sm px-sm text-left type-body hover:bg-surface-sunken';
 
-/** Ações de uma atividade (para quem edita): confirmar, voltar para "em aberto" ou remover. */
-function ActivityMenu({ activity, name }: ActivityMenuProps) {
+/** Ações de uma atividade (para quem edita): editar, confirmar, voltar para "em aberto" ou remover. */
+function ActivityMenu({ activity, name, onEdit }: ActivityMenuProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const update = useUpdateActivityStatus(activity.tripDestinationId);
@@ -30,6 +31,11 @@ function ActivityMenu({ activity, name }: ActivityMenuProps) {
   function toggleStatus() {
     close();
     update.mutate({ activityId: activity.id, status: pending ? 'CONFIRMED' : 'PENDING' });
+  }
+
+  function handleEdit() {
+    close();
+    onEdit();
   }
 
   function handleRemove() {
@@ -57,6 +63,9 @@ function ActivityMenu({ activity, name }: ActivityMenuProps) {
         aria-label={`Ações de ${name}`}
         className="w-60"
       >
+        <button type="button" onClick={handleEdit} className={ITEM_CLASSES}>
+          Editar atividade
+        </button>
         <button type="button" onClick={toggleStatus} className={ITEM_CLASSES}>
           {pending ? 'Marcar como confirmada' : 'Voltar para em aberto'}
         </button>

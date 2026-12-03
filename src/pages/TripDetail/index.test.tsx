@@ -386,9 +386,8 @@ describe('TripDetail: remover parada', () => {
     );
     renderTrip();
 
-    await userEvent.click(
-      await screen.findByRole('button', { name: 'Remover Gramado do roteiro' })
-    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Ações de Gramado' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Remover do roteiro' }));
     const dialog = screen.getByRole('dialog', { name: 'Remover parada' });
     expect(dialog).toHaveAccessibleDescription(/Gramado sai do roteiro/);
 
@@ -406,9 +405,8 @@ describe('TripDetail: remover parada', () => {
     );
     renderTrip();
 
-    await userEvent.click(
-      await screen.findByRole('button', { name: 'Remover Gramado do roteiro' })
-    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Ações de Gramado' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Remover do roteiro' }));
     const dialog = screen.getByRole('dialog', { name: 'Remover parada' });
     await userEvent.click(within(dialog).getByRole('button', { name: 'Remover parada' }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(/não tem permissão/);

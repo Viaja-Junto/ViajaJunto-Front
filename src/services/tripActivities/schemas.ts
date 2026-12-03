@@ -26,8 +26,13 @@ const createTripActivityBodySchema = z.object({
   expectedCost: z.number().min(0).optional(),
 });
 
-/** PATCH /trip-activities/:id (aqui, só o status). */
-const updateTripActivityBodySchema = z.object({ status: activityStatusSchema });
+/** PATCH /trip-activities/:id. `null` apaga o horário, a duração ou o custo. */
+const updateTripActivityBodySchema = z.object({
+  status: activityStatusSchema.optional(),
+  dateTime: z.iso.datetime().nullable().optional(),
+  durationMinutes: z.number().int().min(1).max(10080).nullable().optional(),
+  expectedCost: z.number().min(0).nullable().optional(),
+});
 
 /** Custo digitado: "45", "45,90" ou "45.90". */
 const COST_PATTERN = /^\d{1,7}([.,]\d{1,2})?$/;

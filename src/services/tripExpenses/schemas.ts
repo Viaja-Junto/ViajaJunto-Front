@@ -60,6 +60,12 @@ const createTripExpenseBodySchema = z.object({
   participantIds: z.array(z.string()).min(1),
 });
 
+/**
+ * PATCH /trip-expenses/:id. Sem `tripId`; o resto é igual ao POST. A API ignora `null` na categoria
+ * e no dia: depois de escolhidos, só trocam por outro valor.
+ */
+const updateTripExpenseBodySchema = createTripExpenseBodySchema.omit({ tripId: true });
+
 const DESCRIPTION_MAX = 200;
 const AMOUNT_PATTERN = /^\d{1,10}([.,]\d{1,2})?$/;
 
@@ -89,4 +95,5 @@ export {
   splitTypeSchema,
   tripExpensePageSchema,
   tripExpenseSchema,
+  updateTripExpenseBodySchema,
 };

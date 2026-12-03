@@ -14,14 +14,15 @@ interface ActivityRowProps {
   activity: TripActivity;
   spot: TouristSpot;
   currency: string;
-  canEdit: boolean;
+  /** Só para quem pode editar o roteiro: abre "Editar atividade". */
+  onEdit?: () => void;
 }
 
 /**
  * Atividade (DS `act`): horário e dia, o ponto turístico, a duração, a tag "Em aberto" quando
  * ainda não foi confirmada e o custo por pessoa à direita ("Grátis" e "Sem preço" em cinza).
  */
-function ActivityRow({ activity, spot, currency, canEdit }: ActivityRowProps) {
+function ActivityRow({ activity, spot, currency, onEdit }: ActivityRowProps) {
   const meta = [
     SPOT_CATEGORY_LABEL[spot.category],
     activity.durationMinutes === null ? null : formatDuration(activity.durationMinutes),
@@ -63,7 +64,7 @@ function ActivityRow({ activity, spot, currency, canEdit }: ActivityRowProps) {
         >
           {cost}
         </span>
-        {canEdit && <ActivityMenu activity={activity} name={spot.name} />}
+        {onEdit && <ActivityMenu activity={activity} name={spot.name} onEdit={onEdit} />}
       </div>
     </div>
   );

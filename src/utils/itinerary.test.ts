@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildDestination, buildTripDestination } from '@/test/fixtures';
-import { buildItinerary, nextStopOrder } from '@/utils/itinerary';
+import { buildItinerary, moveStop, nextStopOrder } from '@/utils/itinerary';
 
 const PORTO_ALEGRE = buildDestination({
   id: 'poa',
@@ -70,5 +70,19 @@ describe('nextStopOrder', () => {
     expect(
       nextStopOrder([buildTripDestination({ order: null }), buildTripDestination({ order: null })])
     ).toBe(2);
+  });
+});
+
+describe('moveStop', () => {
+  const stops = ['a', 'b', 'c'].map((id) => buildTripDestination({ id }));
+
+  it('troca a parada com a vizinha de cima ou de baixo', () => {
+    expect(moveStop(stops, 1, -1)).toEqual(['b', 'a', 'c']);
+    expect(moveStop(stops, 1, 1)).toEqual(['a', 'c', 'b']);
+  });
+
+  it('mantém a ordem quando não há vizinha', () => {
+    expect(moveStop(stops, 0, -1)).toEqual(['a', 'b', 'c']);
+    expect(moveStop(stops, 2, 1)).toEqual(['a', 'b', 'c']);
   });
 });

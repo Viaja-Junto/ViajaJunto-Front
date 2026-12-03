@@ -16,6 +16,7 @@ import { SPOT_CATEGORY_LABEL } from '@/constants/categories';
 import type { SpotCategory } from '@/services/touristSpots/types';
 import { useDeleteTripExpense } from '@/services/tripExpenses/queries';
 import type { TripExpense } from '@/services/tripExpenses/types';
+import { cn } from '@/utils/cn';
 import { formatMoney } from '@/utils/money';
 
 const CATEGORY_ICONS: Record<SpotCategory, LucideIcon> = {
@@ -29,12 +30,16 @@ const CATEGORY_ICONS: Record<SpotCategory, LucideIcon> = {
   OTHER: Receipt,
 };
 
+const ITEM_CLASSES =
+  'flex h-11 w-full cursor-pointer items-center rounded-sm px-sm text-left type-body hover:bg-surface-sunken';
+
 interface ExpenseRowProps {
   expense: TripExpense;
   currency: string;
   /** Nome de cada pessoa da viagem, por id. */
   names: Map<string, string>;
-  canEdit: boolean;
+  /** Só para quem pode editar: abre "Editar despesa". */
+  onEdit?: () => void;
 }
 
 /** "Dividido entre 3 pessoas", "Só para Ana" ou "Valores diferentes por pessoa". */
@@ -51,7 +56,7 @@ function splitLabel(expense: TripExpense, names: Map<string, string>) {
 }
 
 /** Despesa (DS `row`): categoria, descrição, quem pagou e como dividiu, e o valor à direita. */
-function ExpenseRow({ expense, currency, names, canEdit }: ExpenseRowProps) {
+function ExpenseRow({ expense, currency, names, onEdit }: ExpenseRowProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const remove = useDeleteTripExpense();
@@ -76,7 +81,7 @@ function ExpenseRow({ expense, currency, names, canEdit }: ExpenseRowProps) {
         </p>
       </div>
       <span className="shrink-0 type-number">{formatMoney(expense.amount, currency)}</span>
-      {canEdit && (
+      {onEdit && (
         <>
           <Button
             ref={triggerRef}
@@ -99,9 +104,20 @@ function ExpenseRow({ expense, currency, names, canEdit }: ExpenseRowProps) {
               type="button"
               onClick={() => {
                 setOpen(false);
+                onEdit();
+              }}
+              className={ITEM_CLASSES}
+            >
+              Editar despesa
+            </button>
+            <div aria-hidden className="mx-sm my-xs h-px bg-outline" />
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
                 remove.mutate(expense.id);
               }}
-              className="flex h-11 w-full cursor-pointer items-center rounded-sm px-sm text-left text-error type-body hover:bg-surface-sunken"
+              className={cn(ITEM_CLASSES, 'text-error')}
             >
               Remover despesa
             </button>

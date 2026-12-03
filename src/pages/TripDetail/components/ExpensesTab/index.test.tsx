@@ -203,3 +203,60 @@ describe('ExpensesTab', () => {
     expect(await screen.findByText('Hotel')).toBeInTheDocument();
   });
 });
+
+describe('ExpensesTab: editar', () => {
+  it('começa com a despesa e manda tudo de volta, sem o tripId', async () => {
+    useApi();
+    let body: unknown = null;
+    server.use(
+      http.patch(apiUrl('/trip-expenses/:id'), async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(HOTEL);
+      })
+    );
+    renderTab();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ações de Hotel' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Editar despesa' }));
+    const dialog = screen.getByRole('dialog', { name: 'Editar despesa' });
+    const amount = within(dialog).getByRole('textbox', { name: 'Valor' });
+
+    expect(within(dialog).getByRole('textbox', { name: 'Descrição' })).toHaveValue('Hotel');
+    expect(amount).toHaveValue('1200');
+    expect(within(dialog).getByRole('combobox', { name: 'Categoria' })).toHaveTextContent('Outros');
+
+    // A categoria já escolhida não volta para "sem": a API não apaga.
+    await userEvent.click(within(dialog).getByRole('combobox', { name: 'Categoria' }));
+    expect(screen.queryByRole('option', { name: 'Sem categoria' })).not.toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+
+    await userEvent.clear(amount);
+    await userEvent.type(amount, '1300');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(body).toEqual({
+      payerId: 'dono',
+      amount: 1300,
+      description: 'Hotel',
+      category: 'OTHER',
+      splitType: 'EQUAL',
+      participantIds: ['dono', 'ana'],
+    });
+  });
+
+  it('mostra o erro ao salvar', async () => {
+    useApi();
+    server.use(
+      http.patch(apiUrl('/trip-expenses/:id'), () => new HttpResponse(null, { status: 422 }))
+    );
+    renderTab();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Ações de Hotel' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Editar despesa' }));
+    const dialog = screen.getByRole('dialog', { name: 'Editar despesa' });
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(/Confira e tente de novo/);
+  });
+});

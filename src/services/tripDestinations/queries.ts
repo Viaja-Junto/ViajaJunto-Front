@@ -3,8 +3,13 @@ import {
   createTripDestination,
   deleteTripDestination,
   listTripDestinations,
+  reorderTripDestinations,
+  updateTripDestination,
 } from '@/services/tripDestinations';
-import type { CreateTripDestinationBody } from '@/services/tripDestinations/types';
+import type {
+  CreateTripDestinationBody,
+  UpdateTripDestinationBody,
+} from '@/services/tripDestinations/types';
 
 /** O máximo por página da API. Um roteiro de viagem não chega perto disso. */
 const ITINERARY_LIMIT = 100;
@@ -47,6 +52,26 @@ function useCreateTripDestination() {
   });
 }
 
+function useUpdateTripDestination() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ stopId, body }: { stopId: string; body: UpdateTripDestinationBody }) =>
+      updateTripDestination(stopId, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: tripDestinationKeys.all }),
+  });
+}
+
+/** Sobe ou desce uma parada: manda a ordem nova de todas. */
+function useReorderTripDestinations(tripId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (stopIds: string[]) => reorderTripDestinations(tripId, stopIds),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: tripDestinationKeys.all }),
+  });
+}
+
 function useDeleteTripDestination() {
   const queryClient = useQueryClient();
 
@@ -62,5 +87,7 @@ export {
   useCreateTripDestination,
   useDeleteTripDestination,
   useMyTripDestinations,
+  useReorderTripDestinations,
   useTripDestinations,
+  useUpdateTripDestination,
 };
