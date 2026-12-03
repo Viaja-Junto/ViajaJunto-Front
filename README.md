@@ -13,7 +13,7 @@ Os padrões de código, arquitetura, commits e PRs estão em [`CLAUDE.md`](CLAUD
 
 ## Pré-requisitos
 
-- **Node.js >= 22.13.0** (obrigatório). Versões anteriores, incluindo `22.11.0` e `22.12.0`, não são compatíveis com o Vite 8.
+- **Node.js 22.23.2** (obrigatório, mesma versão do back). Com o 22.13 o Vitest 5 não consegue iniciar os testes, e antes do 22.13 o Vite 8 não roda.
 - npm
 
 A versão exigida está definida em `.nvmrc`. Se você usa [nvm](https://github.com/nvm-sh/nvm), rode `nvm use` dentro desta pasta.
