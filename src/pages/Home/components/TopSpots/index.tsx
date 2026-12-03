@@ -1,8 +1,11 @@
+import { useState } from 'react';
+import * as m from 'motion/react-m';
+import { fadeRise, staggerList } from '@/animations/presets';
 import EmptyState from '@/components/EmptyState';
 import ErrorState from '@/components/ErrorState';
-import Skeleton from '@/components/Skeleton';
 import SectionHeader from '@/pages/Home/components/SectionHeader';
 import SpotCard from '@/pages/Home/components/SpotCard';
+import SpotCardSkeleton from '@/pages/Home/components/SpotCardSkeleton';
 import { TOP_SPOTS_LIMIT } from '@/pages/Home/constants';
 import { useTopTouristSpots } from '@/services/touristSpots/queries';
 
@@ -12,22 +15,16 @@ function TopSpots() {
   const { data, isPending, isError, isFetching, error, refetch } = useTopTouristSpots({
     limit: TOP_SPOTS_LIMIT,
   });
+  // Só anima a entrada se a lista passou pelo carregamento; vinda do cache, aparece direto.
+  const [animateEntrance] = useState(isPending);
 
   function renderContent() {
     if (isPending) {
       return (
         <ul className={LIST_CLASSES} aria-busy="true" aria-label="Carregando pontos turísticos">
           {Array.from({ length: TOP_SPOTS_LIMIT }, (_, index) => (
-            <li
-              key={index}
-              className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-4 rounded-lg bg-surface-raised p-4"
-            >
-              <Skeleton className="size-22 rounded-md" />
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-4 w-2/3 rounded-full" />
-                <Skeleton className="h-3 w-1/2 rounded-full" />
-                <Skeleton className="h-3 w-1/3 rounded-full" />
-              </div>
+            <li key={index}>
+              <SpotCardSkeleton />
             </li>
           ))}
         </ul>
@@ -45,13 +42,18 @@ function TopSpots() {
     }
 
     return (
-      <ul className={LIST_CLASSES}>
+      <m.ul
+        className={LIST_CLASSES}
+        variants={staggerList}
+        initial={animateEntrance ? 'hidden' : false}
+        animate="visible"
+      >
         {data.map((spot) => (
-          <li key={spot.id}>
+          <m.li key={spot.id} variants={fadeRise}>
             <SpotCard spot={spot} />
-          </li>
+          </m.li>
         ))}
-      </ul>
+      </m.ul>
     );
   }
 

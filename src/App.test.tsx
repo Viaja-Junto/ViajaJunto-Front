@@ -3,13 +3,18 @@ import { render, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
+import MotionProvider from '@/animations/MotionProvider';
 import App from '@/App';
 import { routes } from '@/router';
 
 function renderWithQueryClient(ui: ReactElement) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
-  return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>);
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <MotionProvider>{ui}</MotionProvider>
+    </QueryClientProvider>
+  );
 }
 
 function renderRoute(path: string) {

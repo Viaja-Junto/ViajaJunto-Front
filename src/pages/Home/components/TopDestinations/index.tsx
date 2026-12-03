@@ -1,7 +1,10 @@
+import { useState } from 'react';
+import * as m from 'motion/react-m';
+import { fadeRise, staggerList } from '@/animations/presets';
 import EmptyState from '@/components/EmptyState';
 import ErrorState from '@/components/ErrorState';
-import Skeleton from '@/components/Skeleton';
 import DestinationCard from '@/pages/Home/components/DestinationCard';
+import DestinationCardSkeleton from '@/pages/Home/components/DestinationCardSkeleton';
 import SectionHeader from '@/pages/Home/components/SectionHeader';
 import { TOP_DESTINATIONS_LIMIT } from '@/pages/Home/constants';
 import { useTopDestinations } from '@/services/destinations/queries';
@@ -15,6 +18,8 @@ function TopDestinations() {
   const { data, isPending, isError, isFetching, error, refetch } = useTopDestinations({
     limit: TOP_DESTINATIONS_LIMIT,
   });
+  // Só anima a entrada se a lista passou pelo carregamento; vinda do cache, aparece direto.
+  const [animateEntrance] = useState(isPending);
 
   function renderContent() {
     if (isPending) {
@@ -22,9 +27,7 @@ function TopDestinations() {
         <ul className={LIST_CLASSES} aria-busy="true" aria-label="Carregando destinos">
           {Array.from({ length: TOP_DESTINATIONS_LIMIT }, (_, index) => (
             <li key={index} className={ITEM_CLASSES}>
-              <Skeleton className="aspect-[4/3] rounded-lg" />
-              <Skeleton className="mt-3 h-4 w-2/3 rounded-full" />
-              <Skeleton className="mt-2 h-3 w-1/3 rounded-full" />
+              <DestinationCardSkeleton />
             </li>
           ))}
         </ul>
@@ -42,13 +45,18 @@ function TopDestinations() {
     }
 
     return (
-      <ul className={LIST_CLASSES}>
+      <m.ul
+        className={LIST_CLASSES}
+        variants={staggerList}
+        initial={animateEntrance ? 'hidden' : false}
+        animate="visible"
+      >
         {data.map((destination) => (
-          <li key={destination.id} className={ITEM_CLASSES}>
+          <m.li key={destination.id} className={ITEM_CLASSES} variants={fadeRise}>
             <DestinationCard destination={destination} />
-          </li>
+          </m.li>
         ))}
-      </ul>
+      </m.ul>
     );
   }
 

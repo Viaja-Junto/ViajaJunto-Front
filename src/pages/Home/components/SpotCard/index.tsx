@@ -1,7 +1,9 @@
 import PlacePhoto from '@/components/PlacePhoto';
 import Rating from '@/components/Rating';
 import { SPOT_CATEGORY_LABEL } from '@/constants/categories';
+import { SPOT_CARD_CLASSES } from '@/pages/Home/components/SpotCard/styles';
 import type { TouristSpot } from '@/services/touristSpots/types';
+import { cn } from '@/utils/cn';
 import { joinMeta } from '@/utils/format';
 
 interface SpotCardProps {
@@ -12,9 +14,14 @@ function SpotCard({ spot }: SpotCardProps) {
   const { name, category, city, state, photoUrl, averageRating, reviewCount } = spot;
 
   return (
-    <article className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-4 rounded-lg bg-surface-raised p-4 shadow-card transition-shadow duration-(--vj-duration) ease-vj hover:shadow-hover">
-      <PlacePhoto src={photoUrl} alt={`Foto de ${name}`} className="size-22 rounded-md" />
-      <div className="flex min-w-0 flex-col gap-1">
+    <article
+      className={cn(
+        SPOT_CARD_CLASSES.root,
+        'transition-shadow duration-(--vj-duration) ease-vj hover:shadow-hover'
+      )}
+    >
+      <PlacePhoto src={photoUrl} alt={`Foto de ${name}`} className={SPOT_CARD_CLASSES.photo} />
+      <div className={SPOT_CARD_CLASSES.content}>
         <h3 className="m-0 truncate type-title">{name}</h3>
         <p className="m-0 truncate text-on-surface-muted type-body-sm">
           {joinMeta(SPOT_CATEGORY_LABEL[category], city, state)}

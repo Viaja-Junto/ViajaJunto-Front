@@ -62,3 +62,17 @@
   font: var(--vj-number);
   font-variant-numeric: tabular-nums;
 }
+
+/* Skeleton: uma faixa clara atravessa o bloco, como luz passando. Some com prefers-reduced-motion. */
+@theme {
+  --animate-shimmer: shimmer 1.6s var(--vj-ease) infinite;
+
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+}

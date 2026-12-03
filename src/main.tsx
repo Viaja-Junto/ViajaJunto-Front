@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';
+import MotionProvider from '@/animations/MotionProvider';
 import App from '@/App';
 import { queryClient } from '@/services/queryClient';
 import '@/index.css';
@@ -14,7 +15,9 @@ if (!rootElement) {
 createRoot(rootElement).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <App />
+      <MotionProvider>
+        <App />
+      </MotionProvider>
     </QueryClientProvider>
   </StrictMode>
 );

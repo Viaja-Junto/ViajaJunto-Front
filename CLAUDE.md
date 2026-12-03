@@ -19,13 +19,13 @@ Em todo pedido, e obrigatoriamente no `/commit` e no `/pr`, verifique se a mudan
 
 ## Stack
 
-React 19, Vite 8 e TypeScript (strict). Tailwind v4 com o tema do DS, React Query (`@tanstack/react-query`), oxlint, Prettier, Husky e lint-staged.
+React 19, Vite 8 e TypeScript (strict). Tailwind v4 com o tema do DS, React Query (`@tanstack/react-query`), Motion (`motion`) para animações, oxlint, Prettier, Husky e lint-staged.
 
 ## Estrutura
 
 ```
 src/
-  animations/            animações (futuro)
+  animations/            presets.ts (movimento do DS) e MotionProvider
   assets/
   components/<Nome>/     componentes gerais do app
     index.tsx
@@ -65,10 +65,22 @@ docs/REGRAS_DE_NEGOCIO.md
 - **Tokens do DS**: `src/styles/tokens.css` e `src/styles/theme.css` são cópias de `../viajajunto-design/tokens/`. Não edite. Quando o DS mudar, copie de novo.
 - **Ícones**: `lucide-react`, `strokeWidth={1.75}`, 18–20px, com `aria-hidden` quando houver texto ao lado. Botão só com ícone exige `aria-label`.
 - **Loading é obrigatório**: todo componente que consome API (ou qualquer coisa assíncrona) trata o carregamento. Não existe tela ou botão que "congela" sem feedback.
-  - **Leitura (query)**: `Skeleton` com a forma final do conteúdo enquanto `isPending`. Nada de spinner de página inteira nem tela em branco.
+  - **Leitura (query)**: skeleton com a forma final do conteúdo enquanto `isPending`. Nada de spinner de página inteira nem tela em branco.
+  - **Skeleton fiel**: a troca do skeleton pelo conteúdo não pode mexer no layout.
+    - Cada cartão com dados tem um `<Nome>Skeleton` que importa as mesmas classes de layout do cartão (`<Nome>/styles.ts`).
+    - Cada texto vira `<SkeletonText typography="type-*">` com a mesma tipografia do texto real, que dá a altura de linha exata.
+    - Blocos (foto, miniatura) usam `<Skeleton>` com o mesmo tamanho e raio.
+    - Ao mudar o cartão, mude o skeleton junto. O teste do skeleton compara as classes com as do cartão.
   - **Ação (mutation, envio de formulário, "Tentar de novo")**: `<Button loading={isPending}>`, que mostra o spinner, bloqueia novos cliques e marca `aria-busy`.
   - **Vazio**: `EmptyState`, com frase útil e a ação principal quando houver.
   - **Erro**: `ErrorState`, que traduz o `ApiError` e oferece "Tentar de novo" com `retrying={isFetching}`.
+- **Animações** (Motion: `import * as m from 'motion/react-m'` e use `m.div`, `m.ul`…, nunca `motion.*`, que traz a biblioteca inteira; o `MotionProvider` já está no app):
+  - Use os presets de `@/animations/presets`, nunca durações e curvas soltas: `fadeRise` (aparece subindo 8px), `staggerList` (40ms entre itens), `EASE` e `DURATION*` (espelham `--vj-ease` e `--vj-duration*`).
+  - **Onde**: entrada de listas que acabaram de carregar (só se passaram pelo skeleton; vindas do cache, aparecem direto), fade das fotos ao carregar (o `PlacePhoto` já faz), reveal único do título da página e transições de estado (abrir diálogo, toast, trocar aba).
+  - **Como**: curto (140–240ms) e com pouco deslocamento. Movimento serve para orientar, não para enfeitar.
+  - **Não faça**: mola que quica, parallax, scroll-jacking, entrada em cada elemento da tela, contadores girando, brilho ou degradê animado decorativo. É o que dá cara de IA.
+  - `prefers-reduced-motion` é respeitado pelo `MotionProvider` (`reducedMotion="user"`). Em CSS, use `motion-reduce:`.
+  - Este padrão substitui a linha do `DESIGN.md` que dizia que "a única animação de entrada é a linha da jornada". Ela foi escrita quando só existia o protótipo de uma tela.
 - **Idioma**: código (nomes de variáveis, funções, arquivos) em inglês. Texto da interface em português do Brasil.
 - **Nomes**: pastas de componente e página em `PascalCase`, hooks `useAlgo.ts`, demais arquivos em `camelCase.ts`.
 
