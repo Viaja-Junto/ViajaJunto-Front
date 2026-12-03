@@ -56,6 +56,7 @@ const routes: RouteObject[] = [
               { path: ROUTES.moderation, ...lazyPage(() => import('@/pages/Moderation')) },
               { path: ROUTES.profile, ...lazyPage(() => import('@/pages/Profile')) },
               { path: ROUTES.favorites, ...lazyPage(() => import('@/pages/Favorites')) },
+              { path: ROUTES.notifications, ...lazyPage(() => import('@/pages/Notifications')) },
               { path: ROUTES.joinTrip, ...lazyPage(() => import('@/pages/JoinTrip')) },
               { path: ROUTES.trip, ...lazyPage(() => import('@/pages/TripDetail')) },
             ],

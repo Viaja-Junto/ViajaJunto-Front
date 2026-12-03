@@ -1,3 +1,4 @@
+import { ROUTES, tripPath } from '@/constants/routes';
 import type { AppNotification } from '@/services/notifications/types';
 import { formatMoney } from '@/utils/money';
 
@@ -108,4 +109,16 @@ function formatRelativeTime(iso: string, now = new Date()) {
   return DATE.format(new Date(iso)).replaceAll('.', '').replaceAll(' de ', ' ');
 }
 
-export { formatRelativeTime, notificationMessage };
+/**
+ * Para onde a notificação leva: a viagem, ou "Minhas sugestões" nas de moderação. `null` quando
+ * não há para onde ir.
+ */
+function notificationTarget({ tripId, type }: AppNotification) {
+  if (tripId) {
+    return tripPath(tripId);
+  }
+
+  return type.startsWith('SUBMISSION_') ? ROUTES.mySubmissions : null;
+}
+
+export { formatRelativeTime, notificationMessage, notificationTarget };

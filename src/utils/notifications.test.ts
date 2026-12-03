@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AppNotification } from '@/services/notifications/types';
-import { formatRelativeTime, notificationMessage } from '@/utils/notifications';
+import { formatRelativeTime, notificationMessage, notificationTarget } from '@/utils/notifications';
 
 function build(type: string, payload: AppNotification['payload'] = {}): AppNotification {
   return {
@@ -71,5 +71,15 @@ describe('formatRelativeTime', () => {
     expect(formatRelativeTime('2026-12-03T10:00:00.000Z', now)).toBe('há 2 horas');
     expect(formatRelativeTime('2026-12-02T10:00:00.000Z', now)).toBe('ontem');
     expect(formatRelativeTime('2026-11-01T12:00:00.000Z', now)).toBe('1 nov');
+  });
+});
+
+describe('notificationTarget', () => {
+  it('leva para a viagem, ou para "Minhas sugestões" nas de moderação', () => {
+    expect(notificationTarget(build('MEMBER_JOINED'))).toBe('/viagens/trip-1');
+    expect(notificationTarget({ ...build('SUBMISSION_APPROVED'), tripId: null })).toBe(
+      '/minhas-sugestoes'
+    );
+    expect(notificationTarget({ ...build('OUTRO'), tripId: null })).toBeNull();
   });
 });

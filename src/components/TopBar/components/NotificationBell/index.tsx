@@ -1,21 +1,20 @@
 import { useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { Bell } from 'lucide-react';
 import * as m from 'motion/react-m';
 import { fadeRise, staggerList } from '@/animations/presets';
 import Button from '@/components/Button';
 import Popover from '@/components/Popover';
 import SkeletonText from '@/components/SkeletonText';
-import { tripPath } from '@/constants/routes';
+import NotificationItem from '@/components/NotificationItem';
+import { ROUTES } from '@/constants/routes';
+import { useOpenNotification } from '@/hooks/useOpenNotification';
 import {
   useMarkAllNotificationsRead,
-  useMarkNotificationRead,
   useNotifications,
   useUnreadCount,
 } from '@/services/notifications/queries';
 import type { AppNotification } from '@/services/notifications/types';
-import { cn } from '@/utils/cn';
-import { formatRelativeTime, notificationMessage } from '@/utils/notifications';
 
 /** Acima disso, o número do sino vira "9+". */
 const BADGE_MAX = 9;
@@ -63,28 +62,7 @@ function NotificationList({ onOpen }: NotificationListProps) {
     >
       {data.map((notification) => (
         <m.li key={notification.id} variants={fadeRise}>
-          <button
-            type="button"
-            aria-label={`${notificationMessage(notification)} ${formatRelativeTime(notification.createdAt)}${notification.read ? '' : ', não lida'}`}
-            onClick={() => onOpen(notification)}
-            className="flex w-full cursor-pointer items-start gap-sm rounded-sm px-sm py-2.5 text-left hover:bg-surface-sunken"
-          >
-            <span
-              aria-hidden
-              className={cn(
-                'mt-1.5 size-2 shrink-0 rounded-full',
-                notification.read ? 'bg-transparent' : 'bg-secondary'
-              )}
-            />
-            <span className="flex min-w-0 flex-col gap-0.5">
-              <span className={cn('type-body-sm', !notification.read && 'font-semibold')}>
-                {notificationMessage(notification)}
-              </span>
-              <span className="text-on-surface-muted type-label-sm">
-                {formatRelativeTime(notification.createdAt)}
-              </span>
-            </span>
-          </button>
+          <NotificationItem notification={notification} onOpen={onOpen} />
         </m.li>
       ))}
     </m.ul>
@@ -95,22 +73,14 @@ function NotificationList({ onOpen }: NotificationListProps) {
 function NotificationBell() {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const navigate = useNavigate();
+  const openTarget = useOpenNotification();
   const unread = useUnreadCount().data ?? 0;
-  const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
   const badge = unread > BADGE_MAX ? `${BADGE_MAX}+` : String(unread);
 
   function openNotification(notification: AppNotification) {
     setOpen(false);
-
-    if (!notification.read) {
-      markRead.mutate(notification.id);
-    }
-
-    if (notification.tripId) {
-      void navigate(tripPath(notification.tripId));
-    }
+    openTarget(notification);
   }
 
   return (
@@ -154,6 +124,13 @@ function NotificationBell() {
           )}
         </div>
         <NotificationList onOpen={openNotification} />
+        <Link
+          to={ROUTES.notifications}
+          onClick={() => setOpen(false)}
+          className="flex h-11 items-center justify-center rounded-sm border-t border-outline text-on-surface type-label hover:bg-surface-sunken"
+        >
+          Ver todas
+        </Link>
       </Popover>
     </>
   );

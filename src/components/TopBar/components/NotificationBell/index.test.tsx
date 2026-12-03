@@ -26,6 +26,7 @@ function renderBell() {
     <Routes>
       <Route path="/" element={<NotificationBell />} />
       <Route path="/viagens/:tripId" element={<p>Página da viagem</p>} />
+      <Route path="/notificacoes" element={<p>Todas as notificações</p>} />
     </Routes>
   );
 }
@@ -80,5 +81,16 @@ describe('NotificationBell', () => {
     expect(
       await screen.findByText('Não foi possível carregar as notificações.')
     ).toBeInTheDocument();
+  });
+});
+
+describe('NotificationBell: ver todas', () => {
+  it('leva para a tela de notificações', async () => {
+    server.use(http.get(apiUrl('/notifications'), () => HttpResponse.json(buildPage([NOTE]))));
+    renderBell();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Notificações' }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Ver todas' }));
+    expect(await screen.findByText('Todas as notificações')).toBeInTheDocument();
   });
 });

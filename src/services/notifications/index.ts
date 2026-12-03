@@ -6,13 +6,16 @@ import {
   unreadCountSchema,
 } from '@/services/notifications/schemas';
 
-/** Quantas notificações o painel do sino mostra (as mais recentes). */
-const NOTIFICATIONS_LIMIT = 20;
+interface NotificationsQuery {
+  page: number;
+  limit: number;
+}
 
-function listNotifications(signal?: AbortSignal) {
+/** Notificações de quem está logado: as não lidas primeiro, e as mais novas antes. */
+function listNotifications(query: NotificationsQuery, signal?: AbortSignal) {
   return api.get('/notifications', {
     schema: notificationPageSchema,
-    params: { limit: NOTIFICATIONS_LIMIT },
+    params: { ...query },
     signal,
   });
 }

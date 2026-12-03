@@ -6,6 +6,7 @@ const ROUTES = {
   destination: '/destinos/:destinationId',
   spot: '/pontos/:spotId',
   favorites: '/favoritos',
+  notifications: '/notificacoes',
   profile: '/perfil',
   search: '/buscar',
   suggest: '/sugerir',
