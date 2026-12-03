@@ -37,13 +37,21 @@ interface UseReviewFormOptions {
 /** "Avaliar" ou "Editar avaliação": nota de 1 a 5 e comentário opcional. */
 function useReviewForm({ target, placeId, review, onSaved }: UseReviewFormOptions) {
   const form = useZodForm(reviewFormSchema, {
-    defaultValues: { rating: review?.rating ?? 0, comment: review?.comment ?? '' },
+    defaultValues: {
+      rating: review?.rating ?? 0,
+      comment: review?.comment ?? '',
+      visitedAt: review?.visitedAt ?? '',
+    },
   });
   const save = useSaveReview(target, placeId);
 
-  const onSubmit = form.handleSubmit(({ rating, comment }) => {
+  const onSubmit = form.handleSubmit(({ rating, comment, visitedAt }) => {
     // Na edição, o comentário vazio é mandado para apagar o que havia; na criação, é omitido.
-    const body = { rating, comment: comment || (review ? '' : undefined) };
+    const body = {
+      rating,
+      comment: comment || (review ? '' : undefined),
+      visitedAt: visitedAt || undefined,
+    };
     save.mutate(
       { reviewId: review?.id ?? null, body },
       {

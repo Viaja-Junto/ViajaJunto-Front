@@ -10,7 +10,7 @@ import {
   updateDestinationReview,
   updateSpotReview,
 } from '@/services/reviews';
-import type { ReviewBody, ReviewTarget } from '@/services/reviews/types';
+import type { ReviewTarget, SpotReviewBody } from '@/services/reviews/types';
 import { touristSpotKeys } from '@/services/touristSpots/queries';
 
 const reviewKeys = {
@@ -26,6 +26,8 @@ interface OwnReview {
   id: string;
   rating: number;
   comment: string | null;
+  /** Dia da visita (só no ponto turístico). */
+  visitedAt: string | null;
 }
 
 /** A avaliação de quem está logado num ponto. `null` se ainda não avaliou. */
@@ -43,8 +45,10 @@ function useOwnDestinationReview(destinationId: string, userId: string | undefin
   return useQuery({
     queryKey: reviewKeys.destination(destinationId),
     queryFn: ({ signal }) => listDestinationReviews(destinationId, signal),
-    select: (page): OwnReview | null =>
-      page.data.find((review) => review.userId === userId) ?? null,
+    select: (page): OwnReview | null => {
+      const review = page.data.find((item) => item.userId === userId);
+      return review ? { ...review, visitedAt: null } : null;
+    },
     enabled: userId !== undefined,
   });
 }
@@ -64,7 +68,7 @@ function useInvalidateReviews() {
 interface SaveReviewInput {
   /** Avaliação que já existe: edita. Sem ela, cria. */
   reviewId: string | null;
-  body: ReviewBody;
+  body: SpotReviewBody;
 }
 
 /** Cria ou edita a avaliação de quem está logado num ponto ou destino. */
@@ -72,16 +76,18 @@ function useSaveReview(target: ReviewTarget, placeId: string) {
   const invalidate = useInvalidateReviews();
 
   return useMutation({
-    mutationFn: async ({ reviewId, body }: SaveReviewInput): Promise<OwnReview> => {
+    mutationFn: async ({ reviewId, body }: SaveReviewInput): Promise<unknown> => {
       if (target === 'spot') {
         return reviewId
           ? updateSpotReview(reviewId, body)
           : createSpotReview({ ...body, touristSpotId: placeId });
       }
 
+      // Destino não tem dia da visita.
+      const { visitedAt: _visitedAt, ...destinationBody } = body;
       return reviewId
-        ? updateDestinationReview(reviewId, body)
-        : createDestinationReview({ ...body, destinationId: placeId });
+        ? updateDestinationReview(reviewId, destinationBody)
+        : createDestinationReview({ ...destinationBody, destinationId: placeId });
     },
     onSuccess: invalidate,
   });

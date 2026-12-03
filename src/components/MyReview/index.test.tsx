@@ -1,15 +1,16 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw/http';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import MyReview from '@/components/MyReview';
+import type { SpotReview } from '@/services/reviews/types';
 import { buildCurrentUser, buildPage } from '@/test/fixtures';
 import { renderWithProviders } from '@/test/render';
 import { apiUrl, server } from '@/test/server';
 import { startSession } from '@/test/session';
 
 const ME = buildCurrentUser();
-const SPOT_REVIEW = {
+const SPOT_REVIEW: SpotReview = {
   id: 'r1',
   userId: ME.id,
   touristSpotId: 'lago',
@@ -47,6 +48,14 @@ function renderDestination() {
   );
 }
 
+beforeEach(() => {
+  vi.useFakeTimers({ now: new Date(2026, 11, 3), toFake: ['Date'] });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('MyReview', () => {
   it('sem login, leva para entrar e voltar ao lugar', () => {
     renderSpot();
@@ -59,7 +68,7 @@ describe('MyReview', () => {
 
   it('avalia um ponto: exige a nota e manda nota e comentário', async () => {
     signIn();
-    let saved: typeof SPOT_REVIEW | null = null;
+    let saved: SpotReview | null = null;
     let body: unknown = null;
     server.use(
       http.get(apiUrl('/reviews'), () => HttpResponse.json(buildPage(saved ? [saved] : []))),
@@ -224,5 +233,61 @@ describe('MyReview', () => {
     renderDestination();
 
     expect(await screen.findByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
+  });
+});
+
+describe('MyReview: dia da visita', () => {
+  it('no ponto, manda o dia escolhido e mostra na avaliação', async () => {
+    signIn();
+    let saved: SpotReview | null = null;
+    let body: unknown = null;
+    server.use(
+      http.get(apiUrl('/reviews'), () => HttpResponse.json(buildPage(saved ? [saved] : []))),
+      http.post(apiUrl('/reviews'), async ({ request }) => {
+        body = await request.json();
+        saved = { ...SPOT_REVIEW, visitedAt: '2026-11-20' };
+        return HttpResponse.json(saved, { status: 201 });
+      })
+    );
+    renderSpot();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Avaliar' }));
+    const dialog = screen.getByRole('dialog', { name: 'Avaliar' });
+    await userEvent.click(within(dialog).getByRole('radio', { name: '5 estrelas' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: /^Quando você foi/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Mês anterior' }));
+    await userEvent.click(screen.getByRole('button', { name: /, 20 de novembro/ }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Publicar avaliação' }));
+
+    await waitFor(() =>
+      expect(body).toEqual({ touristSpotId: 'lago', rating: 5, visitedAt: '2026-11-20' })
+    );
+    expect(await screen.findByText('Visitou em 20 nov 2026')).toBeInTheDocument();
+  });
+
+  it('na edição, o dia já escolhido não pode ser apagado', async () => {
+    signIn();
+    server.use(
+      http.get(apiUrl('/reviews'), () =>
+        HttpResponse.json(buildPage([{ ...SPOT_REVIEW, visitedAt: '2026-11-20' }]))
+      )
+    );
+    renderSpot();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }));
+    const dialog = screen.getByRole('dialog', { name: 'Editar avaliação' });
+    await userEvent.click(within(dialog).getByRole('button', { name: /^Quando você foi/ }));
+    expect(screen.queryByRole('button', { name: 'Limpar data' })).not.toBeInTheDocument();
+  });
+
+  it('no destino, não pergunta o dia', async () => {
+    signIn();
+    server.use(http.get(apiUrl('/destination-reviews'), () => HttpResponse.json(buildPage([]))));
+    renderDestination();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Avaliar' }));
+    expect(
+      within(screen.getByRole('dialog')).queryByRole('button', { name: /^Quando você foi/ })
+    ).not.toBeInTheDocument();
   });
 });

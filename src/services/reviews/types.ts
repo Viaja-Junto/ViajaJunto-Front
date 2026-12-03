@@ -5,12 +5,14 @@ import type {
   destinationReviewSchema,
   reviewBodySchema,
   reviewFormSchema,
+  spotReviewBodySchema,
   spotReviewSchema,
 } from '@/services/reviews/schemas';
 
 type SpotReview = z.infer<typeof spotReviewSchema>;
 type DestinationReview = z.infer<typeof destinationReviewSchema>;
 type ReviewBody = z.infer<typeof reviewBodySchema>;
+type SpotReviewBody = z.infer<typeof spotReviewBodySchema>;
 type CreateSpotReviewBody = z.infer<typeof createSpotReviewBodySchema>;
 type CreateDestinationReviewBody = z.infer<typeof createDestinationReviewBodySchema>;
 type ReviewForm = z.infer<typeof reviewFormSchema>;
@@ -26,4 +28,5 @@ export type {
   ReviewForm,
   ReviewTarget,
   SpotReview,
+  SpotReviewBody,
 };

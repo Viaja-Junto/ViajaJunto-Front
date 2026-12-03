@@ -23,7 +23,7 @@ Regras de produto que o front impõe ou exibe. O contrato da API (rotas, payload
 - "Moderação" (menu da conta, só para admin) lista o que está em análise. Aprovar publica no Descobrir; recusar exige um motivo (3 a 500 caracteres), que vai para quem sugeriu.
 - "Buscar lugares" (lupa no topo) procura destinos ou pontos turísticos publicados pelo nome, com filtro de categoria, e mostra até 30 resultados. Pontos vêm por nome quando há busca e pelas notas quando não há. A busca fica na URL. No celular e no tablet a lupa abre a tela de busca; a partir de 1024px, a lupa (ou a tecla "/") abre o campo na própria barra, e o Enter leva para a tela já com o termo (vazio, só abre a tela). Esc ou sair do campo vazio fecha.
 - As telas que não estão na barra do topo têm "Voltar": volta para a tela anterior do app, ou para a tela de origem quando a pessoa abriu o link direto.
-- Quem entrou salva destinos e pontos turísticos pelo coração (nos cartões e nas páginas de lugar) e vê os salvos em "Favoritos", que entra na navegação. Visitante não vê o coração.
+- Quem entrou salva destinos e pontos turísticos pelo coração (nos cartões e nas páginas de lugar) e vê os salvos em "Favoritos", que entra na navegação. Visitante não vê o coração. Salvar ou tirar confirma com um toast; se a API falhar, o coração volta e o toast avisa.
 - Quem entrou vê "Sua próxima viagem": a viagem não concluída, com data de ida, que começa mais cedo a partir de hoje (inclui a que está acontecendo). Sem nenhuma assim, o cartão não aparece.
 - "Explore destinos" mostra os mais bem avaliados ou os destinos publicados de uma categoria (Cidade, Praia, Natureza, Cultural), em ordem alfabética, até 6.
 
@@ -31,6 +31,7 @@ Regras de produto que o front impõe ou exibe. O contrato da API (rotas, payload
 
 - As páginas de destino e de ponto turístico têm "Sua avaliação": nota de 1 a 5 estrelas (obrigatória) e comentário opcional (até 2000 caracteres). Depois de publicada, a pessoa edita ou apaga (com confirmação). A nota média e as recentes vêm da API e se atualizam na hora.
 - Ponto turístico: uma avaliação por pessoa (409 vira "Você já avaliou este ponto"). Quem cadastrou o ponto não pode avaliá-lo: o botão nem aparece.
+- No ponto, a avaliação pode levar o dia da visita (opcional, até hoje), mostrado como "Visitou em 20 nov 2026". Depois de escolhido, o dia só troca por outro: a API não aceita apagar. Destino não tem dia da visita.
 - Destino: só quem concluiu uma viagem que passou por ele pode avaliar. O front não sabe isso antes; o convite explica a regra e o 403 vira "Só quem concluiu uma viagem que passou por este destino pode avaliá-lo".
 - Visitante vê "Entrar para avaliar", que volta para o lugar depois do login.
 - Apagar o comentário na edição manda o texto vazio; a nota fica.

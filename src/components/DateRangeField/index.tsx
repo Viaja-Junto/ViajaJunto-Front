@@ -1,7 +1,7 @@
 import { useId, useRef } from 'react';
 import Button from '@/components/Button';
 import Calendar from '@/components/Calendar';
-import DateTrigger from '@/components/DateRangeField/components/DateTrigger';
+import DateTrigger from '@/components/DateTrigger';
 import { useDateRange } from '@/components/DateRangeField/hooks/useDateRange';
 import Popover from '@/components/Popover';
 import type { DateRange, RangeField } from '@/utils/dateRange';

@@ -37,7 +37,7 @@ function TopBar() {
 
   return (
     <header className="sticky top-0 z-30 bg-surface/90 backdrop-blur-md backdrop-saturate-150">
-      <Container className="flex h-17 items-center gap-md sm:gap-lg">
+      <Container className="flex h-17 items-center gap-sm sm:gap-lg">
         <Logo />
         <nav aria-label="Principal" className="flex gap-1 sm:ml-md">
           {(isAuthenticated ? SIGNED_IN_NAV : PUBLIC_NAV).map(({ to, label, className }) => (

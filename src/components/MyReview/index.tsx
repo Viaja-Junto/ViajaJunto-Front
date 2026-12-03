@@ -11,6 +11,7 @@ import SkeletonText from '@/components/SkeletonText';
 import Stars from '@/components/Stars';
 import { ROUTES } from '@/constants/routes';
 import type { ReviewTarget } from '@/services/reviews/types';
+import { formatShortDate } from '@/utils/calendar';
 import { withRedirect } from '@/utils/redirect';
 
 const INVITE: Record<ReviewTarget, string> = {
@@ -77,6 +78,11 @@ function MyReview({ target, placeId, placeName, createdBy }: MyReviewProps) {
         <div className="flex flex-col gap-xs">
           <Stars rating={review.rating} size={18} />
           {review.comment && <p className="m-0 text-on-surface type-body">{review.comment}</p>}
+          {review.visitedAt && (
+            <p className="m-0 text-on-surface-muted type-body-sm">
+              {`Visitou em ${formatShortDate(review.visitedAt)}`}
+            </p>
+          )}
           <div className="-ml-3 flex flex-wrap gap-xs">
             <Button variant="ghost" className="h-11 px-3" onClick={() => setEditing(true)}>
               <Pencil size={18} strokeWidth={1.75} aria-hidden />

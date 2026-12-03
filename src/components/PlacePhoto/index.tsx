@@ -8,6 +8,8 @@ interface PlacePhotoProps {
   alt: string;
   /** Tamanho e raio da foto. O carregamento e o substituto ocupam exatamente esse espaço. */
   className?: string;
+  /** Foto principal da tela (a maior acima da dobra): baixa logo e com prioridade alta. */
+  priority?: boolean;
 }
 
 /**
@@ -15,7 +17,7 @@ interface PlacePhotoProps {
  * foto entra com fade. Sem foto, ou se ela falhar, mostra o ícone de local sobre surface-sunken. O
  * substituto é decorativo, porque o nome do lugar sempre aparece em texto ao lado.
  */
-function PlacePhoto({ src, alt, className }: PlacePhotoProps) {
+function PlacePhoto({ src, alt, className, priority = false }: PlacePhotoProps) {
   const { status, ref, onLoad, onError } = useImageStatus();
 
   if (!src || status === 'failed') {
@@ -29,7 +31,8 @@ function PlacePhoto({ src, alt, className }: PlacePhotoProps) {
         ref={ref}
         src={src}
         alt={alt}
-        loading="lazy"
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : 'auto'}
         decoding="async"
         onLoad={onLoad}
         onError={onError}
