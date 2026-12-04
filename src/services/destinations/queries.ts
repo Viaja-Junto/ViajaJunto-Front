@@ -13,8 +13,9 @@ import type {
 } from '@/services/destinations/types';
 
 /** Mínimo de letras para buscar, e quantos resultados a busca mostra. */
-const DESTINATION_SEARCH_MIN = 2;
-const DESTINATION_SEARCH_LIMIT = 8;
+/** Sem letra nenhuma, a busca já lista os destinos do catálogo. */
+const DESTINATION_SEARCH_MIN = 0;
+const DESTINATION_SEARCH_LIMIT = 100;
 
 const destinationKeys = {
   all: ['destinations'] as const,
@@ -61,7 +62,8 @@ function useDestinationSearch(term: string) {
 
   return useQuery({
     queryKey: destinationKeys.search(q),
-    queryFn: ({ signal }) => searchDestinations({ q, limit: DESTINATION_SEARCH_LIMIT }, signal),
+    queryFn: ({ signal }) =>
+      searchDestinations({ q: q || undefined, limit: DESTINATION_SEARCH_LIMIT }, signal),
     enabled: q.length >= DESTINATION_SEARCH_MIN,
     select: (page) => page.data,
   });

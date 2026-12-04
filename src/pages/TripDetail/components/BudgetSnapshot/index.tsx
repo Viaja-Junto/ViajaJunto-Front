@@ -71,7 +71,11 @@ function BudgetSnapshot({ tripId, canEdit, headingLevel = 'h2' }: BudgetSnapshot
         <p className="m-0 text-on-surface-muted type-body-sm">
           {'Ainda sem orçamento. '}
           {canEdit && (
-            <Link to={{ search: tabSearch('orcamento') }} className="text-on-surface underline">
+            <Link
+              to={{ search: tabSearch('orcamento') }}
+              replace
+              className="text-on-surface underline"
+            >
               Definir quanto o grupo quer gastar
             </Link>
           )}

@@ -18,6 +18,8 @@ interface DateRangeFieldProps {
   /** Primeiro e último dia que podem ser escolhidos (ex.: as datas da viagem). */
   min?: string;
   max?: string;
+  /** Dia que não pode ser escolhido (ex.: já ocupado por outra parada). */
+  isBlocked?: (isoDate: string) => boolean;
   /** Dia em que o calendário abre quando os dois campos estão vazios. Sem ele, hoje. */
   defaultFocus?: string;
 }
@@ -36,6 +38,7 @@ function DateRangeField({
   placeholder = 'Escolher data',
   min,
   max,
+  isBlocked,
   defaultFocus,
 }: DateRangeFieldProps) {
   const popoverId = useId();
@@ -93,6 +96,7 @@ function DateRangeField({
           focusDate={focusDate}
           min={min}
           max={max}
+          isBlocked={isBlocked}
         />
       </Popover>
     </div>

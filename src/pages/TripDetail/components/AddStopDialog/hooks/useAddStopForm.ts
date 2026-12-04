@@ -6,7 +6,13 @@ import { useCreateTripDestination } from '@/services/tripDestinations/queries';
 import type { TripDestination } from '@/services/tripDestinations/types';
 import type { Trip } from '@/services/trips/types';
 import { getErrorMessage } from '@/utils/errorMessage';
-import { nextStopOrder } from '@/utils/itinerary';
+import {
+  nextStopOrder,
+  overlapsTaken,
+  STOP_OVERLAP_MESSAGE,
+  stayDays,
+  takenDays,
+} from '@/utils/itinerary';
 import { toast } from '@/stores/useToastStore';
 
 interface UseAddStopFormOptions {
@@ -24,7 +30,21 @@ function useAddStopForm({ trip, stops, onAdded }: UseAddStopFormOptions) {
   const [destination, setDestination] = useState<Destination | null>(null);
   const create = useCreateTripDestination();
 
-  const onSubmit = form.handleSubmit((values) =>
+  const taken = takenDays(stops);
+  // Todos os dias da viagem já têm parada: não dá para estar em dois lugares ao mesmo tempo.
+  const tripDays = stayDays(trip.startDate, trip.endDate);
+  const full = tripDays.length > 0 && tripDays.every((day) => taken.has(day));
+
+  const onSubmit = form.handleSubmit((values) => {
+    if (full) {
+      return;
+    }
+
+    if (overlapsTaken(values.arrival, values.departure, taken)) {
+      form.setError('departure', { message: STOP_OVERLAP_MESSAGE });
+      return;
+    }
+
     create.mutate(
       { ...values, tripId: trip.id, order: nextStopOrder(stops) },
       {
@@ -33,11 +53,13 @@ function useAddStopForm({ trip, stops, onAdded }: UseAddStopFormOptions) {
           onAdded();
         },
       }
-    )
-  );
+    );
+  });
 
   return {
     form,
+    taken,
+    full,
     destination,
     setDestination,
     onSubmit,

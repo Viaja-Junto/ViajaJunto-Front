@@ -300,10 +300,11 @@ describe('TripDetail: nova parada', () => {
     await userEvent.click(await screen.findByRole('option', { name: /Canela/ }));
     expect(within(dialog).getByRole('combobox', { name: 'Destino' })).toHaveValue('Canela, Brasil');
 
-    // Abre no fim da última parada (18 dez) e não passa do fim da viagem (20 dez).
+    // Abre no fim da última parada (18 dez, já ocupado) e não passa do fim da viagem (20 dez).
     await userEvent.click(within(dialog).getByRole('button', { name: /^Chegada/ }));
     expect(screen.getByRole('button', { name: /, 21 de dezembro/ })).toBeDisabled();
-    await userEvent.click(screen.getByRole('button', { name: /, 18 de dezembro/ }));
+    expect(screen.getByRole('button', { name: /, 18 de dezembro/ })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: /, 19 de dezembro/ }));
     await userEvent.click(screen.getByRole('button', { name: /, 20 de dezembro/ }));
     await userEvent.click(within(dialog).getByRole('button', { name: 'Adicionar parada' }));
 
@@ -311,7 +312,7 @@ describe('TripDetail: nova parada', () => {
     expect(body).toEqual({
       tripId: 'trip-1',
       destinationCatalogId: 'canela',
-      arrival: '2026-12-18',
+      arrival: '2026-12-19',
       departure: '2026-12-20',
       order: 2,
     });

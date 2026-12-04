@@ -21,6 +21,7 @@ function TripTabs({ active }: TripTabsProps) {
           <li key={tab}>
             <Link
               to={{ search: tabSearch(tab) }}
+              replace
               aria-current={tab === active ? 'page' : undefined}
               draggable={false}
               preventScrollReset

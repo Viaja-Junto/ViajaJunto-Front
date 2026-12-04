@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { api } from '@/services/api';
 import { budgetPageSchema, budgetSchema, budgetSummarySchema } from '@/services/budgets/schemas';
 
@@ -32,4 +33,8 @@ function updateBudget(id: string, totalValue: number) {
   });
 }
 
-export { createBudget, getBudgetSummary, listBudgets, updateBudget };
+function deleteBudget(id: string) {
+  return api.delete(`/budgets/${encodeURIComponent(id)}`, { schema: z.undefined() });
+}
+
+export { createBudget, deleteBudget, getBudgetSummary, listBudgets, updateBudget };

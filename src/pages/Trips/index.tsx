@@ -21,7 +21,7 @@ function Trips() {
   function handleCreated() {
     setCreating(false);
     // A viagem nova nasce "Planejando": volta para "Todas" para ela aparecer na lista.
-    void navigate(ROUTES.trips);
+    void navigate(ROUTES.trips, { replace: true });
   }
 
   return (

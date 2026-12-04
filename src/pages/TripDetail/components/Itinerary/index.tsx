@@ -167,7 +167,14 @@ function Itinerary({ trip }: ItineraryProps) {
         />
       )}
       {canEdit && <RemoveStopDialog item={removing} onClose={() => setRemoving(null)} />}
-      {canEdit && <EditStopDialog trip={trip} item={editing} onClose={() => setEditing(null)} />}
+      {canEdit && (
+        <EditStopDialog
+          trip={trip}
+          item={editing}
+          stops={query.stops}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </section>
   );
 }

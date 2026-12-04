@@ -5,10 +5,11 @@ import TextField from '@/components/TextField';
 import { SPOT_CATEGORY_LABEL } from '@/constants/categories';
 import { useBudgetForm } from '@/pages/TripDetail/components/BudgetTab/hooks/useBudgetForm';
 import BudgetSnapshot from '@/pages/TripDetail/components/BudgetSnapshot';
-import { useBudgetSummary, useTripBudget } from '@/services/budgets/queries';
+import { useBudgetSummary, useDeleteBudget, useTripBudget } from '@/services/budgets/queries';
 import type { Budget } from '@/services/budgets/types';
 import type { Trip } from '@/services/trips/types';
 import { formatMoney } from '@/utils/money';
+import { toast, toastError } from '@/stores/useToastStore';
 import { canEditTrip } from '@/utils/tripPermissions';
 
 interface BudgetFormProps {
@@ -19,6 +20,17 @@ interface BudgetFormProps {
 
 function BudgetForm({ trip, budget, onDone }: BudgetFormProps) {
   const { form, onSubmit, submitting, errorMessage } = useBudgetForm(trip.id, budget, onDone);
+  const remove = useDeleteBudget();
+
+  function handleRemove(id: string) {
+    remove.mutate(id, {
+      onSuccess: () => {
+        toast('Orçamento apagado');
+        onDone();
+      },
+      onError: () => toastError('Não deu para apagar o orçamento. Tente de novo.'),
+    });
+  }
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex max-w-[28rem] flex-col gap-md">
@@ -39,6 +51,16 @@ function BudgetForm({ trip, budget, onDone }: BudgetFormProps) {
         {budget && (
           <Button variant="ghost" className="h-11 px-5" onClick={onDone}>
             Cancelar
+          </Button>
+        )}
+        {budget && (
+          <Button
+            variant="ghost"
+            loading={remove.isPending}
+            className="h-11 px-5 text-error sm:ml-auto"
+            onClick={() => handleRemove(budget.id)}
+          >
+            Apagar orçamento
           </Button>
         )}
       </div>

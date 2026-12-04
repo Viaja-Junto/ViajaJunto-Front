@@ -18,11 +18,12 @@ interface AddStopFormProps {
 }
 
 function AddStopForm({ trip, stops, onClose }: AddStopFormProps) {
-  const { form, destination, setDestination, onSubmit, submitting, errorMessage } = useAddStopForm({
-    trip,
-    stops,
-    onAdded: onClose,
-  });
+  const { form, taken, full, destination, setDestination, onSubmit, submitting, errorMessage } =
+    useAddStopForm({
+      trip,
+      stops,
+      onAdded: onClose,
+    });
   const destinationField = useController({ control: form.control, name: 'destinationId' });
   const arrival = useController({ control: form.control, name: 'arrival' });
   const departure = useController({ control: form.control, name: 'departure' });
@@ -31,6 +32,12 @@ function AddStopForm({ trip, stops, onClose }: AddStopFormProps) {
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-md">
+      {full && (
+        <FormAlert>
+          Todos os dias da viagem já têm parada. Para incluir outra, libere dias de uma parada ou
+          aumente as datas da viagem.
+        </FormAlert>
+      )}
       {errorMessage && <FormAlert>{errorMessage}</FormAlert>}
       <DestinationSearchField
         label="Destino"
@@ -61,13 +68,14 @@ function AddStopForm({ trip, stops, onClose }: AddStopFormProps) {
         }}
         min={toDateValue(trip.startDate)}
         max={toDateValue(trip.endDate)}
+        isBlocked={(day) => taken.has(day)}
         defaultFocus={lastDeparture ?? toDateValue(trip.startDate)}
       />
       <div className="mt-xs flex flex-col-reverse gap-sm sm:flex-row sm:justify-end">
         <Button variant="ghost" className="h-11 px-5" onClick={onClose}>
           Cancelar
         </Button>
-        <Button type="submit" loading={submitting}>
+        <Button type="submit" loading={submitting} disabled={full}>
           Adicionar parada
         </Button>
       </div>

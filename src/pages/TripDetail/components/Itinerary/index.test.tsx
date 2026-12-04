@@ -29,7 +29,14 @@ const STOPS = [
     description: 'Hotel no centro.',
     order: 1,
   }),
-  buildTripDestination({ id: 'stop-3', destinationCatalogId: 'canela', order: 2 }),
+  // Sem datas: duas paradas não dividem o mesmo dia.
+  buildTripDestination({
+    id: 'stop-3',
+    destinationCatalogId: 'canela',
+    arrival: null,
+    departure: null,
+    order: 2,
+  }),
 ];
 
 function useApi() {

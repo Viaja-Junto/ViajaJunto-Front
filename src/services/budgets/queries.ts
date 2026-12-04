@@ -1,5 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createBudget, getBudgetSummary, listBudgets, updateBudget } from '@/services/budgets';
+import {
+  createBudget,
+  deleteBudget,
+  getBudgetSummary,
+  listBudgets,
+  updateBudget,
+} from '@/services/budgets';
 
 const budgetKeys = {
   all: ['budgets'] as const,
@@ -40,4 +46,14 @@ function useSaveBudget(tripId: string) {
   });
 }
 
-export { budgetKeys, useBudgetSummary, useSaveBudget, useTripBudget };
+/** Apaga o orçamento da viagem; o resumo volta a "sem orçamento". */
+function useDeleteBudget() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: deleteBudget,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: budgetKeys.all }),
+  });
+}
+
+export { budgetKeys, useBudgetSummary, useDeleteBudget, useSaveBudget, useTripBudget };
