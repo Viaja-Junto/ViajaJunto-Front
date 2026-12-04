@@ -63,7 +63,7 @@ Os serviços (`src/services/<domínio>`) traduzem as respostas do back para o fo
 - Ao criar uma viagem, a lista volta para "Todas", para a nova aparecer.
 - Ida e volta são escolhidas num calendário só: escolhida a ida, ele segue para a volta e marca os dias entre as duas. Escolher a volta antes da ida faz desse dia a nova ida; escolher a ida depois da volta apaga a volta.
 - A página da viagem (`/viagens/:id`) só abre para quem é membro. Para os outros (ou se ela foi apagada), a API responde 404 e a tela diz que não encontrou a viagem.
-- A página da viagem tem as abas Roteiro, Despesas, Orçamento e Pessoas, guardadas na URL (`?aba=`).
+- A página da viagem tem as abas Roteiro, Despesas, Orçamento e Pessoas, guardadas na URL (`?aba=`). Trocar de aba (e de filtro em "Viagens") não cria entrada nova no histórico: o "Voltar" leva direto para a tela anterior, não para a aba anterior.
 - Só o dono edita a viagem (nome, descrição, datas, status e moeda) e a apaga. Apagar pede confirmação, some com tudo da viagem para todo mundo e leva para "Suas viagens".
 - A página da viagem mostra uma galeria com as fotos dos destinos do roteiro (até 3, na ordem, sem repetir destino) e a rota com os km em linha reta entre as paradas. Sem paradas, nem a galeria nem a rota aparecem. Durante a viagem, a parada do dia (hoje entre a chegada e a saída) mostra "Você está aqui".
 
@@ -73,12 +73,14 @@ Os serviços (`src/services/<domínio>`) traduzem as respostas do back para o fo
 - Dono e editor mudam a ordem pelo menu da parada ("Subir no roteiro", "Descer no roteiro"): o front manda a ordem nova de todas as paradas e a API renumera. A primeira não sobe e a última não desce.
 - "Editar parada" muda a chegada, a saída e as anotações (até 2000 caracteres). O destino não muda: para trocar a cidade, remove e adiciona outra. Campo vazio apaga o valor.
 - Cada parada mostra "Parada N" e, a partir da segunda, a distância em linha reta desde a anterior ("Parada 2, 80 km em linha reta"). Se um dos destinos não tem coordenadas, a distância não aparece.
-- Nova parada: o destino é buscado pelo nome no catálogo (a partir de 2 letras). Chegada e saída são opcionais, ficam dentro das datas da viagem e a saída não pode ser antes da chegada.
+- Nova parada: ao entrar no campo, a lista mostra os destinos do catálogo; digitar filtra pelo nome. Chegada e saída são opcionais, ficam dentro das datas da viagem e a saída não pode ser antes da chegada.
+- Duas paradas não dividem o mesmo dia (nem o dia da troca): na nova parada e na edição, os dias de outras paradas ficam bloqueados no calendário, e salvar com dias ocupados mostra "Esses dias já são de outra parada. Escolha dias livres.".
+- Com todos os dias da viagem já ocupados por paradas, "Nova parada" avisa e não deixa adicionar, nem sem datas. Parada sem datas só entra enquanto houver algum dia livre.
 - Remover uma parada pede confirmação, porque as atividades planejadas para ela saem junto.
 - Só atividades `PENDING` recebem a tag "em aberto".
 - Cada parada lista as atividades em ordem cronológica (como a API devolve), com horário e dia, a atividade do catálogo e o tipo dela, duração e custo por pessoa ("Grátis" quando 0, "Sem preço" quando vazio).
 - Nova atividade: a atividade tem que ser uma do catálogo do destino da parada, e o dia sai dos dias da estadia (chegada até saída). Dia e horário vão juntos, ou os dois ficam em branco; parada sem datas não oferece dia. Duração e custo por pessoa são opcionais.
-- Atividade nova entra "em aberto" (`PENDING`). Dono e editor editam, marcam como confirmada, voltam para "em aberto" ou removem; quem só acompanha não vê essas ações.
+- Atividade nova entra "em aberto" (`PENDING`). Dono e editor editam, marcam como confirmada, marcam como feita (`COMPLETED`, com a etiqueta "Feita"), voltam para "em aberto" ou removem; quem só acompanha não vê essas ações.
 - "Editar atividade" muda dia e horário, duração e custo; a atividade do catálogo não muda. Campo vazio apaga o valor. Horário ou duração fora das opções (ex.: 10:15) aparece como está.
 - Criar, editar ou remover atividade atualiza o orçamento (o planejado soma os custos).
 
@@ -86,7 +88,7 @@ Os serviços (`src/services/<domínio>`) traduzem as respostas do back para o fo
 
 - "Orçamento do grupo" mostra o total, o já gasto, o planejado (atividades) e o livre, todos calculados pela API. Avisa quando o planejado passa do total e quantas atividades ainda não têm custo previsto.
 - "Por tipo de atividade" mostra o planejado e quantas atividades há de cada tipo (só os tipos com alguma atividade). O back não divide o gasto por tipo.
-- Dono e editor definem e mudam o total do orçamento; quem só acompanha só vê.
+- Dono e editor definem, mudam e apagam o orçamento ("Apagar orçamento", dentro de "Mudar valor"); quem só acompanha só vê. Sem orçamento, a aba volta a oferecer "Definir orçamento".
 - Despesa: descrição (até 200 caracteres), valor maior que zero, quem pagou (alguém da viagem), e dia opcional (dentro das datas da viagem). Despesa não tem categoria: o back não guarda. Divisão "Igual": em partes iguais entre as pessoas marcadas (pelo menos uma; todas vêm marcadas, e quem está logado vem como quem pagou). Divisão "Valores diferentes": um valor para cada pessoa (quem fica em branco não entra), e a soma precisa dar exatamente o valor da despesa; enquanto a pessoa digita, a tela mostra quanto falta ou quanto passou.
 - Dono e editor adicionam, editam e removem despesas; quem só acompanha só vê.
 - Na edição de despesa, o dia já escolhido só troca por outro valor: a API não apaga esse campo, então a opção "Sem dia" não aparece.
@@ -99,6 +101,7 @@ Os serviços (`src/services/<domínio>`) traduzem as respostas do back para o fo
 - Sem o Google configurado no ambiente (`VITE_GOOGLE_AUTH_ENABLED`), a tela de entrar avisa que o login não está ligado.
 - A sessão dura 1 hora. Quando ela vence, ou quando a API recusa o token (401), a pessoa vai para o login e, depois de entrar, volta à rota onde estava.
 - "Sair" encerra a sessão em todos os dispositivos da conta, não só no atual.
+- Ambiente de demonstração (monorepo, com `VITE_DEMO_TOKEN`): a tela de entrar mostra "Entrar na conta de demonstração", que entra sem Google na conta dona das viagens do seed. O "Sair" dessa conta só encerra a sessão no navegador, sem revogar o token na API, para o botão continuar funcionando. Fora desse ambiente, o botão não aparece.
 - Quem já entrou e abre o login vai direto para a rota de volta, ou para a Home.
 - "Seu perfil" (menu da conta) muda o nome (2 a 80 caracteres) e o e-mail. E-mail que já é de outra conta não é aceito.
 - O perfil mostra os países das viagens concluídas num mapa-múndi (pintados de laranja, pelo `countryCode` da API) e numa lista com quantas viagens em cada um (calculado pela API). País sem código ou que não existe no mapa só aparece na lista.
